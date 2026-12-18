@@ -28,7 +28,11 @@ test.describe('browse, book and look up', () => {
     await page.getByRole('button', { name: 'One more person' }).click();
     await page.getByRole('button', { name: 'One more person' }).click();
     await expect(page.getByLabel('Number of people')).toHaveValue('3');
-    await expect(page.getByText('NPR 186,000')).toBeVisible();
+    // The total shows in the step and in the trip summary beside it.
+    await expect(page.locator('form').getByText('NPR 186,000')).toBeVisible();
+    await expect(
+      page.getByRole('complementary', { name: 'Your trip' }).getByText('NPR 186,000'),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Continue' }).click();
 
     // Step 3: empty form shows an error summary; then fill it in.

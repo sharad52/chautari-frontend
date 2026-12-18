@@ -31,7 +31,10 @@ export function GuideFilters({
     <Form
       action="/guides"
       aria-labelledby="guide-filters-title"
-      className={cn('rounded-card border border-stone-200 bg-stone-100 p-4 sm:p-5', className)}
+      className={cn(
+        'rounded-card border border-stone-200 bg-stone-25 p-5 shadow-soft sm:p-6',
+        className,
+      )}
     >
       <h2 id="guide-filters-title" className="font-display text-xl font-semibold">
         {l.title}

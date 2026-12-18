@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { DestinationCard } from '@/components/destinations/DestinationCard';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PackageCard } from '@/components/packages/PackageCard';
+import { GuideAvatar } from '@/components/guides/GuideAvatar';
 import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { Icon } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { destinationPhoto } from '@/content/photos';
@@ -41,97 +43,122 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
   const l = t.guide;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <Breadcrumbs
-        label={t.breadcrumbs.label}
-        items={[
-          { label: t.breadcrumbs.home, href: '/' },
-          { label: t.guides.title, href: '/guides' },
-          { label: g.name },
-        ]}
-      />
-
-      <header className="mt-6 flex flex-wrap items-start gap-6">
-        <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
-          <ChautariMotif className="size-14" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-4xl font-semibold">{g.name}</h1>
-          {g.isSample ? <SampleDataBadge label={t.badges.sampleData} className="mt-2" /> : null}
-          <p className="mt-3 max-w-prose text-lg text-stone-700">{g.bio}</p>
+    <>
+      <header className="relative isolate overflow-hidden bg-pipal-900 text-stone-50">
+        <ChautariMotif className="absolute -right-16 -bottom-24 -z-10 size-[26rem] text-pipal-800" />
+        <div className="mx-auto max-w-6xl px-4 pt-4 pb-28 sm:px-6 sm:pb-32">
+          <Breadcrumbs
+            inverse
+            label={t.breadcrumbs.label}
+            items={[
+              { label: t.breadcrumbs.home, href: '/' },
+              { label: t.guides.title, href: '/guides' },
+              { label: g.name },
+            ]}
+          />
+          <div className="mt-10 flex flex-wrap items-center gap-8">
+            <GuideAvatar name={g.name} size="lg" className="ring-pipal-800" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold tracking-[0.18em] text-marigold-400 uppercase">
+                {l.eyebrow}
+              </p>
+              <h1 className="mt-2 font-display text-5xl font-semibold text-stone-50 sm:text-6xl">
+                {g.name}
+              </h1>
+              {g.isSample ? <SampleDataBadge label={t.badges.sampleData} className="mt-3" /> : null}
+              <p className="mt-4 max-w-2xl text-lg text-pipal-100">{g.bio}</p>
+            </div>
+          </div>
         </div>
       </header>
 
-      <section aria-label={l.facts.label} className="mt-8">
-        <dl className="grid gap-x-6 gap-y-4 rounded-card border border-stone-200 bg-stone-100 p-4 sm:grid-cols-3 sm:p-6">
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.experience}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {t.destination.guides.experience(g.yearsExperience)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.languages}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {g.languages.map(languageName).join(', ')}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.agency}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {g.agency ? `${g.agency.name}, ${g.agency.basedIn}` : l.facts.independent}
-            </dd>
-          </div>
+      <section
+        aria-label={l.facts.label}
+        className="relative z-10 mx-auto -mt-16 max-w-6xl px-4 sm:px-6"
+      >
+        <dl className="grid gap-px overflow-hidden rounded-panel border border-stone-200 bg-stone-200 shadow-lift sm:grid-cols-3">
+          {[
+            {
+              icon: 'compass' as const,
+              label: l.facts.experience,
+              value: t.destination.guides.experience(g.yearsExperience),
+            },
+            {
+              icon: 'languages' as const,
+              label: l.facts.languages,
+              value: g.languages.map(languageName).join(', '),
+            },
+            {
+              icon: 'users' as const,
+              label: l.facts.agency,
+              value: g.agency ? `${g.agency.name}, ${g.agency.basedIn}` : l.facts.independent,
+            },
+          ].map((f) => (
+            <div key={f.label} className="flex gap-3 bg-stone-25 p-5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
+                <Icon name={f.icon} className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-sm text-stone-700">{f.label}</dt>
+                <dd className="mt-0.5 font-semibold">{f.value}</dd>
+              </div>
+            </div>
+          ))}
         </dl>
         {g.isSample ? <p className="mt-3 text-sm text-stone-700">{l.sampleNote}</p> : null}
       </section>
 
-      {g.agency ? (
-        <section aria-labelledby="agency-title" className="mt-10">
-          <h2 id="agency-title" className="font-display text-2xl font-semibold">
-            {l.agencyTitle}
-          </h2>
-          <p className="mt-3 flex flex-wrap items-center gap-2 font-semibold">
-            {g.agency.name}
-            {g.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
-          </p>
-          <p className="mt-2 max-w-prose text-stone-700">{g.agency.about}</p>
-        </section>
-      ) : null}
+      <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        {g.agency ? (
+          <section
+            aria-labelledby="agency-title"
+            className="mt-12 rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft"
+          >
+            <h2 id="agency-title" className="font-display text-2xl font-semibold">
+              {l.agencyTitle}
+            </h2>
+            <p className="mt-3 flex flex-wrap items-center gap-2 font-semibold">
+              {g.agency.name}
+              {g.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
+            </p>
+            <p className="mt-2 max-w-prose text-stone-700">{g.agency.about}</p>
+          </section>
+        ) : null}
 
-      <section aria-labelledby="packages-title" className="mt-10 border-t border-stone-200 pt-10">
-        <SectionHeader id="packages-title" title={l.packagesTitle} lead={l.packagesLead} />
-        {g.packages.length === 0 ? (
-          <p className="mt-6 text-stone-700">{l.noPackages}</p>
-        ) : (
-          <ul className="mt-6 grid gap-4">
-            {g.packages.map((p) => (
-              <li key={p.slug}>
-                <PackageCard pkg={p} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {g.destinations.length > 0 ? (
-        <section aria-labelledby="where-title" className="mt-10 border-t border-stone-200 pt-10">
-          <SectionHeader id="where-title" title={l.destinationsTitle} />
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {g.destinations.map((d) => (
-              <li key={d.slug}>
-                <DestinationCard
-                  destination={d}
-                  regionName={regionName.get(d.regionId) ?? ''}
-                  photo={destinationPhoto(d.slug)}
-                  t={t}
-                  headingLevel={3}
-                />
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="packages-title" className="mt-10 border-t border-stone-200 pt-10">
+          <SectionHeader id="packages-title" title={l.packagesTitle} lead={l.packagesLead} />
+          {g.packages.length === 0 ? (
+            <p className="mt-6 text-stone-700">{l.noPackages}</p>
+          ) : (
+            <ul className="mt-6 grid gap-4">
+              {g.packages.map((p) => (
+                <li key={p.slug}>
+                  <PackageCard pkg={p} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-      ) : null}
-    </div>
+
+        {g.destinations.length > 0 ? (
+          <section aria-labelledby="where-title" className="mt-10 border-t border-stone-200 pt-10">
+            <SectionHeader id="where-title" title={l.destinationsTitle} />
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {g.destinations.map((d) => (
+                <li key={d.slug}>
+                  <DestinationCard
+                    destination={d}
+                    regionName={regionName.get(d.regionId) ?? ''}
+                    photo={destinationPhoto(d.slug)}
+                    t={t}
+                    headingLevel={3}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+    </>
   );
 }

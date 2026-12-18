@@ -22,6 +22,12 @@ const tones: Record<'open' | 'past_departure' | 'sold_out' | 'cancelled', BadgeT
   cancelled: 'neutral',
 };
 
+const dayMonth = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
 /**
  * Every departure, past ones included, each with its state in words. Only
  * bookable dates get a link into the booking flow.
@@ -34,36 +40,50 @@ export function DepartureList({
   className,
 }: DepartureListProps) {
   return (
-    <ul className={cn('divide-y divide-stone-200 rounded-card border border-stone-200', className)}>
+    <ul className={cn('grid gap-3', className)}>
       {departures.map((d) => {
         const state = departureBlockReason(d, today) ?? 'open';
         const bookable = state === 'open';
+        const [day, month] = dayMonth.format(new Date(`${d.startDate}T00:00:00Z`)).split(' ');
         return (
           <li
             key={d.id}
             className={cn(
-              'flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-5',
-              !bookable && 'bg-stone-100 text-stone-700',
+              'flex flex-wrap items-center gap-x-5 gap-y-3 rounded-card border p-3 pr-4 sm:pr-5',
+              bookable
+                ? 'border-stone-200 bg-stone-25 shadow-soft'
+                : 'border-dashed border-stone-300 bg-stone-100 text-stone-700',
             )}
           >
-            <time dateTime={d.startDate} className="min-w-40 font-semibold tabular-nums">
-              {formatDate(d.startDate)}
-            </time>
-            <Badge tone={tones[state]}>{t.departure.status[state]}</Badge>
-            {bookable ? (
-              <span className="text-sm text-stone-700">{t.departure.seatsLeft(d.seatsLeft)}</span>
-            ) : null}
-            <span className="ml-auto">
-              {bookable ? (
-                <ButtonLink
-                  href={`/packages/${packageSlug}/book?departure=${encodeURIComponent(d.id)}`}
-                  variant="secondary"
-                  aria-label={`${t.departure.book}: ${formatDate(d.startDate)}`}
-                >
-                  {t.departure.book}
-                </ButtonLink>
-              ) : null}
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex size-14 shrink-0 flex-col items-center justify-center rounded-control leading-none',
+                bookable ? 'bg-pipal-100 text-pipal-800' : 'bg-stone-200 text-stone-700',
+              )}
+            >
+              <span className="font-display text-xl font-semibold">{day}</span>
+              <span className="mt-0.5 text-xs font-semibold tracking-wider uppercase">{month}</span>
             </span>
+            <div className="flex min-w-40 flex-1 flex-col gap-1">
+              <time dateTime={d.startDate} className="font-semibold text-stone-900 tabular-nums">
+                {formatDate(d.startDate)}
+              </time>
+              <span className="flex flex-wrap items-center gap-2 text-sm">
+                <Badge tone={tones[state]}>{t.departure.status[state]}</Badge>
+                {bookable ? <span>{t.departure.seatsLeft(d.seatsLeft)}</span> : null}
+              </span>
+            </div>
+            {bookable ? (
+              <ButtonLink
+                href={`/packages/${packageSlug}/book?departure=${encodeURIComponent(d.id)}`}
+                variant="secondary"
+                size="sm"
+                aria-label={`${t.departure.book}: ${formatDate(d.startDate)}`}
+              >
+                {t.departure.book}
+              </ButtonLink>
+            ) : null}
           </li>
         );
       })}

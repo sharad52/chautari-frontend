@@ -20,7 +20,7 @@ export function Logo({ name, homeLabel, className }: LogoProps) {
       )}
     >
       <ChautariMotif className="size-9" />
-      <span className="font-display text-2xl font-semibold tracking-tight text-stone-900">
+      <span className="font-display text-2xl font-semibold tracking-tight text-pipal-900">
         {name}
       </span>
     </Link>

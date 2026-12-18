@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
+import { Fraunces, Source_Sans_3 } from 'next/font/google';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { SkipLink } from '@/components/layout/SkipLink';
@@ -8,7 +8,8 @@ import { env } from '@/lib/env';
 import './globals.css';
 
 // Both are variable fonts: one file each covers every weight we use.
-const heading = Source_Serif_4({
+// Fraunces: a soft, high-contrast display serif with an optical-size axis.
+const heading = Fraunces({
   subsets: ['latin'],
   variable: '--font-heading',
   display: 'swap',

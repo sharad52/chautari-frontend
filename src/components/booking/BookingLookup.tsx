@@ -93,7 +93,7 @@ export function BookingLookup({ initialNumber = '' }: BookingLookupProps) {
 
   return (
     <div>
-      <form noValidate onSubmit={onSubmit} className="max-w-xl">
+      <form noValidate onSubmit={onSubmit}>
         <div ref={summaryRef} tabIndex={-1} aria-live="polite">
           {Object.keys(errors).length > 0 ? (
             <ul className="mb-4 list-disc rounded-card border border-brick-600 bg-brick-100 p-4 pl-8 font-semibold text-brick-700">

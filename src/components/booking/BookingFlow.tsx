@@ -11,6 +11,7 @@ import { multiplyMoney } from '@/lib/money';
 import { bookingContactSchema } from '@/lib/validation/booking';
 import type { Booking, Departure } from '@/types/domain';
 import { BookingConfirmation } from './BookingConfirmation';
+import { BookingSidebar } from './BookingSidebar';
 import { BookingSteps } from './BookingSteps';
 import { ContactStep, type ContactField, type ContactValues } from './ContactStep';
 import { DepartureStep } from './DepartureStep';
@@ -169,107 +170,134 @@ export function BookingFlow({ pkg, initialDepartureId, isDemo }: BookingFlowProp
   }
 
   if (booking) {
-    return <BookingConfirmation booking={booking} headingRef={headingRef} />;
+    return (
+      <div className="mx-auto max-w-3xl rounded-panel border border-stone-200 bg-stone-25 p-6 shadow-soft sm:p-10">
+        <BookingConfirmation booking={booking} headingRef={headingRef} />
+      </div>
+    );
   }
 
   const index = stepOrder.indexOf(step);
   const title = b.steps[step];
 
   return (
-    <div>
-      <BookingSteps label={b.stepsLabel} steps={stepOrder.map((s) => b.steps[s])} current={index} />
+    <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-10">
+      <div className="rounded-panel border border-stone-200 bg-stone-25 p-5 shadow-soft sm:p-8">
+        <BookingSteps
+          label={b.stepsLabel}
+          steps={stepOrder.map((s) => b.steps[s])}
+          current={index}
+        />
 
-      <form
-        className="mt-6"
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (step === 'departure') nextFromDeparture();
-          else if (step === 'people') nextFromPeople();
-          else if (step === 'contact') nextFromContact();
-          else void confirm();
-        }}
-      >
-        <p className="text-sm text-stone-700">{b.stepOf(index + 1, stepOrder.length)}</p>
-        <h2 ref={headingRef} tabIndex={-1} className="mt-1 font-display text-2xl font-semibold">
-          {title}
-        </h2>
+        <form
+          className="mt-8"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (step === 'departure') nextFromDeparture();
+            else if (step === 'people') nextFromPeople();
+            else if (step === 'contact') nextFromContact();
+            else void confirm();
+          }}
+        >
+          <p className="text-sm text-stone-700">{b.stepOf(index + 1, stepOrder.length)}</p>
+          <h2 ref={headingRef} tabIndex={-1} className="mt-1 font-display text-3xl font-semibold">
+            {title}
+          </h2>
 
-        {errors.api ? (
-          <p
-            role="alert"
-            className="mt-4 rounded-card border border-brick-600 bg-brick-100 p-4 font-semibold text-brick-700"
-          >
-            {errors.api}
-          </p>
-        ) : null}
-
-        <div className="mt-6">
-          {step === 'departure' ? (
-            <DepartureStep
-              departures={departures}
-              selectedId={departureId}
-              onSelect={(id) => {
-                setDepartureId(id);
-                setErrors((e) => ({ ...e, departure: undefined }));
-              }}
-              today={today}
-              error={errors.departure}
-            />
+          {errors.api ? (
+            <p
+              role="alert"
+              className="mt-4 rounded-card border border-brick-600 bg-brick-100 p-4 font-semibold text-brick-700"
+            >
+              {errors.api}
+            </p>
           ) : null}
 
-          {step === 'people' && departure ? (
-            <PeopleStep
-              people={people}
-              onChange={(n) => {
-                setPeople(n);
-                setErrors((e) => ({ ...e, people: undefined }));
-              }}
-              max={cap}
-              groupMin={pkg.groupSize.min}
-              pricePerPerson={pkg.pricePerPerson}
-              error={errors.people}
-            />
-          ) : null}
+          <div className="mt-6">
+            {step === 'departure' ? (
+              <DepartureStep
+                departures={departures}
+                selectedId={departureId}
+                onSelect={(id) => {
+                  setDepartureId(id);
+                  setErrors((e) => ({ ...e, departure: undefined }));
+                }}
+                today={today}
+                error={errors.departure}
+              />
+            ) : null}
 
-          {step === 'contact' ? (
-            <ContactStep
-              values={contact}
-              onChange={(field, value) => setContact((c) => ({ ...c, [field]: value }))}
-              errors={errors.contact}
-              summaryRef={summaryRef}
-            />
-          ) : null}
+            {step === 'people' && departure ? (
+              <PeopleStep
+                people={people}
+                onChange={(n) => {
+                  setPeople(n);
+                  setErrors((e) => ({ ...e, people: undefined }));
+                }}
+                max={cap}
+                groupMin={pkg.groupSize.min}
+                pricePerPerson={pkg.pricePerPerson}
+                error={errors.people}
+              />
+            ) : null}
 
-          {step === 'review' && departure ? (
-            <ReviewStep
-              packageTitle={pkg.title}
-              departureDate={departure.startDate}
-              people={people}
-              contact={contact}
-              total={multiplyMoney(pkg.pricePerPerson, people)}
-              onChange={go}
-            />
-          ) : null}
-        </div>
+            {step === 'contact' ? (
+              <ContactStep
+                values={contact}
+                onChange={(field, value) => setContact((c) => ({ ...c, [field]: value }))}
+                errors={errors.contact}
+                summaryRef={summaryRef}
+              />
+            ) : null}
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          {index > 0 ? (
-            <Button type="button" variant="secondary" onClick={() => go(stepOrder[index - 1]!)}>
-              {b.back}
+            {step === 'review' && departure ? (
+              <ReviewStep
+                packageTitle={pkg.title}
+                departureDate={departure.startDate}
+                people={people}
+                contact={contact}
+                total={multiplyMoney(pkg.pricePerPerson, people)}
+                onChange={go}
+              />
+            ) : null}
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-6">
+            {index > 0 ? (
+              <Button type="button" variant="secondary" onClick={() => go(stepOrder[index - 1]!)}>
+                {b.back}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <Button
+              type="submit"
+              size="lg"
+              disabled={submitting}
+              aria-disabled={submitting || undefined}
+            >
+              {step === 'review'
+                ? submitting
+                  ? b.review.submitting
+                  : isDemo
+                    ? b.review.confirmDemo
+                    : b.review.confirm
+                : b.continue}
             </Button>
-          ) : null}
-          <Button type="submit" disabled={submitting} aria-disabled={submitting || undefined}>
-            {step === 'review'
-              ? submitting
-                ? b.review.submitting
-                : isDemo
-                  ? b.review.confirmDemo
-                  : b.review.confirm
-              : b.continue}
-          </Button>
-        </div>
-      </form>
+          </div>
+        </form>
+      </div>
+      <div className="lg:sticky lg:top-24">
+        <BookingSidebar
+          packageTitle={pkg.title}
+          agencyName={pkg.agency.name}
+          durationDays={pkg.durationDays}
+          pricePerPerson={pkg.pricePerPerson}
+          departureDate={departure?.startDate ?? null}
+          people={people}
+        />
+      </div>
     </div>
   );
 }

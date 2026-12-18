@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { RouteDayList } from '@/components/destinations/RouteDayList';
@@ -6,11 +7,15 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { DepartureList } from '@/components/packages/DepartureList';
 import { PriceTag } from '@/components/packages/PriceTag';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { PhotoCredit } from '@/components/ui/PhotoCredit';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { destinationPhoto } from '@/content/photos';
 import { getDictionary } from '@/i18n';
 import { getApi } from '@/lib/api';
-import { todayInNepal } from '@/lib/dates';
+import { departureBlockReason } from '@/lib/booking-rules';
+import { formatDate, todayInNepal } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
 const t = getDictionary('en');
@@ -39,24 +44,6 @@ export async function generateMetadata({
 const linkClass =
   'rounded-control text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
-function Tick({ ok }: { ok: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className={ok ? 'mt-1 size-4 shrink-0 text-pipal-700' : 'mt-1 size-4 shrink-0 text-stone-700'}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {ok ? <path d="m3 8.5 3 3 7-7" /> : <path d="M4 4l8 8M12 4l-8 8" />}
-    </svg>
-  );
-}
-
 export default async function PackagePage({ params }: PageProps<'/packages/[slug]'>) {
   const { slug } = await params;
   const p = await getApi().getPackage(slug);
@@ -64,130 +51,211 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
 
   const l = t.package;
   const today = todayInNepal();
+  const photo = destinationPhoto(p.destination.slug);
+  const next = p.departures.find((d) => departureBlockReason(d, today) === null) ?? null;
+  const facts: Array<{ icon: IconName; label: string; value: React.ReactNode }> = [
+    { icon: 'clock', label: l.facts.duration, value: t.units.days(p.durationDays, p.durationDays) },
+    {
+      icon: 'users',
+      label: l.facts.group,
+      value: t.destination.packages.groupRange(p.groupSize.min, p.groupSize.max),
+    },
+    {
+      icon: 'user',
+      label: l.facts.guide,
+      value: p.guide ? (
+        <Link href={`/guides/${p.guide.slug}`} className={linkClass}>
+          {p.guide.name}
+        </Link>
+      ) : (
+        t.destination.packages.noGuide
+      ),
+    },
+    {
+      icon: 'pin',
+      label: l.facts.destination,
+      value: (
+        <Link href={`/destinations/${p.destination.slug}`} className={linkClass}>
+          {p.destination.name}
+        </Link>
+      ),
+    },
+  ];
+
+  const priceCard = (
+    <div className="rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft">
+      <PriceTag
+        price={p.pricePerPerson}
+        suffix={l.perPerson}
+        emptyLabel={t.price.noPackages}
+        tone="plain"
+        size="lg"
+      />
+      <p className="mt-3 text-sm text-stone-700">{l.priceNote}</p>
+      <ButtonLink href={`/packages/${p.slug}/book`} size="lg" className="mt-5 w-full">
+        {l.bookCta}
+        <Icon name="arrowRight" className="size-5" />
+      </ButtonLink>
+      {next ? (
+        <p className="mt-5 flex items-start gap-2 border-t border-stone-200 pt-5 text-sm text-stone-700">
+          <Icon name="calendar" className="mt-0.5 size-4 text-pipal-700" />
+          <span>
+            {t.destination.packages.nextDeparture}:{' '}
+            <time dateTime={next.startDate} className="font-semibold text-stone-900">
+              {formatDate(next.startDate)}
+            </time>
+            <span className="block">{t.departure.seatsLeft(next.seatsLeft)}</span>
+          </span>
+        </p>
+      ) : null}
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <Breadcrumbs
-        label={t.breadcrumbs.label}
-        items={[
-          { label: t.breadcrumbs.home, href: '/' },
-          { label: t.destinations.title, href: '/destinations' },
-          { label: p.destination.name, href: `/destinations/${p.destination.slug}` },
-          { label: p.title },
-        ]}
-      />
-
-      <header className="mt-6 grid items-start gap-8 md:grid-cols-[1fr_20rem]">
-        <div>
-          <h1 className="font-display text-4xl font-semibold">{p.title}</h1>
-          <p className="mt-3 flex flex-wrap items-center gap-2 text-stone-700">
-            {l.by}{' '}
-            <span className="font-semibold text-stone-900">
-              {p.agency.name}, {p.agency.basedIn}
-            </span>
-            {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
-          </p>
-          <p className="mt-3 max-w-prose text-stone-700">{p.agency.about}</p>
-        </div>
-        <div className="rounded-card border border-stone-200 bg-stone-100 p-4 sm:p-6">
-          <PriceTag
-            price={p.pricePerPerson}
-            suffix={l.perPerson}
-            emptyLabel={t.price.noPackages}
-            size="lg"
+    <>
+      <header className="relative isolate flex min-h-[min(56svh,34rem)] flex-col overflow-hidden bg-pipal-900">
+        {photo ? (
+          <Image
+            src={photo.src}
+            alt=""
+            fill
+            sizes="100vw"
+            placeholder="blur"
+            preload
+            fetchPriority="high"
+            className="-z-20 object-cover"
           />
-          <p className="mt-3 text-sm text-stone-700">{l.priceNote}</p>
-          <ButtonLink href={`/packages/${p.slug}/book`} size="lg" className="mt-4 w-full">
-            {l.bookCta}
-          </ButtonLink>
+        ) : null}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-t from-stone-900/95 via-stone-900/60 to-stone-900/40"
+        />
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4 pb-28 sm:px-6 sm:pb-32">
+          <Breadcrumbs
+            inverse
+            label={t.breadcrumbs.label}
+            items={[
+              { label: t.breadcrumbs.home, href: '/' },
+              { label: t.destinations.title, href: '/destinations' },
+              { label: p.destination.name, href: `/destinations/${p.destination.slug}` },
+              { label: p.title },
+            ]}
+          />
+          <div className="mt-auto pt-16">
+            <p className="flex flex-wrap items-center gap-2 text-stone-100">
+              {l.by}{' '}
+              <span className="font-semibold text-stone-50">
+                {p.agency.name}, {p.agency.basedIn}
+              </span>
+              {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
+            </p>
+            <h1 className="mt-3 max-w-4xl font-display text-4xl leading-[1.08] font-semibold text-stone-50 sm:text-5xl lg:text-6xl">
+              {p.title}
+            </h1>
+          </div>
         </div>
+        {photo ? <PhotoCredit photo={photo} t={t} /> : null}
       </header>
 
-      <section aria-label={l.facts.label} className="mt-8">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-card border border-stone-200 p-4 sm:p-6 md:grid-cols-4">
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.duration}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {t.units.days(p.durationDays, p.durationDays)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.group}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {t.destination.packages.groupRange(p.groupSize.min, p.groupSize.max)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.guide}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {p.guide ? (
-                <Link href={`/guides/${p.guide.slug}`} className={linkClass}>
-                  {p.guide.name}
-                </Link>
-              ) : (
-                t.destination.packages.noGuide
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.destination}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              <Link href={`/destinations/${p.destination.slug}`} className={linkClass}>
-                {p.destination.name}
-              </Link>
-            </dd>
-          </div>
+      <section
+        aria-label={l.facts.label}
+        className="relative z-10 mx-auto -mt-16 max-w-6xl px-4 sm:px-6"
+      >
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-stone-200 bg-stone-200 shadow-lift md:grid-cols-4">
+          {facts.map((f) => (
+            <div key={f.label} className="flex gap-3 bg-stone-25 p-5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
+                <Icon name={f.icon} className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-sm text-stone-700">{f.label}</dt>
+                <dd className="mt-0.5 font-semibold">{f.value}</dd>
+              </div>
+            </div>
+          ))}
         </dl>
       </section>
 
-      <section aria-labelledby="departures-title" className="mt-10">
-        <SectionHeader id="departures-title" title={l.departures} lead={l.departuresLead} />
-        {p.departures.length === 0 ? (
-          <p className="mt-6 text-stone-700">{l.noDepartures}</p>
-        ) : (
-          <DepartureList
-            departures={p.departures}
-            packageSlug={p.slug}
-            today={today}
-            t={t}
-            className="mt-6"
-          />
-        )}
-      </section>
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0">
+          <section aria-labelledby="about-title" className="pt-12">
+            <h2 id="about-title" className="sr-only">
+              {t.guide.agencyTitle}
+            </h2>
+            <p className="max-w-prose text-lg leading-relaxed text-stone-900">{p.agency.about}</p>
+            <div className="mt-8 lg:hidden">{priceCard}</div>
+          </section>
 
-      <div className="mt-10 grid gap-8 md:grid-cols-2">
-        <section aria-labelledby="included-title">
-          <h2 id="included-title" className="font-display text-2xl font-semibold">
-            {l.included}
-          </h2>
-          <ul className="mt-4 grid gap-2">
-            {p.included.map((item) => (
-              <li key={item} className="flex gap-2">
-                <Tick ok />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section aria-labelledby="not-included-title">
-          <h2 id="not-included-title" className="font-display text-2xl font-semibold">
-            {l.notIncluded}
-          </h2>
-          <ul className="mt-4 grid gap-2">
-            {p.notIncluded.map((item) => (
-              <li key={item} className="flex gap-2 text-stone-700">
-                <Tick ok={false} />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
+          <section
+            aria-labelledby="departures-title"
+            className="mt-14 border-t border-stone-200 pt-12"
+          >
+            <SectionHeader id="departures-title" title={l.departures} lead={l.departuresLead} />
+            {p.departures.length === 0 ? (
+              <p className="mt-6 text-stone-700">{l.noDepartures}</p>
+            ) : (
+              <DepartureList
+                departures={p.departures}
+                packageSlug={p.slug}
+                today={today}
+                t={t}
+                className="mt-8"
+              />
+            )}
+          </section>
+
+          <div className="mt-14 grid gap-5 border-t border-stone-200 pt-12 md:grid-cols-2">
+            <section
+              aria-labelledby="included-title"
+              className="rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft"
+            >
+              <h2 id="included-title" className="font-display text-2xl font-semibold">
+                {l.included}
+              </h2>
+              <ul className="mt-5 grid gap-3">
+                {p.included.map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
+                      <Icon name="check" className="size-4" strokeWidth={2.25} />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section
+              aria-labelledby="not-included-title"
+              className="rounded-card border border-stone-200 bg-stone-100 p-6"
+            >
+              <h2 id="not-included-title" className="font-display text-2xl font-semibold">
+                {l.notIncluded}
+              </h2>
+              <ul className="mt-5 grid gap-3 text-stone-700">
+                {p.notIncluded.map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-stone-200 text-stone-700">
+                      <Icon name="x" className="size-4" strokeWidth={2.25} />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <section
+            aria-labelledby="itinerary-title"
+            className="mt-14 border-t border-stone-200 pt-12"
+          >
+            <SectionHeader id="itinerary-title" title={l.itinerary} lead={l.itineraryLead} />
+            <RouteDayList days={p.itinerary} t={t} className="mt-10" />
+          </section>
+        </div>
+
+        <aside aria-label={l.bookCta} className="hidden lg:block">
+          <div className="sticky top-24 pt-12">{priceCard}</div>
+        </aside>
       </div>
-
-      <section aria-labelledby="itinerary-title" className="mt-10 border-t border-stone-200 pt-10">
-        <SectionHeader id="itinerary-title" title={l.itinerary} lead={l.itineraryLead} />
-        <RouteDayList days={p.itinerary} t={t} className="mt-6" />
-      </section>
-    </div>
+    </>
   );
 }

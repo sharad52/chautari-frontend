@@ -24,6 +24,7 @@ export const en = {
   },
   footer: {
     navLabel: 'Footer',
+    explore: 'Explore',
     about:
       'A chautari is the stone resting platform under a pipal tree on a Nepali trail. Stop here, plan your route, then walk on.',
     sampleNotice:
@@ -69,6 +70,7 @@ export const en = {
     metaTitle: 'Trekking destinations in Nepal',
     metaDescription:
       'Compare treks in Nepal by region, days, difficulty and price. Every destination shows its route day by day and packages from local agencies.',
+    eyebrow: 'Explore',
     title: 'Trekking destinations',
     lead: 'Filter by region, length, difficulty or budget. Prices are per person, in the currency the agency charges.',
     results: (n: number) => (n === 1 ? '1 destination' : `${n} destinations`),
@@ -106,6 +108,14 @@ export const en = {
   },
   destination: {
     sectionsLabel: 'On this page',
+    aside: {
+      label: 'Plan this trek',
+      note: 'The cheapest package, per person, in the agency’s own currency.',
+      compare: (n: number) => (n === 1 ? 'See the package' : `Compare ${n} packages`),
+      guides: (n: number) =>
+        n === 1 ? '1 local guide on this route' : `${n} local guides on this route`,
+      honest: 'Prices shown in full, never converted',
+    },
     sections: {
       overview: 'Overview',
       route: 'Route',
@@ -127,6 +137,7 @@ export const en = {
       lead: (days: number) =>
         `A reference route of ${days} walking days. Each package below lists its own plan.`,
       day: (n: number) => `Day ${n}`,
+      dayShort: 'Day',
       sleep: 'Night at',
       highPoint: 'High point',
       hours: (h: number) => `about ${h} ${h === 1 ? 'hour' : 'hours'} walking`,
@@ -160,6 +171,7 @@ export const en = {
     metaTitle: 'Local trekking guides in Nepal',
     metaDescription:
       'Meet the guides behind each package: the trails they walk, the languages they speak and the agency they work with.',
+    eyebrow: 'People on the trail',
     title: 'Local guides',
     lead: 'The people who walk the trails with you. Filter by destination or by a language you share.',
     results: (n: number) => (n === 1 ? '1 guide' : `${n} guides`),
@@ -178,6 +190,7 @@ export const en = {
     },
   },
   guide: {
+    eyebrow: 'Trekking guide',
     metaDescription: (name: string, places: string) =>
       `${name}, trekking guide in Nepal: ${places}.`,
     facts: {
@@ -234,6 +247,15 @@ export const en = {
   },
   booking: {
     metaTitle: (title: string) => `Book: ${title}`,
+    summary: {
+      title: 'Your trip',
+      date: 'Departure',
+      notChosen: 'Not chosen yet',
+      people: 'People',
+      perPerson: 'Price per person',
+      total: 'Total',
+      note: 'No payment is taken here. Prices are in the agency’s own currency.',
+    },
     title: 'Book a departure',
     demoNotice:
       'Demo mode: bookings stay in this browser and are not sent to any agency. No payment is taken.',
@@ -319,6 +341,7 @@ export const en = {
   },
   lookup: {
     metaTitle: 'Find my booking',
+    eyebrow: 'Your booking',
     title: 'Find my booking',
     lead: 'Enter your booking number and the email you booked with.',
     demoNotice: 'Demo mode: only bookings made in this browser can be found.',
@@ -352,6 +375,13 @@ export const en = {
       searchSubmit: 'Search treks',
       popularLabel: 'Popular searches',
     },
+    stats: {
+      label: 'Chautari in numbers',
+      destinations: 'Destinations',
+      regions: 'Regions',
+      packages: 'Packages',
+      guides: 'Local guides',
+    },
     values: {
       title: 'Why plan with Chautari',
       items: [
@@ -370,15 +400,19 @@ export const en = {
       ],
     },
     popular: {
+      eyebrow: 'Start here',
       title: 'Popular treks',
       lead: 'Six classic routes, from a week in Langtang to the high passes of Manaslu.',
       seeAll: 'See all destinations',
     },
     regions: {
+      eyebrow: 'Where to go',
+      treks: (n: number) => (n === 1 ? '1 trek' : `${n} treks`),
       title: 'Treks by region',
       lead: 'Each region has its own landscape, culture and best season.',
     },
     steps: {
+      eyebrow: 'Booking',
       title: 'How booking works',
       items: [
         { title: 'Choose a destination', body: 'Filter by region, days and difficulty.' },
@@ -391,6 +425,8 @@ export const en = {
       ],
     },
     guides: {
+      eyebrow: 'Local guides',
+      points: ['Speak your language', 'Years on these trails', 'Work with agencies in Nepal'],
       title: 'Walk with someone who knows the trail',
       body: 'A good guide knows where the tea is hot, when to rest and how to read the weather. Meet the guides behind each package.',
       cta: 'Meet local guides',

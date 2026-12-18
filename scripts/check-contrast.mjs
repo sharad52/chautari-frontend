@@ -38,6 +38,15 @@ const pairs = [
   ['stone-900', 'marigold-100', 4.5, 'step number'],
   ['stone-500', 'stone-50', 3, 'large muted text / motif'],
   ['stone-500', 'stone-100', 3, 'motif on placeholder (non-text)'],
+  ['stone-900', 'stone-25', 4.5, 'body text on paper card'],
+  ['stone-700', 'stone-25', 4.5, 'secondary text on paper card'],
+  ['pipal-700', 'stone-25', 4.5, 'links on paper card'],
+  ['marigold-600', 'stone-25', 3, 'focus ring on paper card (non-text)'],
+  ['stone-300', 'stone-25', 1.4, 'card border (decorative, with shadow)'],
+  ['stone-50', 'pipal-900', 4.5, 'text on deep band'],
+  ['pipal-100', 'pipal-900', 4.5, 'secondary text on deep band'],
+  ['marigold-400', 'pipal-900', 3, 'accent and focus ring on deep band'],
+  ['stone-900', 'stone-50', 4.5, 'text on photo chip (stone-50 chip)'],
 ];
 
 function luminance(hex) {

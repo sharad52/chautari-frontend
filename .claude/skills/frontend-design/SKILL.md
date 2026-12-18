@@ -22,9 +22,11 @@ If a token is missing, add it to `@theme` first, then use the class.
 
 @theme {
   /* stone: page, surfaces, text */
+  --color-stone-25:  #fffdf8;  /* paper: cards, panels, inputs */
   --color-stone-50:  #faf7f2;  /* page background */
   --color-stone-100: #f2ece2;  /* raised surface */
   --color-stone-200: #e4dacb;  /* borders */
+  --color-stone-300: #d3c6b3;  /* stronger decorative borders */
   --color-stone-500: #8a7d6b;  /* muted, large text or decoration only */
   --color-stone-700: #4f4537;  /* secondary text */
   --color-stone-900: #2a241c;  /* body text */
@@ -34,6 +36,7 @@ If a token is missing, add it to `@theme` first, then use the class.
   --color-pipal-600: #3f6b2f;
   --color-pipal-700: #335726;
   --color-pipal-800: #27441d;
+  --color-pipal-900: #1a2e13;  /* deep bands: footer, guide header */
 
   /* marigold: highlights, price emphasis, focus ring */
   --color-marigold-100: #fdf0cf;
@@ -48,8 +51,12 @@ If a token is missing, add it to `@theme` first, then use the class.
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-heading), ui-serif, Georgia, serif;
 
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --radius-panel: 1.5rem;
+
+  --shadow-soft: …;  /* resting cards */
+  --shadow-lift: …;  /* hover, overlapping panels, menus */
 }
 ```
 
@@ -73,7 +80,7 @@ The hex values are a starting point. If you change one, check contrast again
 ## Type
 
 - Fonts are self-hosted with `next/font` in `src/app/layout.tsx`: a sturdy
-  serif for headings (`--font-heading`) and a readable sans for body
+  serif, Fraunces, for headings (`--font-heading`) and a readable sans for body
   (`--font-body`). Use `display: 'swap'` and load only the weights you use.
 - Scale: `text-sm` meta, `text-base` body (16px minimum), `text-lg` lead,
   `text-2xl` / `text-3xl` / `text-4xl` headings in `font-display`.
@@ -87,8 +94,14 @@ The hex values are a starting point. If you change one, check contrast again
 - Page container: `mx-auto max-w-6xl px-4 sm:px-6`.
 - Use the default 4px spacing scale. Between sections: `py-12 sm:py-16`.
   Inside cards: `p-4 sm:p-6`.
-- Cards: `rounded-card border border-stone-200 bg-stone-100`. Shadows only for
-  real elevation (menus, dialogs), not on every card.
+- Cards: `rounded-card border border-stone-200 bg-stone-25 shadow-soft`. Cards
+  that are links lift to `shadow-lift` on hover. Buttons are pills.
+- Page tops: destination and package pages use a full-width photo with a dark
+  gradient and an overlapping facts panel (`rounded-panel shadow-lift`). Lists,
+  booking and lookup use `PageHeader`.
+- The site header is sticky and 64px tall: sticky content starts at `top-16` or
+  lower, and anchor targets need a `scroll-mt`.
+- Icons come from `src/components/ui/Icon.tsx`. Add new ones there.
 - Touch targets at least 44×44px.
 
 ## The chautari motif and imagery
@@ -97,10 +110,11 @@ The hex values are a starting point. If you change one, check contrast again
   above it. It is used for the logo, empty states and photo placeholders. Keep
   it as a component in `src/components/ui/` with `currentColor` strokes so it
   takes the text color.
-- There are no real photos yet. Use `PhotoPlaceholder`: a stone-100 block with
-  the motif and the place name at a fixed aspect ratio (`aspect-[4/3]` for
-  cards, `aspect-[16/9]` for page headers), so nothing shifts. Never hotlink
-  images from other sites.
+- Photos are local files in `src/assets/photos`, listed with their credits in
+  `src/content/photos.ts`. They are stand-ins the owner will replace. Show the
+  credit over full-width photos with `PhotoCredit`. If a place has no photo, use
+  `PhotoPlaceholder` at a fixed aspect ratio. Never hotlink images.
+- Guides have no portraits: use `GuideAvatar` (initials).
 - Decorative SVGs get `aria-hidden="true"`. Meaningful ones get a `<title>`.
 
 ## Honesty in the UI

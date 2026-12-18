@@ -24,11 +24,13 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center rounded-card border border-dashed border-stone-200 px-4 py-12 text-center sm:px-8',
+        'flex flex-col items-center rounded-panel border border-dashed border-stone-300 bg-stone-25 px-4 py-14 text-center sm:px-8',
         className,
       )}
     >
-      <ChautariMotif className="size-20 text-stone-500" />
+      <span className="flex size-24 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
+        <ChautariMotif className="size-14" />
+      </span>
       <Heading
         className={cn(
           'mt-4 font-display',

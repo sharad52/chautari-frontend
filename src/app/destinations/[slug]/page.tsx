@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DifficultyMeter } from '@/components/destinations/DifficultyMeter';
@@ -8,8 +9,9 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { PriceTag } from '@/components/packages/PriceTag';
-import { Photo } from '@/components/ui/Photo';
-import { PhotoPlaceholder } from '@/components/ui/PhotoPlaceholder';
+import { buttonStyles } from '@/components/ui/buttonStyles';
+import { PhotoCredit } from '@/components/ui/PhotoCredit';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { destinationPhoto } from '@/content/photos';
 import { getDictionary } from '@/i18n';
@@ -53,9 +55,6 @@ export async function generateMetadata({
   };
 }
 
-const linkClass =
-  'rounded-control text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
-
 export default async function DestinationPage({ params }: PageProps<'/destinations/[slug]'>) {
   const { slug } = await params;
   const d = await getApi().getDestination(slug);
@@ -69,101 +68,141 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
     { id: 'packages', label: l.sections.packages },
     { id: 'guides', label: l.sections.guides },
   ] as const;
+  const facts: Array<{ icon: IconName; label: string; value: React.ReactNode; wide?: boolean }> = [
+    {
+      icon: 'calendar',
+      label: l.facts.days,
+      value: t.units.days(d.typicalDays.min, d.typicalDays.max),
+    },
+    {
+      icon: 'mountain',
+      label: l.facts.maxAltitude,
+      value: t.units.meters(formatNumber(d.maxAltitudeM)),
+    },
+    {
+      icon: 'route',
+      label: l.facts.difficulty,
+      value: <DifficultyMeter level={d.difficulty} label={t.difficulty[d.difficulty]} />,
+    },
+    {
+      icon: 'sun',
+      label: l.facts.seasons,
+      value: d.bestSeasons.map((s) => t.seasons[s]).join(', '),
+    },
+    {
+      icon: 'pin',
+      label: l.facts.startEnd,
+      value: l.startEnd(d.startPoint, d.endPoint),
+      wide: true,
+    },
+  ];
+
+  const priceCard = (
+    <div className="rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft">
+      <PriceTag
+        price={d.fromPrice}
+        prefix={t.price.from}
+        suffix={t.price.perPerson}
+        emptyLabel={t.price.noPackages}
+        tone="plain"
+        size="lg"
+      />
+      <p className="mt-3 text-sm text-stone-700">{l.aside.note}</p>
+      <a href="#packages" className={buttonStyles('primary', 'lg', 'mt-5 w-full')}>
+        {l.aside.compare(d.packages.length)}
+        <Icon name="arrowRight" className="size-5" />
+      </a>
+      <ul className="mt-5 grid gap-2 border-t border-stone-200 pt-5 text-sm text-stone-700">
+        <li className="flex items-center gap-2">
+          <Icon name="users" className="size-4 text-pipal-700" />
+          {l.aside.guides(d.guides.length)}
+        </li>
+        <li className="flex items-center gap-2">
+          <Icon name="shield" className="size-4 text-pipal-700" />
+          {l.aside.honest}
+        </li>
+      </ul>
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <Breadcrumbs
-        label={t.breadcrumbs.label}
-        items={[
-          { label: t.breadcrumbs.home, href: '/' },
-          { label: t.destinations.title, href: '/destinations' },
-          { label: d.name },
-        ]}
-      />
-
-      <header className="mt-6 grid items-start gap-8 md:grid-cols-[1fr_1fr]">
-        <div>
-          <p className="text-sm font-semibold tracking-wide text-stone-700 uppercase">
-            <Link href={`/destinations?region=${d.region.slug}`} className={linkClass}>
+    <>
+      <header className="relative isolate flex min-h-[min(72svh,42rem)] flex-col overflow-hidden bg-pipal-900">
+        {photo ? (
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="100vw"
+            placeholder="blur"
+            preload
+            fetchPriority="high"
+            className="-z-20 object-cover"
+          />
+        ) : null}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-t from-stone-900/95 via-stone-900/45 to-stone-900/35"
+        />
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4 pb-28 sm:px-6 sm:pb-32">
+          <Breadcrumbs
+            inverse
+            label={t.breadcrumbs.label}
+            items={[
+              { label: t.breadcrumbs.home, href: '/' },
+              { label: t.destinations.title, href: '/destinations' },
+              { label: d.name },
+            ]}
+          />
+          <div className="mt-auto pt-24">
+            <Link
+              href={`/destinations?region=${d.region.slug}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-50/30 bg-stone-900/40 px-4 text-sm font-semibold text-stone-50 backdrop-blur-sm hover:bg-stone-50 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-400 motion-safe:transition-colors"
+            >
+              <Icon name="pin" className="size-4 text-marigold-400" />
               {d.region.name}
             </Link>
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">{d.name}</h1>
-          <p className="mt-4 max-w-prose text-lg text-stone-700">{d.summary}</p>
-          <PriceTag
-            price={d.fromPrice}
-            prefix={t.price.from}
-            suffix={t.price.perPerson}
-            emptyLabel={t.price.noPackages}
-            size="lg"
-            className="mt-6"
-          />
+            <h1 className="mt-4 font-display text-5xl leading-[1.05] font-semibold text-stone-50 sm:text-6xl lg:text-7xl">
+              {d.name}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg text-stone-100 sm:text-xl">{d.summary}</p>
+          </div>
         </div>
-        <figure>
-          {photo ? (
-            <Photo
-              src={photo.src}
-              alt={photo.alt}
-              sizes="(min-width: 768px) 560px, 100vw"
-              preload
-              className="rounded-card"
-            />
-          ) : (
-            <PhotoPlaceholder label={d.name} />
-          )}
-          {photo ? (
-            <figcaption className="mt-2 text-xs text-stone-700">
-              <a href={photo.credit.sourceUrl} rel="noopener" className={linkClass}>
-                {t.photo.credit(photo.credit.author, photo.credit.license)}
-              </a>
-            </figcaption>
-          ) : null}
-        </figure>
+        {photo ? <PhotoCredit photo={photo} t={t} /> : null}
       </header>
 
-      <section aria-label={l.facts.label} className="mt-8">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-card border border-stone-200 bg-stone-100 p-4 sm:p-6 md:grid-cols-5">
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.days}</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums">
-              {t.units.days(d.typicalDays.min, d.typicalDays.max)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.maxAltitude}</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums">
-              {t.units.meters(formatNumber(d.maxAltitudeM))}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.difficulty}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              <DifficultyMeter level={d.difficulty} label={t.difficulty[d.difficulty]} />
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-stone-700">{l.facts.seasons}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">
-              {d.bestSeasons.map((s) => t.seasons[s]).join(', ')}
-            </dd>
-          </div>
-          <div className="col-span-2 md:col-span-1">
-            <dt className="text-sm text-stone-700">{l.facts.startEnd}</dt>
-            <dd className="mt-0.5 text-lg font-semibold">{l.startEnd(d.startPoint, d.endPoint)}</dd>
-          </div>
+      <section
+        aria-label={l.facts.label}
+        className="relative z-10 mx-auto -mt-16 max-w-6xl px-4 sm:px-6"
+      >
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-stone-200 bg-stone-200 shadow-lift md:grid-cols-5">
+          {facts.map((f) => (
+            <div
+              key={f.label}
+              className={`flex gap-3 bg-stone-25 p-5 ${f.wide ? 'col-span-2 md:col-span-1' : ''}`}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
+                <Icon name={f.icon} className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-sm text-stone-700">{f.label}</dt>
+                <dd className="mt-0.5 font-semibold">{f.value}</dd>
+              </div>
+            </div>
+          ))}
         </dl>
       </section>
 
       <nav
         aria-label={l.sectionsLabel}
-        className="sticky top-0 z-10 -mx-4 mt-8 border-b border-stone-200 bg-stone-50 px-4 sm:-mx-6 sm:px-6"
+        className="sticky top-16 z-30 mt-8 border-b border-stone-200 bg-stone-50/90 backdrop-blur-md"
       >
-        <ul className="flex gap-1 overflow-x-auto">
+        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
           {sections.map((s) => (
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
-                className="inline-flex min-h-11 items-center rounded-control px-3 font-semibold whitespace-nowrap text-stone-700 hover:bg-stone-100 hover:text-pipal-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marigold-600"
+                className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold whitespace-nowrap text-stone-700 hover:bg-pipal-100 hover:text-pipal-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marigold-600 motion-safe:transition-colors"
               >
                 {s.label}
               </a>
@@ -172,77 +211,84 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
         </ul>
       </nav>
 
-      <section id="overview" aria-labelledby="overview-title" className="scroll-mt-16 py-10">
-        <SectionHeader id="overview-title" title={l.sections.overview} />
-        <p className="mt-4 max-w-prose text-lg leading-relaxed">{d.overview}</p>
-      </section>
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0">
+          <section id="overview" aria-labelledby="overview-title" className="scroll-mt-36 pt-12">
+            <SectionHeader id="overview-title" title={l.sections.overview} />
+            <p className="mt-5 max-w-prose text-lg leading-relaxed text-stone-900">{d.overview}</p>
+            <div className="mt-8 lg:hidden">{priceCard}</div>
+          </section>
 
-      <section
-        id="route"
-        aria-labelledby="route-title"
-        className="scroll-mt-16 border-t border-stone-200 py-10"
-      >
-        <SectionHeader
-          id="route-title"
-          title={l.sections.route}
-          lead={l.route.lead(d.route.length)}
-        />
-        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
-          <div className="lg:sticky lg:top-16">
-            <RouteMapLazy
-              label={l.route.mapLabel(d.name)}
-              loadingText={l.route.mapLoading}
-              tileUrl={env.mapTileUrl}
-              attribution={l.route.mapAttribution}
-              stops={d.route.map((r) => ({
-                day: r.day,
-                label: `${l.route.day(r.day)}: ${r.to}, ${t.units.meters(formatNumber(r.altitudeM))}`,
-                coords: r.coords,
-              }))}
+          <section
+            id="route"
+            aria-labelledby="route-title"
+            className="mt-16 scroll-mt-36 border-t border-stone-200 pt-12"
+          >
+            <SectionHeader
+              id="route-title"
+              title={l.sections.route}
+              lead={l.route.lead(d.route.length)}
             />
+            <div className="mt-8 overflow-hidden rounded-card border border-stone-200 shadow-soft">
+              <RouteMapLazy
+                label={l.route.mapLabel(d.name)}
+                loadingText={l.route.mapLoading}
+                tileUrl={env.mapTileUrl}
+                attribution={l.route.mapAttribution}
+                stops={d.route.map((r) => ({
+                  day: r.day,
+                  label: `${l.route.day(r.day)}: ${r.to}, ${t.units.meters(formatNumber(r.altitudeM))}`,
+                  coords: r.coords,
+                }))}
+              />
+            </div>
             <p className="mt-2 text-sm text-stone-700">{l.route.mapNote}</p>
-          </div>
-          <RouteDayList days={d.route} t={t} />
+            <RouteDayList days={d.route} t={t} className="mt-10" />
+          </section>
+
+          <section
+            id="packages"
+            aria-labelledby="packages-title"
+            className="mt-16 scroll-mt-36 border-t border-stone-200 pt-12"
+          >
+            <SectionHeader id="packages-title" title={l.sections.packages} lead={l.packages.lead} />
+            {d.packages.length === 0 ? (
+              <p className="mt-6 text-stone-700">{l.packages.empty}</p>
+            ) : (
+              <ul className="mt-8 grid gap-5">
+                {d.packages.map((p) => (
+                  <li key={p.slug}>
+                    <PackageCard pkg={p} t={t} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section
+            id="guides"
+            aria-labelledby="guides-title"
+            className="mt-16 scroll-mt-36 border-t border-stone-200 pt-12"
+          >
+            <SectionHeader id="guides-title" title={l.sections.guides} lead={l.guides.lead} />
+            {d.guides.length === 0 ? (
+              <p className="mt-6 text-stone-700">{l.guides.empty}</p>
+            ) : (
+              <ul className="mt-8 grid gap-5 md:grid-cols-2">
+                {d.guides.map((g) => (
+                  <li key={g.slug}>
+                    <GuideCard guide={g} t={t} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
-      </section>
 
-      <section
-        id="packages"
-        aria-labelledby="packages-title"
-        className="scroll-mt-16 border-t border-stone-200 py-10"
-      >
-        <SectionHeader id="packages-title" title={l.sections.packages} lead={l.packages.lead} />
-        {d.packages.length === 0 ? (
-          <p className="mt-6 text-stone-700">{l.packages.empty}</p>
-        ) : (
-          <ul className="mt-6 grid gap-4">
-            {d.packages.map((p) => (
-              <li key={p.slug}>
-                <PackageCard pkg={p} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section
-        id="guides"
-        aria-labelledby="guides-title"
-        className="scroll-mt-16 border-t border-stone-200 py-10"
-      >
-        <SectionHeader id="guides-title" title={l.sections.guides} lead={l.guides.lead} />
-        {d.guides.length === 0 ? (
-          <p className="mt-6 text-stone-700">{l.guides.empty}</p>
-        ) : (
-          <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {d.guides.map((g) => (
-              <li key={g.slug}>
-                <GuideCard guide={g} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+        <aside aria-label={l.aside.label} className="hidden lg:block">
+          <div className="sticky top-36 pt-12">{priceCard}</div>
+        </aside>
+      </div>
+    </>
   );
 }

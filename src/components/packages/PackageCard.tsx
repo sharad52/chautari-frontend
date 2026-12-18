@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
 import type { PackageSummary } from '@/lib/api/types';
@@ -12,78 +13,81 @@ export type PackageCardProps = {
   className?: string;
 };
 
-/** One package on a destination page: who runs it, how long, next date and price per person. */
+/** One package: who runs it, how long, next date and price per person. */
 export function PackageCard({ pkg: p, t, className }: PackageCardProps) {
   const l = t.destination.packages;
   const next = p.nextDeparture;
+  const facts: Array<{ icon: IconName; label: string; value: React.ReactNode }> = [
+    { icon: 'clock', label: l.duration, value: t.units.days(p.durationDays, p.durationDays) },
+    { icon: 'users', label: l.group, value: l.groupRange(p.groupSize.min, p.groupSize.max) },
+    { icon: 'user', label: l.guide, value: p.guide?.name ?? l.noGuide },
+    {
+      icon: 'calendar',
+      label: l.nextDeparture,
+      value: next ? (
+        <>
+          <time dateTime={next.startDate}>{formatDate(next.startDate)}</time>
+          <span className="block font-normal text-stone-700">{l.seatsLeft(next.seatsLeft)}</span>
+        </>
+      ) : (
+        l.noDeparture
+      ),
+    },
+  ];
   return (
+    // Laid out by its own width (container query), so it fits a full page or a side column.
     <article
       className={cn(
-        'relative grid gap-4 rounded-card border border-stone-200 bg-stone-100 p-4 sm:p-6 md:grid-cols-[1fr_auto]',
-        'hover:border-pipal-600 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600',
+        'group @container relative rounded-card border border-stone-200 bg-stone-25 p-5 shadow-soft sm:p-6',
+        'motion-safe:transition-shadow hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600',
         className,
       )}
     >
-      <div>
-        <h3 className="font-display text-xl font-semibold">
-          <Link
-            href={`/packages/${p.slug}`}
-            className="after:absolute after:inset-0 hover:text-pipal-700 focus-visible:outline-none"
+      <div className="grid gap-6 @3xl:grid-cols-[1fr_auto]">
+        <div>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-stone-700">
+            <span>
+              {l.agency}: <span className="font-semibold text-stone-900">{p.agency.name}</span>,{' '}
+              {p.agency.basedIn}
+            </span>
+            {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
+          </p>
+          <h3 className="mt-2 font-display text-2xl font-semibold">
+            <Link
+              href={`/packages/${p.slug}`}
+              className="after:absolute after:inset-0 group-hover:text-pipal-700 focus-visible:outline-none"
+            >
+              {p.title}
+            </Link>
+          </h3>
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 text-sm @2xl:grid-cols-4">
+            {facts.map((f) => (
+              <div key={f.label} className="flex gap-2.5">
+                <Icon name={f.icon} className="mt-0.5 size-5 text-pipal-700" />
+                <div>
+                  <dt className="text-stone-700">{f.label}</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums">{f.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="flex items-end justify-between gap-4 border-t border-stone-200 pt-4 @3xl:flex-col @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-6">
+          <PriceTag
+            price={p.pricePerPerson}
+            suffix={t.price.perPerson}
+            emptyLabel={t.price.noPackages}
+            tone="plain"
+            className="@3xl:items-end @3xl:text-right"
+          />
+          <span
+            aria-hidden="true"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-pipal-700 px-5 font-semibold text-stone-50 shadow-soft motion-safe:transition-colors group-hover:bg-pipal-800"
           >
-            {p.title}
-          </Link>
-        </h3>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-700">
-          <span>
-            {l.agency}: <span className="font-semibold text-stone-900">{p.agency.name}</span>,{' '}
-            {p.agency.basedIn}
+            {l.view}
+            <Icon name="arrowRight" className="size-4" />
           </span>
-          {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
-        </p>
-        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-          <div>
-            <dt className="text-stone-700">{l.duration}</dt>
-            <dd className="font-semibold tabular-nums">
-              {t.units.days(p.durationDays, p.durationDays)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-stone-700">{l.group}</dt>
-            <dd className="font-semibold tabular-nums">
-              {l.groupRange(p.groupSize.min, p.groupSize.max)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-stone-700">{l.guide}</dt>
-            <dd className="font-semibold">{p.guide?.name ?? l.noGuide}</dd>
-          </div>
-          <div>
-            <dt className="text-stone-700">{l.nextDeparture}</dt>
-            <dd className="font-semibold">
-              {next ? (
-                <>
-                  <time dateTime={next.startDate}>{formatDate(next.startDate)}</time>
-                  <span className="block font-normal text-stone-700">
-                    {l.seatsLeft(next.seatsLeft)}
-                  </span>
-                </>
-              ) : (
-                l.noDeparture
-              )}
-            </dd>
-          </div>
-        </dl>
-      </div>
-      <div className="flex flex-col items-start gap-2 md:items-end md:justify-between">
-        <PriceTag
-          price={p.pricePerPerson}
-          suffix={t.price.perPerson}
-          emptyLabel={t.price.noPackages}
-          size="lg"
-        />
-        <span aria-hidden="true" className="font-semibold text-pipal-700">
-          {l.view} →
-        </span>
+        </div>
       </div>
     </article>
   );

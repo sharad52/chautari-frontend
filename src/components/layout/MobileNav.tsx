@@ -28,7 +28,7 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
   const panelId = useId();
 
   const linkClass =
-    'inline-flex min-h-11 items-center rounded-control px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 hover:text-pipal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
+    'inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
   if (!hydrated) {
     return (
@@ -79,7 +79,7 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
         id={panelId}
         aria-label={labels.nav}
         hidden={!open}
-        className="absolute inset-x-0 top-full z-40 border-b border-stone-200 bg-stone-50 shadow-md"
+        className="absolute inset-x-0 top-full z-40 border-b border-stone-200 bg-stone-25 shadow-lift"
       >
         <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
           {items.map((item) => (
@@ -87,7 +87,7 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
               <NavLink
                 href={item.href}
                 onClick={() => close(false)}
-                className={`${linkClass} w-full text-base aria-[current=page]:text-pipal-700 aria-[current=page]:underline aria-[current=page]:underline-offset-4`}
+                className={`${linkClass} w-full text-base aria-[current=page]:bg-pipal-100 aria-[current=page]:text-pipal-800`}
               >
                 {item.label}
               </NavLink>

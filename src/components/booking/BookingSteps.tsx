@@ -8,32 +8,31 @@ export type BookingStepsProps = {
   className?: string;
 };
 
-/** "1 Choose a date → 2 How many people → …" with the current step marked for screen readers. */
+/** A segmented progress bar with step names; the current step is marked for screen readers. */
 export function BookingSteps({ label, steps, current, className }: BookingStepsProps) {
   return (
     <nav aria-label={label} className={className}>
-      <ol className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <ol className="grid grid-cols-4 gap-2">
         {steps.map((s, i) => (
-          <li
-            key={s}
-            aria-current={i === current ? 'step' : undefined}
-            className={cn(
-              'flex items-center gap-2',
-              i === current ? 'font-semibold text-stone-900' : 'text-stone-700',
-            )}
-          >
+          <li key={s} aria-current={i === current ? 'step' : undefined} className="min-w-0">
             <span
               aria-hidden="true"
               className={cn(
-                'flex size-7 items-center justify-center rounded-full border text-sm',
-                i < current && 'border-pipal-700 bg-pipal-700 text-stone-50',
-                i === current && 'border-pipal-700 bg-pipal-100 text-pipal-800',
-                i > current && 'border-stone-500 text-stone-700',
+                'block h-1.5 rounded-full motion-safe:transition-colors',
+                i <= current ? 'bg-pipal-700' : 'bg-stone-200',
+              )}
+            />
+            <span
+              className={cn(
+                'mt-2 flex items-center gap-1.5 text-sm max-sm:sr-only',
+                i === current ? 'font-semibold text-stone-900' : 'text-stone-700',
               )}
             >
-              {i < current ? '✓' : i + 1}
+              <span aria-hidden="true" className="tabular-nums">
+                {i < current ? '✓' : `${i + 1}.`}
+              </span>
+              <span className="truncate">{s}</span>
             </span>
-            {s}
           </li>
         ))}
       </ol>

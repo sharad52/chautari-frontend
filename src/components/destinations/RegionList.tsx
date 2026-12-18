@@ -1,41 +1,60 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
 import type { Region } from '@/types/domain';
+import type { PhotoAsset } from '@/types/media';
+
+export type RegionTile = Region & { photo: PhotoAsset | null; trekCount: number };
 
 export type RegionListProps = {
-  regions: Region[];
+  regions: RegionTile[];
+  treksLabel: (n: number) => string;
   className?: string;
 };
 
-/** Regions as links into the destinations list, filtered by region. */
-export function RegionList({ regions, className }: RegionListProps) {
+/** Regions as photo tiles linking into the destinations list, filtered by region. */
+export function RegionList({ regions, treksLabel, className }: RegionListProps) {
   return (
-    <ul className={cn('grid gap-3 sm:grid-cols-2 lg:grid-cols-5', className)}>
+    <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-5', className)}>
       {regions.map((r) => (
         <li
           key={r.slug}
-          className="group relative flex flex-col rounded-card border border-stone-200 bg-stone-50 p-4 hover:border-pipal-600 hover:bg-pipal-100 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600"
+          className="group relative isolate flex aspect-4/3 flex-col justify-end overflow-hidden rounded-card bg-pipal-900 shadow-soft has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600 sm:aspect-3/4"
         >
-          <h3 className="flex items-center justify-between gap-2 font-display text-xl font-semibold">
-            <Link
-              href={`/destinations?region=${r.slug}`}
-              className="after:absolute after:inset-0 focus-visible:outline-none"
-            >
-              {r.name}
-            </Link>
-            <svg
-              viewBox="0 0 16 16"
-              className="size-4 shrink-0 text-pipal-700 motion-safe:transition-transform group-hover:translate-x-0.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </h3>
-          <p className="mt-1 text-sm text-stone-700">{r.summary}</p>
+          {r.photo ? (
+            <Image
+              src={r.photo.src}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 220px, (min-width: 640px) 50vw, 100vw"
+              placeholder="blur"
+              className="-z-20 object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <ChautariMotif className="absolute inset-0 -z-20 m-auto size-24 text-pipal-800" />
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-linear-to-t from-stone-900/95 via-stone-900/75 to-stone-900/0"
+          />
+          <div className="p-5 text-stone-50">
+            <p className="text-sm font-semibold text-marigold-400">{treksLabel(r.trekCount)}</p>
+            <h3 className="mt-1 flex items-center justify-between gap-2 font-display text-xl font-semibold text-stone-50 lg:text-[1.35rem]">
+              <Link
+                href={`/destinations?region=${r.slug}`}
+                className="after:absolute after:inset-0 focus-visible:outline-none"
+              >
+                {r.name}
+              </Link>
+              <Icon
+                name="arrowRight"
+                className="size-5 motion-safe:transition-transform group-hover:translate-x-1"
+              />
+            </h3>
+            <p className="mt-1 line-clamp-2 text-sm text-stone-100">{r.summary}</p>
+          </div>
         </li>
       ))}
     </ul>
