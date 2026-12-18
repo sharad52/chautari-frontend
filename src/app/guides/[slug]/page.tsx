@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/guides/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const g = await getApi().getGuide(slug);
-  if (!g) return {};
+  if (!g) return { title: t.notFound.metaTitle };
   return {
     title: g.name,
     description: t.guide.metaDescription(g.name, g.destinations.map((d) => d.name).join(', ')),

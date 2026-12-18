@@ -32,7 +32,7 @@ export async function generateMetadata({
 }: PageProps<'/destinations/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const d = await getApi().getDestination(slug);
-  if (!d) return {};
+  if (!d) return { title: t.notFound.metaTitle };
   const photo = destinationPhoto(d.slug);
   return {
     title: `${d.name} trek`,

@@ -28,7 +28,7 @@ export async function generateMetadata({
 }: PageProps<'/packages/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const p = await getApi().getPackage(slug);
-  if (!p) return {};
+  if (!p) return { title: t.notFound.metaTitle };
   return {
     title: p.title,
     description: `${p.durationDays} days, ${formatMoney(p.pricePerPerson)} per person, with ${p.agency.name}. ${p.destination.summary}`,

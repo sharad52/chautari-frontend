@@ -1,0 +1,34 @@
+import type { MetadataRoute } from 'next';
+import { getApi } from '@/lib/api';
+import { env } from '@/lib/env';
+
+/** Public pages only. Booking and lookup pages are noindex and left out. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const api = getApi();
+  const [destinations, packages, guides] = await Promise.all([
+    api.listDestinationSlugs(),
+    api.listPackageSlugs(),
+    api.listGuideSlugs(),
+  ]);
+  const url = (path: string) => new URL(path, env.siteUrl).toString();
+  return [
+    { url: url('/'), changeFrequency: 'weekly', priority: 1 },
+    { url: url('/destinations'), changeFrequency: 'weekly', priority: 0.9 },
+    { url: url('/guides'), changeFrequency: 'weekly', priority: 0.7 },
+    ...destinations.map((s) => ({
+      url: url(`/destinations/${s}`),
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
+    ...packages.map((s) => ({
+      url: url(`/packages/${s}`),
+      changeFrequency: 'daily' as const,
+      priority: 0.7,
+    })),
+    ...guides.map((s) => ({
+      url: url(`/guides/${s}`),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    })),
+  ];
+}

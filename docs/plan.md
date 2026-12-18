@@ -1,6 +1,6 @@
 # Chautari frontend: plan
 
-Status: **approved 2026-12-18. Phase 1 done; phases 2–6 to go.**
+Status: **approved 2026-12-18. Phases 1–6 done (2026-12-18).**
 
 ## 1. What is here now
 
