@@ -86,6 +86,8 @@ left and ≤ `groupSize.max`, and the departure reaching `groupSize.min` with th
 booking. It works out `total = pricePerPerson × people` itself.
 
 Response `201`: `Booking` with `status: "pending_confirmation"` and `isDemo: false`.
+`packageSlug`, `packageTitle` and `departureDate` are a snapshot taken at
+booking time, so the confirmation and lookup pages need no extra calls.
 Errors: `400` (validation), `404` (package or departure), `409` (`sold_out`,
 `not_enough_seats`, `past_departure`).
 

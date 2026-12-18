@@ -127,6 +127,12 @@ describe('mock API: bookings', () => {
     expect(b.bookingNumber).toMatch(/^CH-[A-HJ-NP-Z2-9]{6}$/);
     expect(b.total).toEqual(fromMajor(186000, 'NPR'));
     expect(b.isDemo).toBe(true);
+    expect(b).toMatchObject({
+      packageSlug: 'langtang-valley-trek',
+      packageTitle: 'Langtang Valley and Kyanjin Ri',
+      departureDate: dep.startDate,
+      status: 'pending_confirmation',
+    });
     expect(storage.getItem(DEMO_BOOKINGS_KEY)).toContain(b.bookingNumber);
 
     const found = await api().lookupBooking({

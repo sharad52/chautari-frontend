@@ -119,6 +119,9 @@ export const bookingSchema = z.object({
   bookingNumber: z.string(),
   packageId: z.string(),
   departureId: z.string(),
+  packageSlug: z.string(),
+  packageTitle: z.string(),
+  departureDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   people: z.number().int(),
   total: moneySchema,
   contact: z.object({

@@ -1,0 +1,49 @@
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { getDictionary } from '@/i18n';
+import type { Booking } from '@/types/domain';
+import { BookingSummary } from './BookingSummary';
+
+export type BookingConfirmationProps = {
+  booking: Booking;
+  headingRef?: React.Ref<HTMLHeadingElement>;
+};
+
+/** Shown after a booking is made: the number to keep, the demo notice and next steps. */
+export function BookingConfirmation({ booking: b, headingRef }: BookingConfirmationProps) {
+  const t = getDictionary('en');
+  const d = t.booking.done;
+  return (
+    <div>
+      <h2 ref={headingRef} tabIndex={-1} className="font-display text-3xl font-semibold">
+        {d.title}
+      </h2>
+      {b.isDemo ? (
+        <p
+          role="status"
+          className="mt-4 rounded-card border border-marigold-400 bg-marigold-100 px-4 py-3 font-semibold text-stone-900"
+        >
+          {d.demoBanner}
+        </p>
+      ) : null}
+      <div className="mt-6 rounded-card border-2 border-pipal-700 bg-stone-50 p-4 sm:p-6">
+        <p className="text-sm text-stone-700">{d.numberLabel}</p>
+        <p
+          className="mt-1 font-display text-4xl font-semibold tracking-wider text-pipal-800"
+          data-booking-number
+        >
+          {b.bookingNumber}
+        </p>
+        <p className="mt-2 text-stone-700">{d.keepNumber}</p>
+      </div>
+      <BookingSummary booking={b} className="mt-6" />
+      <div className="mt-6 flex flex-wrap gap-3">
+        <ButtonLink href={`/bookings/lookup?number=${encodeURIComponent(b.bookingNumber)}`}>
+          {d.lookup}
+        </ButtonLink>
+        <ButtonLink href={`/packages/${b.packageSlug}`} variant="secondary">
+          {d.another}
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}

@@ -19,6 +19,9 @@ import { formatNumber } from '@/lib/format';
 
 const t = getDictionary('en');
 
+// "Next departure" depends on today's date in Nepal: rebuild at most hourly.
+export const revalidate = 3600;
+
 export async function generateStaticParams() {
   const slugs = await getApi().listDestinationSlugs();
   return slugs.map((slug) => ({ slug }));

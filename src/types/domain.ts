@@ -120,6 +120,11 @@ export interface Booking {
   bookingNumber: string;
   packageId: string;
   departureId: string;
+  /** Snapshot at booking time, so a booking can be shown without more calls. */
+  packageSlug: string;
+  packageTitle: string;
+  /** 'YYYY-MM-DD' in Nepal time. */
+  departureDate: string;
   people: number;
   /** pricePerPerson × people, worked out by the API. */
   total: Money;
