@@ -108,6 +108,16 @@ describe('mock API: destinations', () => {
   });
 });
 
+describe('mock API: packages list', () => {
+  it('lists every package, soonest departure first and undated ones last', async () => {
+    const api = createMockApi({ storage: () => null });
+    const list = await api.listPackages();
+    expect(list.map((p) => p.slug).sort()).toEqual((await api.listPackageSlugs()).sort());
+    const dates = list.map((p) => p.nextDeparture?.startDate ?? '9999');
+    expect(dates).toEqual([...dates].sort());
+  });
+});
+
 describe('mock API: guides', () => {
   it('lists guides by name, filtered by destination and language', async () => {
     const all = await api().listGuides();

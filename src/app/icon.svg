@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#faf7f2"/>
-  <g fill="none" stroke="#335726" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M32 7c-8.5 0-15.5 4.6-16.6 11.2C9.8 19.4 7.4 25 10.4 29.2c2.8 3.9 8.2 4.2 11.5 2 2.9 2.7 6.6 3.8 10.1 3.8s7.2-1.1 10.1-3.8c3.3 2.2 8.7 1.9 11.5-2 3-4.2.6-9.8-5-11C47.5 11.6 40.5 7 32 7Z"/>
-    <path d="M32 47V35"/>
-    <path d="M19 47h26v5H19zM11 52h42v5H11z"/>
+  <!-- Same drawing as src/components/brand/brandShapes.ts -->
+  <clipPath id="c"><circle cx="32" cy="32" r="32"/></clipPath>
+  <g clip-path="url(#c)">
+    <path fill="#fdf0cf" d="M0 0h64v64H0Z"/>
+    <path fill="#f2b324" d="M47 9a7.5 7.5 0 1 1 0 15 7.5 7.5 0 1 1 0-15Z"/>
+    <path fill="#8a7d6b" d="M30 48 46 28l6 5 12-9v26Z"/>
+    <path fill="#4f4537" d="M0 50 20 13l5 6.5L30 11l24 39Z"/>
+    <path fill="#fffdf8" d="M20 13l5 6.5L30 11l9 14.6-3.5-1.1-3 4.5-4-5-3.5 5.5-4-4.5-3.5 3.5-3-1Z"/>
+    <path fill="#3f6b2f" d="M0 44c10-5 20-4 30 0s22 4 34-2v22H0Z"/>
+    <path fill="#1a2e13" d="M0 55c14-5 40-6 64-1v10H0Z"/>
+    <path fill="#f2b324" d="M41.2 24.5h1.6V30h-1.6Z"/>
+    <path fill="#a63a2a" d="M42 27.5l6 6H36Z"/>
+    <path fill="#fdf0cf" d="M39 33.5h6V36h-6Z"/>
+    <path fill="#a63a2a" d="M38.5 36h7l5.5 6H33Z"/>
+    <path fill="#fdf0cf" d="M36.5 42h11v3h-11Z"/>
+    <path fill="#a63a2a" d="M35.5 45h13l7 6.5h-27Z"/>
+    <path fill="#fdf0cf" d="M33.5 51.5h17V57h-17Z"/>
+    <path fill="#1a2e13" d="M40.2 52.8h3.6V57h-3.6Z"/>
   </g>
 </svg>

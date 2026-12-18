@@ -2,7 +2,7 @@
 
 Trekking and tourism platform for Nepal: explore destinations, routes, local guides and transparent pricing for each destination.
 
-A _chautari_ is the stone resting platform under a pipal tree on a Nepali trail.
+The site is called **himalayanstoriestrek**. "Chautari" is only the internal project name (repository, API types, storage keys).
 
 Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and TypeScript. See [`docs/plan.md`](docs/plan.md) for the plan and its phases.
 
@@ -15,6 +15,8 @@ Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and TypeScript. See
 | `/`                         | Search treks, see popular destinations, regions and how booking works                                                                                |
 | `/destinations`             | Filter by text, region, difficulty, number of days and budget per person (in one currency, never converted); sort by popularity, price, days or name |
 | `/destinations/[slug]`      | Key facts, route day by day with an OpenStreetMap route map, packages from local agencies, guides                                                    |
+| `/packages`                 | Every package, soonest departure first                                                                                                               |
+| `/when-to-go`               | Seasons, and the best ones for each trek                                                                                                             |
 | `/packages/[slug]`          | Price per person, what is and is not included, the itinerary, and every departure with its state (open, departed, sold out, cancelled)               |
 | `/packages/[slug]/book`     | Book in four steps: date, people, contact details, check and confirm. Gives a booking number                                                         |
 | `/bookings/lookup`          | Find a booking with its number and email (the email is sent in a POST body, never in a URL)                                                          |

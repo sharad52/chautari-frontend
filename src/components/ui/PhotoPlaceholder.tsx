@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn';
-import { ChautariMotif } from './ChautariMotif';
+import { HimalayaMotif } from './HimalayaMotif';
 
 export type PhotoPlaceholderProps = {
   /** Place name shown on the placeholder. */
@@ -20,7 +20,7 @@ export function PhotoPlaceholder({ label, ratio = 'card', className }: PhotoPlac
         className,
       )}
     >
-      <ChautariMotif className={ratio === 'card' ? 'size-16' : 'size-24'} />
+      <HimalayaMotif className={ratio === 'card' ? 'size-16' : 'size-24'} />
       <span className="text-center font-display text-lg text-stone-700">{label}</span>
     </div>
   );

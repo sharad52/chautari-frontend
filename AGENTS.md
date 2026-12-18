@@ -1,5 +1,8 @@
 # Chautari frontend: notes for coding agents
 
+The public name is **himalayanstoriestrek**. "Chautari" is only the internal project
+name: never show it in the UI.
+
 Read `docs/plan.md` first. The project skills in `.claude/skills/` hold the rules
 for pages, components, the API layer, design tokens, tests and the phase check.
 

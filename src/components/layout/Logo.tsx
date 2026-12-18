@@ -1,28 +1,17 @@
 import Link from 'next/link';
-import { ChautariMotif } from '@/components/ui/ChautariMotif';
-import { cn } from '@/lib/cn';
+import { BrandMark } from '@/components/brand/BrandMark';
+import { Wordmark } from '@/components/brand/Wordmark';
+import type { Dictionary } from '@/i18n';
 
-export type LogoProps = {
-  name: string;
-  /** Accessible name of the link, for example "Chautari, home". */
-  homeLabel: string;
-  className?: string;
-};
-
-export function Logo({ name, homeLabel, className }: LogoProps) {
+export function Logo({ t }: { t: Dictionary }) {
   return (
     <Link
       href="/"
-      aria-label={homeLabel}
-      className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-control text-pipal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600',
-        className,
-      )}
+      aria-label={t.a11y.homeLink}
+      className="inline-flex min-h-11 items-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600 sm:gap-2.5"
     >
-      <ChautariMotif className="size-9" />
-      <span className="font-display text-2xl font-semibold tracking-tight text-pipal-900">
-        {name}
-      </span>
+      <BrandMark className="size-10 ring-1 ring-stone-300 sm:size-11" />
+      <Wordmark t={t} className="text-[0.95rem] sm:text-xl" />
     </Link>
   );
 }

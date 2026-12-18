@@ -5,11 +5,10 @@ description: "Visual design rules for Chautari: Tailwind v4 @theme tokens (warm 
 
 # Chautari frontend design
 
-Chautari is a trekking and tourism site for Nepal. A *chautari* is the stone
-resting platform under a pipal or banyan tree on a trail. The site should feel
-like that: calm, warm, solid and trustworthy, with clear prices. Aim for a
-travel-guidebook look. Avoid the generic SaaS look (purple gradients, glassy
-cards, emoji icons, stock hero photos).
+The site is **himalayanstoriestrek**, a trekking and tourism site for Nepal
+("Chautari" is the internal project name, never shown). It should feel calm,
+warm, solid and trustworthy, with clear prices: a travel guidebook. Avoid the
+generic SaaS look (purple gradients, glassy cards, emoji icons).
 
 ## Tokens: the only source of color, type and radius
 
@@ -121,12 +120,14 @@ Chautari.
 - Icons come from `src/components/ui/Icon.tsx`. Add new ones there.
 - Touch targets at least 44×44px.
 
-## The chautari motif and imagery
+## Logo, motif and imagery
 
-- The motif is a simple inline SVG: a low stepped stone platform with a tree
-  above it. It is used for the logo, empty states and photo placeholders. Keep
-  it as a component in `src/components/ui/` with `currentColor` strokes so it
-  takes the text color.
+- Logo: `BrandMark` (sunrise, twin-summit peak, tiered pagoda) with `Wordmark`,
+  in `src/components/brand/`. The favicon `src/app/icon.svg` is the same drawing.
+- `HimalayaMotif` is the line version, in `currentColor`: watermarks, empty
+  states and photo placeholders.
+- `PrayerFlags` is the five-color strip on the header and footer. Use it only there.
+- The logo and wordmark may use brick; elsewhere brick still means a problem.
 - Photos are local files in `src/assets/photos`, listed with their credits in
   `src/content/photos.ts`. They are stand-ins the owner will replace. Show the
   credit over full-width photos with `PhotoCredit`. If a place has no photo, use

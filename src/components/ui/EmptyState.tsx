@@ -1,7 +1,7 @@
 import { EmptyState as AstryxEmptyState } from '@astryxdesign/core/EmptyState';
 import type { ReactNode } from 'react';
 import { Card } from './Card';
-import { ChautariMotif } from './ChautariMotif';
+import { HimalayaMotif } from './HimalayaMotif';
 
 export type EmptyStateProps = {
   title: string;
@@ -30,7 +30,7 @@ export function EmptyState({
         actions={actions}
         icon={
           <span className="flex size-24 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
-            <ChautariMotif className="size-14" />
+            <HimalayaMotif className="size-14" />
           </span>
         }
       />

@@ -4,20 +4,24 @@
  */
 export const en = {
   site: {
-    name: 'Chautari',
+    name: 'himalayanstoriestrek',
+    /** The name split for the wordmark; joined, it must equal `name`. */
+    nameParts: ['himalayan', 'stories', 'trek'],
     tagline: 'Treks in Nepal, with clear prices',
     description:
       'Explore trekking destinations in Nepal: routes day by day, local guides and transparent prices for each destination.',
   },
   a11y: {
     skipToContent: 'Skip to main content',
-    homeLink: 'Chautari, home',
+    homeLink: 'himalayanstoriestrek, home',
   },
   nav: {
     label: 'Main',
-    destinations: 'Destinations',
-    guides: 'Guides',
-    findBooking: 'Find my booking',
+    destinations: { label: 'Destinations', description: 'Treks by region, length and budget' },
+    packages: { label: 'Packages', description: 'Every trip with dates and prices' },
+    whenToGo: { label: 'When to go', description: 'Seasons, and the best time for each trek' },
+    guides: { label: 'Guides', description: 'The people who walk with you' },
+    findBooking: { label: 'Find my booking', description: 'Look up a trip you booked' },
     menu: 'Menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -26,11 +30,11 @@ export const en = {
     navLabel: 'Footer',
     explore: 'Explore',
     about:
-      'A chautari is the stone resting platform under a pipal tree on a Nepali trail. Stop here, plan your route, then walk on.',
+      'Every trail in the Himalaya has a story. Find yours: compare routes, meet local guides and see the price before you book.',
     sampleNotice:
       'This is an early version. Agencies, guides and prices are sample data, and bookings are demos that are not sent to any agency.',
     mapCredit: 'Maps use data from OpenStreetMap contributors.',
-    copyright: (year: number) => `© ${year} Chautari`,
+    copyright: (year: number) => `© ${year} himalayanstoriestrek`,
   },
   breadcrumbs: {
     label: 'Breadcrumb',
@@ -167,6 +171,55 @@ export const en = {
       experience: (years: number) => `${years} years guiding`,
     },
   },
+  packages: {
+    metaTitle: 'Trekking packages in Nepal',
+    metaDescription:
+      'Every trekking package in one list: length, group size, guide, next departure and the full price per person.',
+    eyebrow: 'Compare trips',
+    title: 'Trekking packages',
+    lead: 'Every package from every agency, soonest departure first. Prices are per person, in the currency the agency charges.',
+    results: (n: number) => (n === 1 ? '1 package' : `${n} packages`),
+  },
+  whenToGo: {
+    metaTitle: 'When to trek in Nepal: seasons by destination',
+    metaDescription:
+      'Spring, monsoon, autumn or winter: what the weather is like on the trail, and the best seasons for each trek.',
+    eyebrow: 'Plan your dates',
+    title: 'When to go',
+    lead: 'The season changes the views, the crowds and which passes are open. Start with your dates, then pick a trek that suits them.',
+    seasonsTitle: 'Nepal’s four trekking seasons',
+    seasons: {
+      spring: {
+        name: 'Spring',
+        months: 'March to May',
+        body: 'Warmer days and rhododendrons in flower on the middle hills. Haze can build in the afternoon, so start early for views. Popular trails are busy.',
+      },
+      summer: {
+        name: 'Summer (monsoon)',
+        months: 'June to August',
+        body: 'Rain, leeches and clouded views on most trails, with a risk of landslides on the roads. Places in the rain shadow of the Himalaya, such as Upper Mustang, stay much drier.',
+      },
+      autumn: {
+        name: 'Autumn',
+        months: 'September to November',
+        body: 'After the monsoon the air is usually clear and the weather settled. This is the busiest season: book early.',
+      },
+      winter: {
+        name: 'Winter',
+        months: 'December to February',
+        body: 'Quiet trails and often clear skies, but very cold nights. Snow can close high passes and some teahouses shut. Ask the agency before you book.',
+      },
+    },
+    table: {
+      title: 'Best seasons for each trek',
+      lead: 'A tick marks the seasons we suggest. Other months can be possible: ask the agency.',
+      caption: 'Treks and their best seasons',
+      trek: 'Trek',
+      good: 'Good season',
+      notBest: 'Not the best season',
+    },
+    cta: 'See packages and dates',
+  },
   guides: {
     metaTitle: 'Local trekking guides in Nepal',
     metaDescription:
@@ -206,7 +259,7 @@ export const en = {
     packagesLead: 'Book through the agency that runs each package.',
     noPackages: 'No packages with this guide yet.',
     sampleNote:
-      'This guide is invented sample data. A real profile will show the guide’s own words and licence details checked by Chautari.',
+      'This guide is invented sample data. A real profile will show the guide’s own words and licence details checked by himalayanstoriestrek.',
   },
   departure: {
     status: {
@@ -376,14 +429,14 @@ export const en = {
       popularLabel: 'Popular searches',
     },
     stats: {
-      label: 'Chautari in numbers',
+      label: 'himalayanstoriestrek in numbers',
       destinations: 'Destinations',
       regions: 'Regions',
       packages: 'Packages',
       guides: 'Local guides',
     },
     values: {
-      title: 'Why plan with Chautari',
+      title: 'Why plan with himalayanstoriestrek',
       items: [
         {
           title: 'Clear prices',

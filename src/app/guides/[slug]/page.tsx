@@ -4,7 +4,7 @@ import { DestinationCard } from '@/components/destinations/DestinationCard';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { GuideAvatar } from '@/components/guides/GuideAvatar';
-import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -45,7 +45,7 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
   return (
     <>
       <header className="relative isolate overflow-hidden bg-pipal-900 text-stone-50">
-        <ChautariMotif className="absolute -right-16 -bottom-24 -z-10 size-[26rem] text-pipal-800" />
+        <HimalayaMotif className="absolute -right-16 -bottom-24 -z-10 size-[26rem] text-pipal-800" />
         <div className="mx-auto max-w-6xl px-4 pt-4 pb-28 sm:px-6 sm:pb-32">
           <Breadcrumbs
             inverse

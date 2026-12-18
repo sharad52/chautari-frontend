@@ -90,6 +90,8 @@ export interface ChautariApi {
   getDestination(slug: string): Promise<DestinationDetail | null>;
   listDestinationSlugs(): Promise<string[]>;
   getPackage(slug: string): Promise<PackageDetail | null>;
+  /** Every package, soonest bookable departure first; those without one go last. */
+  listPackages(): Promise<PackageSummary[]>;
   listPackageSlugs(): Promise<string[]>;
   listGuides(query?: GuideQuery): Promise<Guide[]>;
   getGuide(slug: string): Promise<GuideDetail | null>;

@@ -204,6 +204,17 @@ export function createCatalog({ today, seatsTaken = () => ({}) }: CatalogOptions
       });
     },
 
+    listPackages(): PackageSummary[] {
+      // '~' sorts after every date, so packages without an open date go last.
+      const key = (p: PackageSummary) => p.nextDeparture?.startDate ?? '~';
+      return copy(
+        packages.map(summary).sort((a, b) => {
+          if (key(a) !== key(b)) return key(a) < key(b) ? -1 : 1;
+          return a.title.localeCompare(b.title, 'en');
+        }),
+      );
+    },
+
     listPackageSlugs(): string[] {
       return packages.map((p) => p.slug);
     },

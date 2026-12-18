@@ -54,6 +54,11 @@ Price sorts group by currency (NPR first, then USD), then by amount.
 `PackageSummary` with `agency`, `guide` and `nextDeparture`, the next departure
 that can still be booked) and `guides`. 404 if unknown.
 
+### `GET /packages`
+
+`PackageSummary[]`: every package with `agency`, `guide` and `nextDeparture`,
+soonest bookable departure first; packages without one go last.
+
 ### `GET /packages/slugs`
 
 `string[]`

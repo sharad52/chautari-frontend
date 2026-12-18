@@ -48,6 +48,9 @@ export function createMockApi({
     async getPackage(slug) {
       return catalog().getPackage(slug);
     },
+    async listPackages() {
+      return catalog().listPackages();
+    },
     async listPackageSlugs() {
       return catalog().listPackageSlugs();
     },

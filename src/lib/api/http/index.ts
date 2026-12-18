@@ -9,6 +9,7 @@ import {
   guideDetailSchema,
   guideSchema,
   packageDetailSchema,
+  packageSummarySchema,
   regionSchema,
 } from './schemas';
 
@@ -74,6 +75,7 @@ export function createHttpApi({ baseUrl, fetch: f = fetch }: HttpApiOptions): Ch
     listDestinationSlugs: () => must(request('/destinations/slugs', slugList)),
     getPackage: (slug) =>
       request(`/packages/${encodeURIComponent(slug)}`, packageDetailSchema, { nullOn404: true }),
+    listPackages: () => must(request('/packages', z.array(packageSummarySchema))),
     listPackageSlugs: () => must(request('/packages/slugs', slugList)),
     listGuides: (q) => must(request(`/guides${guideQueryString(q)}`, z.array(guideSchema))),
     getGuide: (slug) =>

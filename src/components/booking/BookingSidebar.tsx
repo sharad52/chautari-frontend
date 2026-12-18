@@ -1,4 +1,4 @@
-import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import { formatDate } from '@/lib/dates';
@@ -32,7 +32,7 @@ export function BookingSidebar({
       className="overflow-hidden rounded-card border border-stone-200 bg-stone-25 shadow-soft"
     >
       <div className="relative isolate overflow-hidden bg-pipal-900 p-5 text-stone-50">
-        <ChautariMotif className="absolute -right-6 -bottom-8 -z-10 size-32 text-pipal-800" />
+        <HimalayaMotif className="absolute -right-6 -bottom-8 -z-10 size-32 text-pipal-800" />
         <p className="text-sm font-semibold tracking-[0.18em] text-marigold-400 uppercase">
           {s.title}
         </p>

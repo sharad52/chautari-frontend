@@ -12,7 +12,7 @@
 }
 
 /*
- * Chautari design tokens. The only source of color, type and radius.
+ * Design tokens. The only source of color, type and radius.
  * Components use the generated classes (bg-stone-50, text-pipal-700, rounded-card…),
  * never raw hex values. The Astryx theme (src/themes) points at them too.
  * Check contrast after any change: npm run contrast
@@ -44,6 +44,9 @@
   --color-brick-100: #f7e1dc;
   --color-brick-600: #a63a2a;
   --color-brick-700: #862e21;
+
+  /* prayer-flag blue: only in the PrayerFlags strip */
+  --color-lungta-600: #2f5d8a;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-heading), ui-serif, Georgia, serif;

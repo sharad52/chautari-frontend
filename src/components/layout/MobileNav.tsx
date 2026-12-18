@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { Icon } from '@/components/ui/Icon';
 import { NavLink } from './NavLink';
 import type { NavItem } from './navItems';
 
@@ -28,11 +29,11 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
   const panelId = useId();
 
   const linkClass =
-    'inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
+    'inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm sm:px-4 font-semibold text-stone-700 hover:bg-stone-100 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
   if (!hydrated) {
     return (
-      <a href={fallbackHref} className={`${linkClass} md:hidden`}>
+      <a href={fallbackHref} className={`${linkClass} lg:hidden`}>
         {labels.menu}
       </a>
     );
@@ -51,7 +52,7 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
   }
 
   return (
-    <div className="md:hidden" onKeyDown={onKeyDown}>
+    <div className="lg:hidden" onKeyDown={onKeyDown}>
       <button
         ref={toggleRef}
         type="button"
@@ -73,7 +74,9 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
         >
           {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
-        <span aria-hidden="true">{labels.menu}</span>
+        <span aria-hidden="true" className="max-sm:hidden">
+          {labels.menu}
+        </span>
       </button>
       <nav
         id={panelId}
@@ -81,15 +84,21 @@ export function MobileNav({ items, labels, fallbackHref }: MobileNavProps) {
         hidden={!open}
         className="absolute inset-x-0 top-full z-40 border-b border-stone-200 bg-stone-25 shadow-lift"
       >
-        <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
+        <ul className="mx-auto grid max-h-[calc(100dvh-4rem)] max-w-6xl gap-1 overflow-y-auto px-4 py-4 sm:grid-cols-2 sm:px-6">
           {items.map((item) => (
             <li key={item.href}>
               <NavLink
                 href={item.href}
                 onClick={() => close(false)}
-                className={`${linkClass} w-full text-base aria-[current=page]:bg-pipal-100 aria-[current=page]:text-pipal-800`}
+                className="group flex min-h-14 items-center gap-4 rounded-card p-3 hover:bg-stone-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marigold-600 aria-[current=page]:bg-pipal-100"
               >
-                {item.label}
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700 group-aria-[current=page]:bg-stone-25">
+                  <Icon name={item.icon} className="size-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold text-stone-900">{item.label}</span>
+                  <span className="block text-sm text-stone-700">{item.description}</span>
+                </span>
               </NavLink>
             </li>
           ))}

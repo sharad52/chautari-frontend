@@ -1,5 +1,5 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
 import type { Dictionary } from '@/i18n';
 
@@ -13,7 +13,7 @@ export function GuidesCta({ t }: GuidesCtaProps) {
       aria-labelledby="guides-cta-title"
       className="relative isolate overflow-hidden bg-pipal-900"
     >
-      <ChautariMotif className="absolute top-1/2 -right-24 -z-10 size-[28rem] -translate-y-1/2 text-pipal-800 sm:right-0" />
+      <HimalayaMotif className="absolute top-1/2 -right-24 -z-10 size-[28rem] -translate-y-1/2 text-pipal-800 sm:right-0" />
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.3fr_1fr]">
         <div className="text-stone-50">
           <p className="text-sm font-semibold tracking-[0.18em] text-marigold-400 uppercase">

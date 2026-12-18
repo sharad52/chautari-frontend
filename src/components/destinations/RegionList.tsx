@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
 import type { Region } from '@/types/domain';
@@ -33,7 +33,7 @@ export function RegionList({ regions, treksLabel, className }: RegionListProps) 
               className="-z-20 object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
             />
           ) : (
-            <ChautariMotif className="absolute inset-0 -z-20 m-auto size-24 text-pipal-800" />
+            <HimalayaMotif className="absolute inset-0 -z-20 m-auto size-24 text-pipal-800" />
           )}
           <div
             aria-hidden="true"

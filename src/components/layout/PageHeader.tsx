@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChautariMotif } from '@/components/ui/ChautariMotif';
+import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { cn } from '@/lib/cn';
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 
@@ -32,7 +32,7 @@ export function PageHeader({
         className,
       )}
     >
-      <ChautariMotif className="absolute -top-10 -right-10 -z-10 hidden size-96 text-stone-200 lg:block" />
+      <HimalayaMotif className="absolute -top-10 -right-10 -z-10 hidden size-96 text-stone-200 lg:block" />
       <div
         className={cn(
           'mx-auto px-4 pt-6 pb-10 sm:px-6 sm:pb-14',

@@ -6,6 +6,8 @@ const pages = [
   '/destinations/langtang-valley',
   '/packages/langtang-valley-trek',
   '/packages/langtang-valley-trek/book',
+  '/packages',
+  '/when-to-go',
   '/guides',
   '/guides/dawa-t',
   '/bookings/lookup',
@@ -39,6 +41,25 @@ test.describe('structure on every main page', () => {
       expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
     }
   });
+});
+
+test('the main menu reaches every section', async ({ page }) => {
+  for (const [name, path] of [
+    ['Destinations', '/destinations'],
+    ['Packages', '/packages'],
+    ['When to go', '/when-to-go'],
+    ['Guides', '/guides'],
+    ['Find my booking', '/bookings/lookup'],
+  ] as const) {
+    await page.goto('/');
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      await page.getByRole('button', { name: 'Open menu' }).click();
+    }
+    const menu = page.getByRole('navigation', { name: 'Main' });
+    await menu.getByRole('link', { name: new RegExp(`^${name}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
 });
 
 test.describe('search metadata', () => {
