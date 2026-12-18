@@ -154,9 +154,7 @@ export function DestinationFilters({ t, filters: f, regions, className }: Destin
         </fieldset>
       </div>
 
-      <Button type="submit" className="mt-5 w-full">
-        {l.apply}
-      </Button>
+      <Button type="submit" label={l.apply} className="mt-5 w-full" />
       <FilterAutoSubmit />
     </Form>
   );

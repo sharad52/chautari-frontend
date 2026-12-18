@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { DepartureList } from '@/components/packages/DepartureList';
 import { PriceTag } from '@/components/packages/PriceTag';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Card } from '@/components/ui/Card';
 import { PhotoCredit } from '@/components/ui/PhotoCredit';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
@@ -83,7 +84,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
   ];
 
   const priceCard = (
-    <div className="rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft">
+    <Card>
       <PriceTag
         price={p.pricePerPerson}
         suffix={l.perPerson}
@@ -92,10 +93,13 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
         size="lg"
       />
       <p className="mt-3 text-sm text-stone-700">{l.priceNote}</p>
-      <ButtonLink href={`/packages/${p.slug}/book`} size="lg" className="mt-5 w-full">
-        {l.bookCta}
-        <Icon name="arrowRight" className="size-5" />
-      </ButtonLink>
+      <ButtonLink
+        href={`/packages/${p.slug}/book`}
+        size="lg"
+        label={l.bookCta}
+        endContent={<Icon name="arrowRight" className="size-5" />}
+        className="mt-5 w-full"
+      />
       {next ? (
         <p className="mt-5 flex items-start gap-2 border-t border-stone-200 pt-5 text-sm text-stone-700">
           <Icon name="calendar" className="mt-0.5 size-4 text-pipal-700" />
@@ -108,7 +112,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
           </span>
         </p>
       ) : null}
-    </div>
+    </Card>
   );
 
   return (

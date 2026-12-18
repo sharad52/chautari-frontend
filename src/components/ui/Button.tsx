@@ -1,18 +1,11 @@
-import type { ComponentProps } from 'react';
-import { buttonStyles, type ButtonSize, type ButtonVariant } from './buttonStyles';
+import {
+  Button as AstryxButton,
+  type ButtonProps as AstryxButtonProps,
+} from '@astryxdesign/core/Button';
 
-export type ButtonProps = ComponentProps<'button'> & {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-};
+export type ButtonProps = Omit<AstryxButtonProps, 'href' | 'as'>;
 
-/** An action. For navigation use ButtonLink instead. */
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  type = 'button',
-  className,
-  ...rest
-}: ButtonProps) {
-  return <button type={type} className={buttonStyles(variant, size, className)} {...rest} />;
+/** An action. For navigation use ButtonLink instead. Colors and shape come from src/themes. */
+export function Button({ variant = 'primary', ...rest }: ButtonProps) {
+  return <AstryxButton variant={variant} {...rest} />;
 }

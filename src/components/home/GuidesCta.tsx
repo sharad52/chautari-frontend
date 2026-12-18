@@ -30,11 +30,10 @@ export function GuidesCta({ t }: GuidesCtaProps) {
             href="/guides"
             variant="highlight"
             size="lg"
+            label={g.cta}
+            endContent={<Icon name="arrowRight" className="size-5" />}
             className="mt-8 focus-visible:outline-marigold-400"
-          >
-            {g.cta}
-            <Icon name="arrowRight" className="size-5" />
-          </ButtonLink>
+          />
         </div>
         <ul className="grid gap-3">
           {g.points.map((p) => (

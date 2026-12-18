@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { BookingLookup } from '@/components/booking/BookingLookup';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Icon } from '@/components/ui/Icon';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Card } from '@/components/ui/Card';
 import { getDictionary } from '@/i18n';
 import { isDemoMode } from '@/lib/api';
 import { bookingNumberPattern } from '@/lib/validation/booking';
@@ -31,10 +33,12 @@ export default async function LookupPage({ searchParams }: PageProps<'/bookings/
         }}
       >
         {isDemoMode ? (
-          <p className="mt-6 flex items-start gap-3 rounded-card border border-marigold-400 bg-marigold-100 px-4 py-3 text-stone-900">
-            <Icon name="info" className="mt-0.5 size-5" />
-            {t.lookup.demoNotice}
-          </p>
+          <Banner
+            status="warning"
+            icon={<Icon name="info" className="size-5" />}
+            title={t.lookup.demoNotice}
+            className="mt-6"
+          />
         ) : null}
         <noscript>
           <p className="mt-6 rounded-card border border-brick-600 bg-brick-100 p-4 font-semibold text-brick-700">
@@ -43,9 +47,9 @@ export default async function LookupPage({ searchParams }: PageProps<'/bookings/
         </noscript>
       </PageHeader>
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="rounded-panel border border-stone-200 bg-stone-25 p-6 shadow-soft sm:p-10">
+        <Card padding={8}>
           <BookingLookup initialNumber={initialNumber} />
-        </div>
+        </Card>
       </div>
     </>
   );

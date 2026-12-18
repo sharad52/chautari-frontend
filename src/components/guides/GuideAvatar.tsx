@@ -1,4 +1,4 @@
-import { cn } from '@/lib/cn';
+import { Avatar } from '@astryxdesign/core/Avatar';
 
 export type GuideAvatarProps = {
   name: string;
@@ -8,23 +8,15 @@ export type GuideAvatarProps = {
 
 /** Initials in a green disc: no stock portraits for invented people. */
 export function GuideAvatar({ name, size = 'md', className }: GuideAvatarProps) {
-  const initials = name
-    .replace(/[^\p{L}\s]/gu, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join('');
+  // The name is always written beside it, so it is hidden from screen readers.
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-pipal-700 font-display font-semibold text-stone-50 ring-4 ring-pipal-100',
-        size === 'lg' ? 'size-28 text-4xl' : 'size-14 text-xl',
-        className,
-      )}
-    >
-      {initials}
+    <span aria-hidden="true" className="shrink-0">
+      <Avatar
+        name={name.replace(/\./g, '')}
+        size={size === 'lg' ? 128 : 60}
+        tooltip={false}
+        className={className}
+      />
     </span>
   );
 }

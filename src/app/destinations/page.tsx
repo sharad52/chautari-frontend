@@ -76,15 +76,12 @@ export default async function DestinationsPage({ searchParams }: PageProps<'/des
 
             {destinations.length === 0 ? (
               <EmptyState
+                description={t.destinations.emptyBody}
                 title={t.destinations.emptyTitle}
                 headingLevel={3}
                 className="mt-6"
-                actions={
-                  <ButtonLink href="/destinations">{t.destinations.clearFilters}</ButtonLink>
-                }
-              >
-                <p>{t.destinations.emptyBody}</p>
-              </EmptyState>
+                actions={<ButtonLink href="/destinations" label={t.destinations.clearFilters} />}
+              />
             ) : (
               <ul className="mt-6 grid gap-6 sm:grid-cols-2">
                 {destinations.map((d) => (

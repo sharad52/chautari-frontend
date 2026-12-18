@@ -13,12 +13,11 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <EmptyState
+        description={t.notFound.body}
         headingLevel={1}
         title={t.notFound.title}
-        actions={<ButtonLink href="/">{t.notFound.backHome}</ButtonLink>}
-      >
-        <p>{t.notFound.body}</p>
-      </EmptyState>
+        actions={<ButtonLink href="/" label={t.notFound.backHome} />}
+      />
     </div>
   );
 }

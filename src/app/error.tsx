@@ -25,10 +25,8 @@ export default function RootError({ error, retry }: { error: unknown; retry: () 
         title={t.error.title}
         actions={
           <>
-            <Button onClick={() => retry()}>{t.error.retry}</Button>
-            <ButtonLink href="/" variant="secondary">
-              {t.error.backHome}
-            </ButtonLink>
+            <Button onClick={() => retry()} label={t.error.retry} />
+            <ButtonLink href="/" variant="secondary" label={t.error.backHome} />
           </>
         }
       >

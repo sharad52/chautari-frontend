@@ -1,11 +1,23 @@
+/* Layer order must come before every import (npx astryx docs styling-libraries/tailwind). */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import 'tailwindcss';
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '../themes/built/chautari.css';
+
+/* The site is light only; the Astryx reset would follow the OS setting. */
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
 
 /*
  * Chautari design tokens. The only source of color, type and radius.
  * Components use the generated classes (bg-stone-50, text-pipal-700, rounded-card…),
- * never raw hex values. Check contrast after any change: npm run contrast
+ * never raw hex values. The Astryx theme (src/themes) points at them too.
+ * Check contrast after any change: npm run contrast
  */
-@theme {
+@theme static {
   /* stone: page, surfaces, text */
   --color-stone-25: #fffdf8; /* cards and panels that sit on the page */
   --color-stone-50: #faf7f2; /* page background */
@@ -53,6 +65,14 @@
 
   body {
     @apply bg-stone-50 font-sans text-base text-stone-900 antialiased;
+  }
+
+  /* The Astryx theme colors and sizes every <p>; ours take both from their parent,
+     so light text on dark bands stays light. */
+  p {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
   }
 
   h1,

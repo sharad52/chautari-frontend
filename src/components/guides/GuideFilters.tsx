@@ -72,9 +72,7 @@ export function GuideFilters({
           </select>
         </Field>
       </div>
-      <Button type="submit" className="mt-5 w-full">
-        {l.submit}
-      </Button>
+      <Button type="submit" label={l.submit} className="mt-5 w-full" />
       <FilterAutoSubmit />
     </Form>
   );

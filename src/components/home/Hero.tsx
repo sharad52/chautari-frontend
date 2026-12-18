@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { buttonStyles } from '@/components/ui/buttonStyles';
+import { Button } from '@/components/ui/Button';
 import { PhotoCredit } from '@/components/ui/PhotoCredit';
 import { Icon } from '@/components/ui/Icon';
 import type { Dictionary } from '@/i18n';
@@ -77,10 +77,12 @@ export function Hero({ t, photo, popularSearches, stats }: HeroProps) {
                   className="min-h-12 w-full bg-transparent text-base text-stone-900 placeholder:text-stone-700 focus-visible:outline-none"
                 />
               </div>
-              <button type="submit" className={buttonStyles('primary', 'lg', 'min-h-12')}>
-                {h.searchSubmit}
-                <Icon name="arrowRight" className="size-5" />
-              </button>
+              <Button
+                type="submit"
+                size="lg"
+                label={h.searchSubmit}
+                endContent={<Icon name="arrowRight" className="size-5" />}
+              />
             </div>
           </form>
 

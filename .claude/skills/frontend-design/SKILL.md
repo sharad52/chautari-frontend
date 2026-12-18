@@ -63,6 +63,23 @@ If a token is missing, add it to `@theme` first, then use the class.
 The hex values are a starting point. If you change one, check contrast again
 (see below). Keep the names stable, because components use them.
 
+## Astryx
+
+Base components come from Astryx (`@astryxdesign/core`), themed to look like
+Chautari.
+
+- The theme is `src/themes/source/chautari.ts`. It points at the `@theme`
+  tokens above, so change colors there, not in the theme. After editing the
+  theme run `npm run theme` and commit `src/themes/built/`.
+- Use our wrappers in `src/components/ui/` (Button, ButtonLink, Card, Badge,
+  EmptyState) first, then Astryx directly (Banner, TextInput, TextArea,
+  Stepper). Read `npx astryx component <Name>` before using a new one.
+- Custom look for one kind of part goes in the theme's `components` block.
+- Filter and search forms keep native inputs and selects: they must work with
+  JavaScript off, and Astryx's Selector does not.
+- The `@layer` line must stay first in `globals.css`, and `globals.css` must
+  stay the first import in `layout.tsx`.
+
 ## Usage rules
 
 - Body text is `text-stone-900` on `bg-stone-50`. Secondary text is

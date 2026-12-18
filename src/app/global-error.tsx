@@ -16,7 +16,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           <ErrorState
             headingLevel={1}
             title={t.error.title}
-            actions={<Button onClick={() => retry()}>{t.error.retry}</Button>}
+            actions={<Button onClick={() => retry()} label={t.error.retry} />}
           >
             <p>{t.error.body}</p>
           </ErrorState>

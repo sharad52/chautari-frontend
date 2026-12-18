@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { BookingFlow } from '@/components/booking/BookingFlow';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Icon } from '@/components/ui/Icon';
+import { Banner } from '@astryxdesign/core/Banner';
 import { getDictionary } from '@/i18n';
 import { getApi, isDemoMode } from '@/lib/api';
 
@@ -44,10 +45,12 @@ export default async function BookPage({
         }}
       >
         {isDemoMode ? (
-          <p className="mt-6 flex max-w-3xl items-start gap-3 rounded-card border border-marigold-400 bg-marigold-100 px-4 py-3 text-stone-900">
-            <Icon name="info" className="mt-0.5 size-5" />
-            {t.booking.demoNotice}
-          </p>
+          <Banner
+            status="warning"
+            icon={<Icon name="info" className="size-5" />}
+            title={t.booking.demoNotice}
+            className="mt-6 max-w-3xl"
+          />
         ) : null}
         <noscript>
           <p className="mt-6 rounded-card border border-brick-600 bg-brick-100 p-4 font-semibold text-brick-700">

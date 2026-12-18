@@ -1,8 +1,10 @@
 'use client';
 
+import { Banner } from '@astryxdesign/core/Banner';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { controlStyles, labelStyles } from '@/components/ui/formStyles';
+import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import { getApi, isApiError } from '@/lib/api';
 import { lookupBookingSchema } from '@/lib/validation/booking';
@@ -56,39 +58,28 @@ export function BookingLookup({ initialNumber = '' }: BookingLookupProps) {
     requestAnimationFrame(() => resultRef.current?.focus());
   }
 
-  const field = (name: Field, label: string, type: string, autoComplete: string, hint?: string) => (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={`l-${name}`} className={labelStyles}>
-        {label}
-      </label>
-      <input
-        id={`l-${name}`}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        autoCapitalize={name === 'bookingNumber' ? 'characters' : undefined}
-        spellCheck={false}
-        value={values[name]}
-        onChange={(e) => setValues((v) => ({ ...v, [name]: e.target.value }))}
-        aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={
-          [hint ? `l-${name}-hint` : null, errors[name] ? `l-${name}-error` : null]
-            .filter(Boolean)
-            .join(' ') || undefined
-        }
-        className={controlStyles}
-      />
-      {hint ? (
-        <p id={`l-${name}-hint`} className="text-sm text-stone-700">
-          {hint}
-        </p>
-      ) : null}
-      {errors[name] ? (
-        <p id={`l-${name}-error`} className="text-sm font-semibold text-brick-700">
-          {errors[name]}
-        </p>
-      ) : null}
-    </div>
+  const field = (
+    name: Field,
+    label: string,
+    type: 'text' | 'email',
+    autoComplete: string,
+    hint?: string,
+  ) => (
+    <TextInput
+      id={`l-${name}`}
+      htmlName={name}
+      type={type}
+      size="lg"
+      autoComplete={autoComplete}
+      autoCapitalize={name === 'bookingNumber' ? 'characters' : undefined}
+      hasSpellCheck={false}
+      label={label}
+      description={hint}
+      value={values[name]}
+      onChange={(v) => setValues((prev) => ({ ...prev, [name]: v }))}
+      status={errors[name] ? { type: 'error', message: errors[name] } : undefined}
+      width="100%"
+    />
   );
 
   return (
@@ -96,15 +87,22 @@ export function BookingLookup({ initialNumber = '' }: BookingLookupProps) {
       <form noValidate onSubmit={onSubmit}>
         <div ref={summaryRef} tabIndex={-1} aria-live="polite">
           {Object.keys(errors).length > 0 ? (
-            <ul className="mb-4 list-disc rounded-card border border-brick-600 bg-brick-100 p-4 pl-8 font-semibold text-brick-700">
-              {(Object.keys(errors) as Field[]).map((k) => (
-                <li key={k}>
-                  <a href={`#l-${k}`} className="underline underline-offset-4">
-                    {errors[k]}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <Banner
+              status="error"
+              title={t.booking.contact.errorSummary}
+              collapsible={false}
+              className="mb-6"
+            >
+              <ul className="list-disc pl-5 text-brick-700">
+                {(Object.keys(errors) as Field[]).map((k) => (
+                  <li key={k}>
+                    <a href={`#l-${k}`} className="underline underline-offset-4">
+                      {errors[k]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Banner>
           ) : null}
         </div>
         <div className="grid gap-5">
@@ -113,39 +111,32 @@ export function BookingLookup({ initialNumber = '' }: BookingLookupProps) {
         </div>
         <Button
           type="submit"
+          size="lg"
           className="mt-6"
-          disabled={state.kind === 'loading'}
-          aria-disabled={state.kind === 'loading' || undefined}
-        >
-          {state.kind === 'loading' ? l.searching : l.submit}
-        </Button>
+          label={l.submit}
+          isLoading={state.kind === 'loading'}
+        />
       </form>
 
-      <div ref={resultRef} tabIndex={-1} aria-live="polite" className="mt-10">
+      <div ref={resultRef} tabIndex={-1} aria-live="polite" className="mt-8 empty:mt-0">
         {state.kind === 'found' ? (
           <section aria-labelledby="lookup-result">
             <h2 id="lookup-result" className="font-display text-2xl font-semibold">
               {l.resultTitle}: <span className="tracking-wider">{state.booking.bookingNumber}</span>
             </h2>
             {state.booking.isDemo ? (
-              <p className="mt-3 rounded-card border border-marigold-400 bg-marigold-100 px-4 py-3 font-semibold">
-                {t.booking.done.demoBanner}
-              </p>
+              <Banner
+                status="warning"
+                icon={<Icon name="info" className="size-5" />}
+                title={t.booking.done.demoBanner}
+                className="mt-3"
+              />
             ) : null}
             <BookingSummary booking={state.booking} className="mt-4" />
           </section>
         ) : null}
-        {state.kind === 'missing' ? (
-          <p className="rounded-card border border-stone-200 bg-stone-100 p-4">{l.notFound}</p>
-        ) : null}
-        {state.kind === 'error' ? (
-          <p
-            role="alert"
-            className="rounded-card border border-brick-600 bg-brick-100 p-4 font-semibold text-brick-700"
-          >
-            {state.message}
-          </p>
-        ) : null}
+        {state.kind === 'missing' ? <Banner status="info" title={l.notFound} /> : null}
+        {state.kind === 'error' ? <Banner status="error" title={state.message} /> : null}
       </div>
     </div>
   );

@@ -77,13 +77,12 @@ export default async function GuidesPage({ searchParams }: PageProps<'/guides'>)
 
             {guides.length === 0 ? (
               <EmptyState
+                description={t.guides.emptyBody}
                 title={t.guides.emptyTitle}
                 headingLevel={3}
                 className="mt-6"
-                actions={<ButtonLink href="/guides">{t.guides.clearFilters}</ButtonLink>}
-              >
-                <p>{t.guides.emptyBody}</p>
-              </EmptyState>
+                actions={<ButtonLink href="/guides" label={t.guides.clearFilters} />}
+              />
             ) : (
               <ul className="mt-6 grid gap-6 md:grid-cols-2">
                 {guides.map((g) => (

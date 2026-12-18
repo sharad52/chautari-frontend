@@ -9,7 +9,8 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { PriceTag } from '@/components/packages/PriceTag';
-import { buttonStyles } from '@/components/ui/buttonStyles';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Card } from '@/components/ui/Card';
 import { PhotoCredit } from '@/components/ui/PhotoCredit';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -98,7 +99,7 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
   ];
 
   const priceCard = (
-    <div className="rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft">
+    <Card>
       <PriceTag
         price={d.fromPrice}
         prefix={t.price.from}
@@ -108,10 +109,13 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
         size="lg"
       />
       <p className="mt-3 text-sm text-stone-700">{l.aside.note}</p>
-      <a href="#packages" className={buttonStyles('primary', 'lg', 'mt-5 w-full')}>
-        {l.aside.compare(d.packages.length)}
-        <Icon name="arrowRight" className="size-5" />
-      </a>
+      <ButtonLink
+        href="#packages"
+        size="lg"
+        label={l.aside.compare(d.packages.length)}
+        endContent={<Icon name="arrowRight" className="size-5" />}
+        className="mt-5 w-full"
+      />
       <ul className="mt-5 grid gap-2 border-t border-stone-200 pt-5 text-sm text-stone-700">
         <li className="flex items-center gap-2">
           <Icon name="users" className="size-4 text-pipal-700" />
@@ -122,7 +126,7 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
           {l.aside.honest}
         </li>
       </ul>
-    </div>
+    </Card>
   );
 
   return (

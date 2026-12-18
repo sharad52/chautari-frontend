@@ -70,7 +70,7 @@ export function DepartureList({
                 {formatDate(d.startDate)}
               </time>
               <span className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge tone={tones[state]}>{t.departure.status[state]}</Badge>
+                <Badge tone={tones[state]} label={t.departure.status[state]} />
                 {bookable ? <span>{t.departure.seatsLeft(d.seatsLeft)}</span> : null}
               </span>
             </div>
@@ -79,7 +79,7 @@ export function DepartureList({
                 href={`/packages/${packageSlug}/book?departure=${encodeURIComponent(d.id)}`}
                 variant="secondary"
                 size="sm"
-                aria-label={`${t.departure.book}: ${formatDate(d.startDate)}`}
+                label={`${t.departure.book}: ${formatDate(d.startDate)}`}
               >
                 {t.departure.book}
               </ButtonLink>

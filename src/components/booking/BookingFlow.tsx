@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { getDictionary } from '@/i18n';
 import { getApi, isApiError } from '@/lib/api';
@@ -171,9 +172,9 @@ export function BookingFlow({ pkg, initialDepartureId, isDemo }: BookingFlowProp
 
   if (booking) {
     return (
-      <div className="mx-auto max-w-3xl rounded-panel border border-stone-200 bg-stone-25 p-6 shadow-soft sm:p-10">
+      <Card padding={8} className="mx-auto max-w-3xl">
         <BookingConfirmation booking={booking} headingRef={headingRef} />
-      </div>
+      </Card>
     );
   }
 
@@ -182,7 +183,7 @@ export function BookingFlow({ pkg, initialDepartureId, isDemo }: BookingFlowProp
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-10">
-      <div className="rounded-panel border border-stone-200 bg-stone-25 p-5 shadow-soft sm:p-8">
+      <Card className="sm:p-8">
         <BookingSteps
           label={b.stepsLabel}
           steps={stepOrder.map((s) => b.steps[s])}
@@ -265,29 +266,32 @@ export function BookingFlow({ pkg, initialDepartureId, isDemo }: BookingFlowProp
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-6">
             {index > 0 ? (
-              <Button type="button" variant="secondary" onClick={() => go(stepOrder[index - 1]!)}>
-                {b.back}
-              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                label={b.back}
+                onClick={() => go(stepOrder[index - 1]!)}
+              />
             ) : (
               <span />
             )}
             <Button
               type="submit"
               size="lg"
-              disabled={submitting}
-              aria-disabled={submitting || undefined}
-            >
-              {step === 'review'
-                ? submitting
-                  ? b.review.submitting
-                  : isDemo
-                    ? b.review.confirmDemo
-                    : b.review.confirm
-                : b.continue}
-            </Button>
+              isLoading={submitting}
+              label={
+                step === 'review'
+                  ? submitting
+                    ? b.review.submitting
+                    : isDemo
+                      ? b.review.confirmDemo
+                      : b.review.confirm
+                  : b.continue
+              }
+            />
           </div>
         </form>
-      </div>
+      </Card>
       <div className="lg:sticky lg:top-24">
         <BookingSidebar
           packageTitle={pkg.title}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
@@ -50,11 +51,8 @@ export function GuideCard({ guide: g, t, className }: GuideCardProps) {
             <Icon name="languages" className="size-5 text-pipal-700" />
           </li>
           {g.languages.map((code) => (
-            <li
-              key={code}
-              className="rounded-full border border-stone-200 bg-stone-50 px-3 py-0.5 text-sm font-semibold text-stone-900"
-            >
-              {languageName(code)}
+            <li key={code}>
+              <Badge label={languageName(code)} />
             </li>
           ))}
         </ul>
