@@ -66,7 +66,7 @@ Read `docs/plan.md` sections 2, 4 and 5 first if you have not already.
 | File | When |
 | --- | --- |
 | `page.tsx` | always |
-| `loading.tsx` | when the page waits on data; use a skeleton the same size as the content |
+| `loading.tsx` | only above statically generated pages; use a skeleton the same size as the content. Never above a page rendered per request (searchParams, GET filters, booking): its content then streams behind a script and stays hidden with JavaScript off. A root `app/loading.tsx` covers every page, so there is none. `e2e/no-js.spec.ts` checks this. |
 | `error.tsx` | only if this segment needs a different message than the root one (it must be a client component) |
 | `not-found.tsx` | only if the root one is not good enough |
 

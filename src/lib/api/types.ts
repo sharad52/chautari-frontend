@@ -80,6 +80,8 @@ export interface PackageDetail extends Package {
 export interface GuideDetail extends Guide {
   agency: Agency | null;
   destinations: Destination[];
+  /** Packages this guide leads, each with its next bookable departure. */
+  packages: PackageSummary[];
 }
 
 export interface ChautariApi {

@@ -228,6 +228,7 @@ export function createCatalog({ today, seatsTaken = () => ({}) }: CatalogOptions
         destinations: destinationSeeds
           .filter((d) => g.destinationIds.includes(d.id))
           .map(toDestination),
+        packages: packages.filter((p) => p.guideId === g.id).map(summary),
       });
     },
 

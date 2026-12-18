@@ -108,6 +108,32 @@ describe('mock API: destinations', () => {
   });
 });
 
+describe('mock API: guides', () => {
+  it('lists guides by name, filtered by destination and language', async () => {
+    const all = await api().listGuides();
+    expect(all).toHaveLength(6);
+    expect(all.map((g) => g.name)).toEqual([...all.map((g) => g.name)].sort());
+    const langtang = await api().listGuides({ destination: 'langtang-valley' });
+    expect(langtang.map((g) => g.slug)).toContain('dawa-t');
+    const japanese = await api().listGuides({ language: 'ja' });
+    expect(japanese.every((g) => g.languages.includes('ja'))).toBe(true);
+    expect(await api().listGuides({ destination: 'nowhere' })).toEqual([]);
+  });
+
+  it('returns a guide with agency, destinations and the packages they lead', async () => {
+    const g = await api().getGuide('pasang-l');
+    expect(g?.isSample).toBe(true);
+    expect(g?.packages.map((p) => p.slug).sort()).toEqual([
+      'ebc-classic-teahouse',
+      'gokyo-lakes-trek',
+    ]);
+    expect(g?.packages.every((p) => p.guide?.slug === 'pasang-l')).toBe(true);
+    expect(g?.destinations.length).toBeGreaterThan(0);
+    expect(await api().getGuide('nobody')).toBeNull();
+    expect(await api().listGuideSlugs()).toHaveLength(6);
+  });
+});
+
 describe('mock API: bookings', () => {
   async function openDeparture() {
     const p = await api().getPackage('langtang-valley-trek');

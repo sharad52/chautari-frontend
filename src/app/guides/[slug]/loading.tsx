@@ -10,13 +10,13 @@ export default function Loading() {
     >
       <span className="sr-only">{t.loading.label}</span>
       <div aria-hidden="true">
-        <div className="h-5 w-72 max-w-full rounded-control bg-stone-100" />
-        <div className="mt-6 grid gap-8 md:grid-cols-[1fr_20rem]">
-          <div>
-            <div className="h-10 w-3/4 rounded-control bg-stone-200" />
-            <div className="mt-4 h-5 w-1/2 rounded-control bg-stone-100" />
+        <div className="h-5 w-56 rounded-control bg-stone-100" />
+        <div className="mt-6 flex gap-6">
+          <div className="size-24 rounded-full bg-stone-100" />
+          <div className="flex-1">
+            <div className="h-10 w-1/2 rounded-control bg-stone-200" />
+            <div className="mt-4 h-5 w-3/4 rounded-control bg-stone-100" />
           </div>
-          <div className="h-48 rounded-card bg-stone-100" />
         </div>
         <div className="mt-8 h-24 rounded-card bg-stone-100" />
       </div>

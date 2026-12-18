@@ -73,7 +73,8 @@ Query: `destination` (slug), `language` (ISO 639-1). Response: `Guide[]`.
 
 ### `GET /guides/{slug}`
 
-`GuideDetail`: the guide plus `agency` (or `null`) and `destinations`. 404 if unknown.
+`GuideDetail`: the guide plus `agency` (or `null`), `destinations` and
+`packages` (`PackageSummary[]`, the packages this guide leads). 404 if unknown.
 
 ### `POST /bookings`
 

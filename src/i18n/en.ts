@@ -156,6 +156,45 @@ export const en = {
       experience: (years: number) => `${years} years guiding`,
     },
   },
+  guides: {
+    metaTitle: 'Local trekking guides in Nepal',
+    metaDescription:
+      'Meet the guides behind each package: the trails they walk, the languages they speak and the agency they work with.',
+    title: 'Local guides',
+    lead: 'The people who walk the trails with you. Filter by destination or by a language you share.',
+    results: (n: number) => (n === 1 ? '1 guide' : `${n} guides`),
+    activeFilters: (n: number) => (n === 1 ? '1 filter on' : `${n} filters on`),
+    clearFilters: 'Clear all filters',
+    emptyTitle: 'No guides match those filters',
+    emptyBody: 'Try another destination or language.',
+    filters: {
+      title: 'Filters',
+      autoNote: 'Results update when you change a choice.',
+      destination: 'Destination',
+      anyDestination: 'Any destination',
+      language: 'Speaks',
+      anyLanguage: 'Any language',
+      submit: 'Show guides',
+    },
+  },
+  guide: {
+    metaDescription: (name: string, places: string) =>
+      `${name}, trekking guide in Nepal: ${places}.`,
+    facts: {
+      label: 'About this guide',
+      experience: 'Experience',
+      languages: 'Languages',
+      agency: 'Works with',
+      independent: 'Independent guide',
+    },
+    agencyTitle: 'Agency',
+    destinationsTitle: 'Where they guide',
+    packagesTitle: 'Packages they lead',
+    packagesLead: 'Book through the agency that runs each package.',
+    noPackages: 'No packages with this guide yet.',
+    sampleNote:
+      'This guide is invented sample data. A real profile will show the guide’s own words and licence details checked by Chautari.',
+  },
   departure: {
     status: {
       open: 'Open',

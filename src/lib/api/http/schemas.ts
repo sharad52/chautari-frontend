@@ -113,6 +113,7 @@ export const packageDetailSchema = packageSchema.extend({
 export const guideDetailSchema = guideSchema.extend({
   agency: agencySchema.nullable(),
   destinations: z.array(destinationSchema),
+  packages: z.array(packageSummarySchema),
 });
 
 export const bookingSchema = z.object({
