@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse' | 'highlight';
 export type ButtonSize = 'md' | 'lg';
 
 const base =
@@ -12,6 +12,10 @@ const variants: Record<ButtonVariant, string> = {
   primary: 'bg-pipal-700 text-stone-50 hover:bg-pipal-800',
   secondary: 'border border-pipal-700 bg-stone-50 text-pipal-700 hover:bg-pipal-100',
   ghost: 'text-pipal-700 underline-offset-4 hover:bg-stone-100 hover:underline',
+  /** On dark green or stone bands. */
+  inverse: 'bg-stone-50 text-pipal-800 hover:bg-pipal-100',
+  /** The single action on a photo (hero search): marigold stands out on any image. */
+  highlight: 'bg-marigold-400 text-stone-900 hover:bg-marigold-100',
 };
 
 const sizes: Record<ButtonSize, string> = {

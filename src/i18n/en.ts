@@ -38,12 +38,82 @@ export const en = {
   badges: {
     sampleData: 'Sample data',
   },
+  units: {
+    days: (min: number, max: number) =>
+      min === max ? `${min} ${min === 1 ? 'day' : 'days'}` : `${min}–${max} days`,
+    meters: (formatted: string) => `${formatted} m`,
+  },
+  difficulty: {
+    easy: 'Easy',
+    moderate: 'Moderate',
+    challenging: 'Challenging',
+    strenuous: 'Strenuous',
+  },
+  destinationCard: {
+    days: 'Days',
+    maxAltitude: 'Highest point',
+    difficulty: 'Difficulty',
+  },
+  photo: {
+    credit: (author: string, license: string) => `Photo: ${author}, ${license}`,
+    creditsTitle: 'Photo credits',
+    creditsIntro:
+      'Placeholder photos from Wikimedia Commons, used under their Creative Commons licenses.',
+    source: 'Source',
+  },
   home: {
-    title: 'Find your trek in Nepal',
-    lead: 'Compare routes, days on the trail and real prices for each destination, then book a departure with a local agency.',
-    browseDestinations: 'Browse destinations',
-    meetGuides: 'Meet local guides',
-    comingSoon: 'Destinations, packages and guides are on their way.',
+    hero: {
+      eyebrow: 'Trekking in Nepal',
+      title: 'Find your trek in Nepal, with the price up front',
+      lead: 'Compare routes day by day, the highest point and what each package really costs. Then book a departure with a local agency.',
+      searchLabel: 'Where do you want to walk?',
+      searchPlaceholder: 'Try Everest, Langtang or Mustang',
+      searchSubmit: 'Search treks',
+      popularLabel: 'Popular searches',
+    },
+    values: {
+      title: 'Why plan with Chautari',
+      items: [
+        {
+          title: 'Clear prices',
+          body: 'Every package shows its price per person in NPR or USD, and what it does and does not include. No hidden extras.',
+        },
+        {
+          title: 'Routes day by day',
+          body: 'See each day’s walk, where you sleep and the highest point, so you can judge a trek before you book it.',
+        },
+        {
+          title: 'Local guides and agencies',
+          body: 'Book with agencies based in Nepal and read about the guides who walk the trail with you.',
+        },
+      ],
+    },
+    popular: {
+      title: 'Popular treks',
+      lead: 'Six classic routes, from a week in Langtang to the high passes of Manaslu.',
+      seeAll: 'See all destinations',
+    },
+    regions: {
+      title: 'Treks by region',
+      lead: 'Each region has its own landscape, culture and best season.',
+    },
+    steps: {
+      title: 'How booking works',
+      items: [
+        { title: 'Choose a destination', body: 'Filter by region, days and difficulty.' },
+        { title: 'Compare packages', body: 'Price, inclusions, guide and itinerary side by side.' },
+        { title: 'Pick a departure', body: 'Choose an open date and see how many seats are left.' },
+        {
+          title: 'Get a booking number',
+          body: 'The agency confirms your place. Look your booking up any time.',
+        },
+      ],
+    },
+    guides: {
+      title: 'Walk with someone who knows the trail',
+      body: 'A good guide knows where the tea is hot, when to rest and how to read the weather. Meet the guides behind each package.',
+      cta: 'Meet local guides',
+    },
   },
   notFound: {
     metaTitle: 'Page not found',

@@ -30,6 +30,12 @@ const pairs = [
   ['marigold-600', 'marigold-100', 3, 'focus ring on highlight (non-text)'],
   ['marigold-600', 'pipal-100', 3, 'focus ring on green badge (non-text)'],
   ['marigold-400', 'stone-900', 3, 'focus ring on dark footer (non-text)'],
+  ['stone-900', 'marigold-400', 4.5, 'highlight button (hero search)'],
+  ['pipal-800', 'stone-50', 4.5, 'inverse button on green band'],
+  ['stone-50', 'pipal-800', 4.5, 'text on green band'],
+  ['pipal-100', 'pipal-800', 4.5, 'secondary text on green band'],
+  ['marigold-400', 'pipal-800', 3, 'focus ring on green band (non-text)'],
+  ['stone-900', 'marigold-100', 4.5, 'step number'],
   ['stone-500', 'stone-50', 3, 'large muted text / motif'],
   ['stone-500', 'stone-100', 3, 'motif on placeholder (non-text)'],
 ];
