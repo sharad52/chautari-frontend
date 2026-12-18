@@ -7,18 +7,27 @@ import { HowItWorks } from '@/components/home/HowItWorks';
 import { ValueProps } from '@/components/home/ValueProps';
 import { PhotoCredits } from '@/components/ui/PhotoCredits';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { featuredDestinations, homeRegions, popularSearches } from '@/content/home';
-import { photos } from '@/content/photos';
+import { popularSearches } from '@/content/home';
+import { destinationPhoto, photos } from '@/content/photos';
 import { getDictionary } from '@/i18n';
+import { getApi } from '@/lib/api';
 
-// Featured destinations and regions come from src/content/home.ts for now.
-// In phase 2 they move behind getApi() (see the note in that file).
-export default function HomePage() {
+export default async function HomePage() {
   const t = getDictionary('en');
+  const api = getApi();
+  const [popular, regions] = await Promise.all([
+    api.listDestinations({ sort: 'popular' }),
+    api.listRegions(),
+  ]);
+  const featured = popular.slice(0, 6);
+  const regionName = new Map(regions.map((r) => [r.id, r.name]));
 
   const credits = [
     { label: t.home.hero.eyebrow, credit: photos.hero.credit },
-    ...featuredDestinations.map((d) => ({ label: d.name, credit: d.photo.credit })),
+    ...featured.flatMap((d) => {
+      const p = destinationPhoto(d.slug);
+      return p ? [{ label: d.name, credit: p.credit }] : [];
+    }),
   ];
 
   return (
@@ -45,9 +54,14 @@ export default function HomePage() {
           }
         />
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredDestinations.map((d) => (
+          {featured.map((d) => (
             <li key={d.slug}>
-              <DestinationCard destination={d} t={t} />
+              <DestinationCard
+                destination={d}
+                regionName={regionName.get(d.regionId) ?? ''}
+                photo={destinationPhoto(d.slug)}
+                t={t}
+              />
             </li>
           ))}
         </ul>
@@ -60,7 +74,7 @@ export default function HomePage() {
             title={t.home.regions.title}
             lead={t.home.regions.lead}
           />
-          <RegionList regions={homeRegions} className="mt-8" />
+          <RegionList regions={regions} className="mt-8" />
         </div>
       </section>
 

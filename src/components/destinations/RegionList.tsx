@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import type { HomeRegion } from '@/content/home';
 import { cn } from '@/lib/cn';
+import type { Region } from '@/types/domain';
 
 export type RegionListProps = {
-  regions: HomeRegion[];
+  regions: Region[];
   className?: string;
 };
 

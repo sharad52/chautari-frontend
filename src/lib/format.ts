@@ -4,3 +4,14 @@ const numberFormat = new Intl.NumberFormat('en');
 export function formatNumber(n: number): string {
   return numberFormat.format(n);
 }
+
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+
+/** 'ne' → 'Nepali'. Falls back to the code itself. */
+export function languageName(code: string): string {
+  try {
+    return languageNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

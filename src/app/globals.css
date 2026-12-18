@@ -73,3 +73,33 @@
     }
   }
 }
+
+/* Route map (Leaflet). Colors come from the tokens above. */
+@layer components {
+  .leaflet-container {
+    font-family: var(--font-sans);
+    background: var(--color-stone-100);
+  }
+
+  .leaflet-interactive.route-line {
+    stroke: var(--color-pipal-700);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .leaflet-interactive.route-stop {
+    stroke: var(--color-pipal-800);
+    stroke-width: 2;
+    fill: var(--color-stone-50);
+    fill-opacity: 1;
+  }
+
+  .leaflet-interactive.route-stop--end {
+    fill: var(--color-marigold-400);
+  }
+
+  .leaflet-container a {
+    color: var(--color-pipal-700);
+  }
+}

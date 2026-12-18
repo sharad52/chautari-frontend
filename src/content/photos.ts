@@ -89,3 +89,8 @@ export const photos = {
 } satisfies Record<string, PhotoAsset>;
 
 export type PhotoKey = keyof typeof photos;
+
+/** The photo for a destination slug, or null (the UI then shows PhotoPlaceholder). */
+export function destinationPhoto(slug: string): PhotoAsset | null {
+  return slug in photos && slug !== 'hero' ? photos[slug as PhotoKey] : null;
+}

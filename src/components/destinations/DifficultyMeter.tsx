@@ -1,7 +1,5 @@
-import type { Difficulty } from '@/content/home';
 import { cn } from '@/lib/cn';
-
-const levels: Difficulty[] = ['easy', 'moderate', 'challenging', 'strenuous'];
+import { difficulties, type Difficulty } from '@/types/domain';
 
 export type DifficultyMeterProps = {
   level: Difficulty;
@@ -12,11 +10,11 @@ export type DifficultyMeterProps = {
 
 /** Four small bars plus the difficulty in words, so meaning never rests on the bars alone. */
 export function DifficultyMeter({ level, label, className }: DifficultyMeterProps) {
-  const filled = levels.indexOf(level) + 1;
+  const filled = difficulties.indexOf(level) + 1;
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
       <span className="inline-flex items-end gap-0.5" aria-hidden="true">
-        {levels.map((l, i) => (
+        {difficulties.map((l, i) => (
           <span
             key={l}
             className={cn(
