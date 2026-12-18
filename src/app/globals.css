@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+/*
+ * Chautari design tokens. The only source of color, type and radius.
+ * Components use the generated classes (bg-stone-50, text-pipal-700, rounded-card…),
+ * never raw hex values. Check contrast after any change: npm run contrast
+ */
+@theme {
+  /* stone: page, surfaces, text */
+  --color-stone-50: #faf7f2; /* page background */
+  --color-stone-100: #f2ece2; /* raised surface */
+  --color-stone-200: #e4dacb; /* borders */
+  --color-stone-500: #8a7d6b; /* muted, large text or decoration only */
+  --color-stone-700: #4f4537; /* secondary text */
+  --color-stone-900: #2a241c; /* body text */
+
+  /* pipal-leaf green: brand, links, primary actions */
+  --color-pipal-100: #e3efdc;
+  --color-pipal-600: #3f6b2f;
+  --color-pipal-700: #335726;
+  --color-pipal-800: #27441d;
+
+  /* marigold: highlights, price emphasis, focus ring */
+  --color-marigold-100: #fdf0cf;
+  --color-marigold-400: #f2b324;
+  --color-marigold-600: #a87407; /* darkened from #b9820a so the focus ring is ≥3:1 on stone-100 */
+
+  /* brick red: errors, sold out, warnings */
+  --color-brick-100: #f7e1dc;
+  --color-brick-600: #a63a2a;
+  --color-brick-700: #862e21;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
+  }
+
+  body {
+    @apply bg-stone-50 font-sans text-base text-stone-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-balance text-stone-900;
+  }
+
+  /* A visible focus ring everywhere, even on elements a component forgot. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marigold-600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
