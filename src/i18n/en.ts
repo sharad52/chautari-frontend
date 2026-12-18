@@ -128,6 +128,16 @@ export const en = {
     backHome: 'Back to the home page',
     reference: (digest: string) => `Reference: ${digest}`,
   },
+  /** One message per ApiError code (src/lib/api/errors.ts). */
+  apiErrors: {
+    not_found: 'We could not find that. It may have been removed.',
+    validation: 'Some details are not right. Check the highlighted fields.',
+    sold_out: 'This departure has just sold out. Please choose another date.',
+    not_enough_seats: 'There are not enough seats left for that many people.',
+    past_departure: 'This departure has already left. Please choose a later date.',
+    network: 'We could not reach the server. Check your connection and try again.',
+    server: 'Something went wrong on our side. Please try again in a moment.',
+  },
   loading: {
     label: 'Loading',
   },
