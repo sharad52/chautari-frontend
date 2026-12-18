@@ -13,37 +13,43 @@ const pages = [
   '/bookings/lookup',
 ];
 
+// One test per page, so each page has its own time budget as the list grows.
 test.describe('structure on every main page', () => {
-  test('one h1, a unique title, landmarks and a working skip link', async ({ page }) => {
-    const titles = new Set<string>();
-    for (const path of pages) {
+  for (const path of pages) {
+    test(`${path}: one h1, landmarks and a working skip link`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-      await expect(page.locator('h1'), path).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.getByRole('main')).toHaveCount(1);
       await expect(page.getByRole('contentinfo')).toHaveCount(1);
-      const title = await page.title();
-      expect(titles.has(title), `${path} repeats the title "${title}"`).toBe(false);
-      titles.add(title);
-
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('link', { name: 'Skip to main content' }), path).toBeFocused();
-    }
-  });
+      await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
+    });
 
-  test('no sideways scroll at 320px wide', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
-    for (const path of pages) {
+    test(`${path}: no sideways scroll at 320px wide`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-      expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
+      expect(overflow, `scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('every page has its own title', async ({ request }) => {
+    const titles = new Map<string, string>();
+    for (const path of pages) {
+      const html = await (await request.get(path)).text();
+      const title = /<title>([^<]+)<\/title>/.exec(html)?.[1] ?? '';
+      expect(title, `${path} has no title`).not.toBe('');
+      expect(titles.get(title), `${path} repeats the title "${title}"`).toBeUndefined();
+      titles.set(title, path);
     }
   });
 });
 
 test('the main menu reaches every section', async ({ page }) => {
+  await page.goto('/');
   for (const [name, path] of [
     ['Destinations', '/destinations'],
     ['Packages', '/packages'],
@@ -51,7 +57,6 @@ test('the main menu reaches every section', async ({ page }) => {
     ['Guides', '/guides'],
     ['Find my booking', '/bookings/lookup'],
   ] as const) {
-    await page.goto('/');
     if ((page.viewportSize()?.width ?? 0) < 1024) {
       await page.getByRole('button', { name: 'Open menu' }).click();
     }
