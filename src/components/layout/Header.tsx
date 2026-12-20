@@ -30,13 +30,13 @@ export function Header({ t, footerNavId }: HeaderProps) {
               <li key={item.href} className="h-full">
                 <NavLink
                   href={item.href}
-                  className="relative inline-flex h-full items-center px-4 font-semibold text-stone-700 after:absolute after:inset-x-4 after:bottom-0 after:h-0.75 after:origin-left after:scale-x-0 after:bg-marigold-600 hover:text-pipal-800 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marigold-600 motion-safe:transition-colors motion-safe:after:transition-transform aria-[current=page]:text-pipal-800 aria-[current=page]:after:scale-x-100"
+                  className="relative inline-flex h-full items-center px-3 font-semibold text-stone-700 xl:px-4 after:absolute after:inset-x-3 xl:after:inset-x-4 after:bottom-0 after:h-0.75 after:origin-left after:scale-x-0 after:bg-marigold-600 hover:text-pipal-800 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marigold-600 motion-safe:transition-colors motion-safe:after:transition-transform aria-[current=page]:text-pipal-800 aria-[current=page]:after:scale-x-100"
                 >
                   {item.label}
                 </NavLink>
               </li>
             ))}
-            <li className="ml-3">
+            <li className="ml-2 xl:ml-3">
               <NavLink
                 href={lookup.href}
                 className="inline-flex min-h-11 items-center rounded-full border border-stone-500 px-5 font-semibold text-pipal-800 hover:border-pipal-700 hover:bg-pipal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600 motion-safe:transition-colors aria-[current=page]:border-pipal-700 aria-[current=page]:bg-pipal-100"

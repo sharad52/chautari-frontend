@@ -2,9 +2,11 @@ import Link from 'next/link';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { PrayerFlags } from '@/components/brand/PrayerFlags';
 import { Wordmark } from '@/components/brand/Wordmark';
+import { SocialLinks } from '@/components/contact/SocialLinks';
 import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
 import type { Dictionary } from '@/i18n';
+import { env } from '@/lib/env';
 import { getLookupItem, getSectionItems } from './navItems';
 
 export type FooterProps = {
@@ -30,6 +32,7 @@ export function Footer({ t, navId }: FooterProps) {
               <Wordmark t={t} inverse className="text-xl sm:text-2xl" />
             </p>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-pipal-100">{t.footer.about}</p>
+            <SocialLinks t={t} links={env.contact.social} variant="icons" className="mt-6" />
           </div>
 
           <nav id={navId} aria-label={t.footer.navLabel} className="scroll-mt-24">

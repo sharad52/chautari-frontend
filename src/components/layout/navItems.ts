@@ -11,6 +11,7 @@ export function getSectionItems(t: Dictionary): NavItem[] {
     { href: '/packages', icon: 'tag', ...n.packages },
     { href: '/when-to-go', icon: 'sun', ...n.whenToGo },
     { href: '/guides', icon: 'users', ...n.guides },
+    { href: '/contact', icon: 'mail', ...n.contact },
   ];
 }
 

@@ -10,6 +10,7 @@ const pages = [
   '/when-to-go',
   '/guides',
   '/guides/dawa-t',
+  '/contact',
   '/bookings/lookup',
 ];
 
@@ -55,6 +56,7 @@ test('the main menu reaches every section', async ({ page }) => {
     ['Packages', '/packages'],
     ['When to go', '/when-to-go'],
     ['Guides', '/guides'],
+    ['Contact', '/contact'],
     ['Find my booking', '/bookings/lookup'],
   ] as const) {
     if ((page.viewportSize()?.width ?? 0) < 1024) {
