@@ -126,6 +126,22 @@
   }
 }
 
+/* List filters: folded on small screens, always open from lg. A browser that cannot
+   hold a closed <details> open keeps the summary, so the filters stay in reach. */
+@layer components {
+  @media (width >= 64rem) {
+    @supports selector(::details-content) {
+      .filter-fold::details-content {
+        content-visibility: visible;
+      }
+
+      .filter-fold > summary {
+        display: none !important; /* over the summary's own flex utility */
+      }
+    }
+  }
+}
+
 /* Native selects (ui/formStyles.ts): our own arrow, clear of the edge, drawn from tokens. */
 @layer components {
   @media (forced-colors: none) {

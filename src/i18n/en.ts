@@ -55,6 +55,8 @@ export const en = {
     strenuous: 'Strenuous',
   },
   destinationCard: {
+    route: 'Route',
+    guides: 'Guides',
     days: 'Days',
     maxAltitude: 'Highest point',
     difficulty: 'Difficulty',
@@ -74,9 +76,8 @@ export const en = {
     metaTitle: 'Trekking destinations in Nepal',
     metaDescription:
       'Compare treks in Nepal by region, days, difficulty and price. Every destination shows its route day by day and packages from local agencies.',
-    eyebrow: 'Explore',
     title: 'Trekking destinations',
-    lead: 'Filter by region, length, difficulty or budget. Prices are per person, in the currency the agency charges.',
+    lead: 'Prices are per person, in the currency the agency charges.',
     results: (n: number) => (n === 1 ? '1 destination' : `${n} destinations`),
     activeFilters: (n: number) => (n === 1 ? '1 filter on' : `${n} filters on`),
     clearFilters: 'Clear all filters',
@@ -84,7 +85,10 @@ export const en = {
     emptyBody: 'Try fewer filters, a longer trip or a bigger budget.',
     filters: {
       title: 'Filters',
-      search: 'Search',
+      /** Opens the folded filters on phones. */
+      fold: (n: number) => (n === 0 ? 'Filter and sort' : `Filter and sort (${n} on)`),
+      search: 'Find a trek',
+      searchSubmit: 'Search',
       searchPlaceholder: 'Name, village or region',
       region: 'Region',
       anyRegion: 'Any region',

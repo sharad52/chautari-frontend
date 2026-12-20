@@ -35,25 +35,25 @@ export function PageHeader({
       <HimalayaMotif className="absolute -top-10 -right-10 -z-10 hidden size-96 text-stone-200 lg:block" />
       <div
         className={cn(
-          'mx-auto px-4 pt-6 pb-10 sm:px-6 sm:pb-14',
+          'mx-auto px-4 pt-2 pb-6 sm:px-6 sm:pt-6 sm:pb-12',
           width === 'wide' ? 'max-w-6xl' : 'max-w-3xl',
         )}
       >
         <Breadcrumbs label={breadcrumbs.label} items={breadcrumbs.items} />
         {eyebrow ? (
-          <p className="mt-6 text-sm font-semibold tracking-[0.18em] text-pipal-700 uppercase">
+          <p className="mt-2 text-sm font-semibold sm:mt-6 tracking-[0.18em] text-pipal-700 uppercase">
             {eyebrow}
           </p>
         ) : null}
         <h1
           className={cn(
-            'font-display text-4xl font-semibold sm:text-5xl',
-            eyebrow ? 'mt-2' : 'mt-6',
+            'font-display text-title font-semibold sm:text-title-lg',
+            eyebrow ? 'mt-2' : 'mt-2 sm:mt-6',
           )}
         >
           {title}
         </h1>
-        {lead ? <div className="mt-4 max-w-2xl text-lg text-stone-700">{lead}</div> : null}
+        {lead ? <div className="mt-2 max-w-2xl text-lg sm:mt-4 text-stone-700">{lead}</div> : null}
         {children}
       </div>
     </header>

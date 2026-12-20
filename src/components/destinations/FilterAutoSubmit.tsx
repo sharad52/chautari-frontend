@@ -6,8 +6,12 @@ import { useEffect, useRef } from 'react';
  * Put inside a filter form: when a list choice (select or radio) changes, the
  * form submits itself. Text and number fields still wait for the submit button,
  * so typing never reloads results. Without JavaScript nothing changes.
+ *
+ * Pass `values` (field name to value, from the URL) to keep the fields in step
+ * with the results after "Clear all filters" or the Back button. They are set in
+ * place, so the field being used keeps its focus.
  */
-export function FilterAutoSubmit() {
+export function FilterAutoSubmit({ values }: { values?: Record<string, string> }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -22,6 +26,17 @@ export function FilterAutoSubmit() {
     form.addEventListener('change', onChange);
     return () => form.removeEventListener('change', onChange);
   }, []);
+
+  const key = JSON.stringify(values ?? {});
+  useEffect(() => {
+    const form = ref.current?.closest('form');
+    if (!form) return;
+    for (const [name, value] of Object.entries(JSON.parse(key) as Record<string, string>)) {
+      const el = form.elements.namedItem(name);
+      const isField = el instanceof HTMLInputElement || el instanceof HTMLSelectElement;
+      if (isField && el.value !== value) el.value = value;
+    }
+  }, [key]);
 
   return <span ref={ref} hidden />;
 }

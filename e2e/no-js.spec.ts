@@ -7,6 +7,9 @@ test.use({ javaScriptEnabled: false });
 test('destinations: filters work without JavaScript', async ({ page }) => {
   await page.goto('/destinations?difficulty=nonsense');
   await expect(page.getByRole('heading', { level: 2, name: '6 destinations' })).toBeVisible();
+  // Phones fold the filters away; desktop shows them.
+  const fold = page.getByText('Filter and sort');
+  if (await fold.isVisible()) await fold.click();
   await page.getByLabel('Region').selectOption({ label: 'Mustang' });
   await page.getByRole('button', { name: 'Show treks' }).click();
   await expect(page).toHaveURL(/region=mustang/);

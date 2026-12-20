@@ -34,4 +34,23 @@ describe('FilterAutoSubmit', () => {
     await user.tab();
     expect(submit).not.toHaveBeenCalled();
   });
+
+  it('puts the fields back in step when the applied values change, and keeps focus', async () => {
+    const form = (region: string) => (
+      <form>
+        <label htmlFor="r">Region</label>
+        <select id="r" name="region" defaultValue={region}>
+          <option value="">Any region</option>
+          <option value="everest">Everest</option>
+        </select>
+        <FilterAutoSubmit values={{ region }} />
+      </form>
+    );
+    const { rerender } = render(form('everest'));
+    const select = screen.getByLabelText('Region');
+    select.focus();
+    rerender(form(''));
+    expect(select).toHaveValue('');
+    expect(select).toHaveFocus();
+  });
 });
