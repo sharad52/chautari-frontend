@@ -232,16 +232,21 @@ export const en = {
     metaTitle: 'Local trekking guides in Nepal',
     metaDescription:
       'Meet the guides behind each package: the trails they walk, the languages they speak and the agency they work with.',
-    eyebrow: 'People on the trail',
     title: 'Local guides',
-    lead: 'The people who walk the trails with you. Filter by destination or by a language you share.',
+    lead: 'The people who walk the trails with you, and the trips they lead.',
     results: (n: number) => (n === 1 ? '1 guide' : `${n} guides`),
     activeFilters: (n: number) => (n === 1 ? '1 filter on' : `${n} filters on`),
     clearFilters: 'Clear all filters',
     emptyTitle: 'No guides match those filters',
     emptyBody: 'Try another destination or language.',
+    card: {
+      routes: 'Routes',
+      next: (n: number) => (n === 1 ? 'Next trip' : `Next of ${n} trips`),
+      none: 'No open dates with this guide right now.',
+    },
     filters: {
       title: 'Filters',
+      fold: (n: number) => (n === 0 ? 'Filter guides' : `Filter guides (${n} on)`),
       autoNote: 'Results update when you change a choice.',
       destination: 'Destination',
       anyDestination: 'Any destination',

@@ -1,8 +1,8 @@
 import Form from 'next/form';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { FilterFold } from '@/components/ui/FilterFold';
 import { controlStyles } from '@/components/ui/formStyles';
-import { Icon } from '@/components/ui/Icon';
 import type { Dictionary } from '@/i18n';
 import { destinationSorts } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
@@ -56,15 +56,7 @@ export function DestinationFilters({ t, filters: f, regions, className }: Destin
         </div>
       </Field>
 
-      {/* Folded on phones and tablets, always open from lg (globals.css). */}
-      <details className="filter-fold group mt-2 lg:mt-4">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-control font-semibold text-pipal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600 [&::-webkit-details-marker]:hidden">
-          {l.fold(active)}
-          <Icon
-            name="chevronRight"
-            className="size-5 rotate-90 group-open:-rotate-90 motion-safe:transition-transform"
-          />
-        </summary>
+      <FilterFold label={l.fold(active)} className="mt-2 lg:mt-4">
         <p className="text-sm text-stone-700 max-lg:mt-1">{l.autoNote}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           <Field htmlFor="f-sort" label={l.sort}>
@@ -172,7 +164,7 @@ export function DestinationFilters({ t, filters: f, regions, className }: Destin
           </fieldset>
         </div>
         <Button type="submit" label={l.apply} className="mt-5 w-full" />
-      </details>
+      </FilterFold>
       <FilterAutoSubmit
         values={{
           q: f.q ?? '',
