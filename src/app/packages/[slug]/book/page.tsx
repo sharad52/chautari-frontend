@@ -94,7 +94,12 @@ export default async function BookPage({
         </noscript>
       </PageHeader>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12">
-        <BookingFlow pkg={p} initialDepartureId={departure} isDemo={isDemoMode} />
+        <BookingFlow
+          pkg={p}
+          initialDepartureId={departure}
+          isReturning={query.step !== undefined}
+          isDemo={isDemoMode}
+        />
       </div>
     </>
   );

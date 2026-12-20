@@ -4,6 +4,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { getDictionary } from '@/i18n';
 import type { Booking } from '@/types/domain';
 import { BookingSummary } from './BookingSummary';
+import { CopyNumberButton } from './CopyNumberButton';
 
 export type BookingConfirmationProps = {
   booking: Booking;
@@ -35,7 +36,8 @@ export function BookingConfirmation({ booking: b, headingRef }: BookingConfirmat
         >
           {b.bookingNumber}
         </p>
-        <p className="mt-2 text-stone-700">{d.keepNumber}</p>
+        <CopyNumberButton value={b.bookingNumber} className="mt-3" />
+        <p className="mt-3 text-stone-700">{d.keepNumber}</p>
       </div>
       <BookingSummary booking={b} className="mt-6" />
       <div className="mt-6 flex flex-wrap gap-3">

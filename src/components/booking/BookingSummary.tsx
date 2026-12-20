@@ -23,7 +23,10 @@ export function BookingSummary({ booking: b, className }: BookingSummaryProps) {
       </time>,
     ],
     [r.people, b.people],
-    [r.contact, `${b.contact.name}, ${b.contact.email}`],
+    // Left out after a reload: contact details are not kept once a booking is made.
+    ...(b.contact.name
+      ? [[r.contact, `${b.contact.name}, ${b.contact.email}`] as [string, React.ReactNode]]
+      : []),
     [
       r.total,
       <span key="t" className="tabular-nums">

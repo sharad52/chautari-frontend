@@ -80,6 +80,7 @@ export function ContactStep({ values, onChange, errors, summaryRef }: ContactSte
           containerClassName="sm:col-span-2"
         />
       </div>
+      <p className="mt-4 text-sm text-stone-700">{c.kept}</p>
     </div>
   );
 }

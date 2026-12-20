@@ -460,6 +460,8 @@ export const en = {
     continue: 'Continue',
     departureLegend: 'Departure date',
     departureRequired: 'Choose a departure date.',
+    dateGone: 'That date is no longer open. Choose another one.',
+    restoring: 'Getting your booking back…',
     cannotChoose: (reason: string) => `Cannot be booked: ${reason}`,
     peopleLabel: 'Number of people',
     peopleHint: (max: number, min: number) =>
@@ -498,6 +500,7 @@ export const en = {
         note: 'Keep the note under 1,000 characters.',
       },
       errorSummary: 'Please fix these before you continue:',
+      kept: 'Until you book, your answers are kept in this browser tab only, so reloading does not lose them.',
     },
     review: {
       lead: 'Check the details. Nothing is booked until you confirm.',
@@ -515,6 +518,9 @@ export const en = {
       title: 'Booking received',
       demoBanner: 'Demo booking, not sent to any agency.',
       numberLabel: 'Your booking number',
+      copy: 'Copy number',
+      copied: 'Copied',
+      copyFailed: 'Could not copy. Select the number instead.',
       keepNumber: 'Keep this number. With your email it lets you look the booking up later.',
       status: {
         pending_confirmation: 'Waiting for the agency to confirm',
