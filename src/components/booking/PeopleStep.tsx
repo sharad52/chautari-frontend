@@ -15,7 +15,7 @@ export type PeopleStepProps = {
 };
 
 const stepButton =
-  'flex size-11 shrink-0 items-center justify-center rounded-control border border-stone-500 bg-stone-50 text-xl font-semibold text-pipal-800 hover:bg-pipal-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
+  'flex size-12 shrink-0 items-center justify-center rounded-full border border-stone-500 bg-stone-25 text-xl font-semibold text-pipal-800 hover:bg-pipal-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
 /** Number of people, capped for the chosen date, with the total worked out in integer money. */
 export function PeopleStep({
@@ -75,7 +75,7 @@ export function PeopleStep({
         {b.peopleHint(max, groupMin)}
       </p>
       {error ? (
-        <p id="people-error" className="mt-1.5 font-semibold text-brick-700">
+        <p id="people-error" role="alert" className="mt-1.5 font-semibold text-brick-700">
           {error}
         </p>
       ) : null}

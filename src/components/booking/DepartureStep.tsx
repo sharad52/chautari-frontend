@@ -24,16 +24,19 @@ export function DepartureStep({
   error,
 }: DepartureStepProps) {
   const t = getDictionary('en');
+  // Dates that can be booked come first; the rest stay visible after them.
+  const isBlocked = (d: Departure) => departureBlockReason(d, today) !== null;
+  const ordered = [...departures.filter((d) => !isBlocked(d)), ...departures.filter(isBlocked)];
   return (
     <fieldset aria-describedby={error ? 'departure-error' : undefined}>
       <legend className="text-base font-semibold">{t.booking.departureLegend}</legend>
       {error ? (
-        <p id="departure-error" className="mt-2 font-semibold text-brick-700">
+        <p id="departure-error" role="alert" className="mt-2 font-semibold text-brick-700">
           {error}
         </p>
       ) : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {departures.map((d) => {
+        {ordered.map((d) => {
           const blocked = departureBlockReason(d, today);
           const id = `dep-${d.id}`;
           const reasonId = `${id}-reason`;
@@ -45,7 +48,7 @@ export function DepartureStep({
                 'flex min-h-11 gap-3 rounded-card border p-4',
                 blocked
                   ? 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-700'
-                  : 'cursor-pointer border-stone-500 bg-stone-50 hover:border-pipal-700 has-checked:border-2 has-checked:border-pipal-700 has-checked:bg-pipal-100',
+                  : 'cursor-pointer border-stone-500 bg-stone-25 hover:border-pipal-700 has-checked:border-2 has-checked:border-pipal-700 has-checked:bg-pipal-100',
                 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marigold-600',
               )}
             >
@@ -58,7 +61,7 @@ export function DepartureStep({
                 disabled={blocked !== null}
                 onChange={() => onSelect(d.id)}
                 aria-describedby={reasonId}
-                className="mt-1 size-5 shrink-0 accent-pipal-700 focus-visible:outline-none"
+                className="mt-1 size-5 shrink-0 scroll-mt-20 accent-pipal-700 focus-visible:outline-none"
               />
               <span>
                 <time dateTime={d.startDate} className="block font-semibold text-stone-900">

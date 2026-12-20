@@ -14,7 +14,7 @@ export type ReviewStepProps = {
 };
 
 const changeButton =
-  'min-h-11 rounded-control px-2 font-semibold text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
+  '-my-2 min-h-11 rounded-control px-2 font-semibold text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
 /** Everything in one place before the booking is sent, each part with a "Change" button. */
 export function ReviewStep({
@@ -65,9 +65,9 @@ export function ReviewStep({
       <p className="text-stone-700">{r.lead}</p>
       <dl className="mt-4 divide-y divide-stone-200 rounded-card border border-stone-200 bg-stone-100">
         {rows.map((row) => (
-          <div key={row.label} className="flex flex-wrap items-start gap-x-6 gap-y-1 p-4">
-            <dt className="w-40 text-stone-700">{row.label}</dt>
-            <dd className="flex-1 font-semibold">{row.value}</dd>
+          <div key={row.label} className="flex flex-wrap items-start gap-x-4 gap-y-1 p-4">
+            <dt className="w-full text-stone-700 sm:w-40">{row.label}</dt>
+            <dd className="min-w-0 flex-1 font-semibold wrap-anywhere">{row.value}</dd>
             {row.step ? (
               <dd>
                 <button
@@ -83,7 +83,7 @@ export function ReviewStep({
           </div>
         ))}
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 p-4">
-          <dt className="w-40 text-stone-700">{r.total}</dt>
+          <dt className="w-full text-stone-700 sm:w-40">{r.total}</dt>
           <dd className="rounded-control bg-marigold-100 px-2 py-1 text-2xl font-semibold tabular-nums">
             {formatMoney(total)}
           </dd>

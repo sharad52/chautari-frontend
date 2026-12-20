@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BookingFlow } from '@/components/booking/BookingFlow';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Icon } from '@/components/ui/Icon';
-import { Banner } from '@astryxdesign/core/Banner';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { getDictionary } from '@/i18n';
 import { getApi, isDemoMode } from '@/lib/api';
+import { formatMoney } from '@/lib/money';
 
 const t = getDictionary('en');
 
@@ -28,14 +29,31 @@ export default async function BookPage({
   const p = await getApi().getPackage(slug);
   if (!p) notFound();
   const departure = typeof query.departure === 'string' ? query.departure : undefined;
+  const f = t.booking.facts;
+  const facts: Array<{ icon: IconName; label: string; value: string }> = [
+    {
+      icon: 'route',
+      label: f.route,
+      value: t.destination.startEnd(p.destination.startPoint, p.destination.endPoint),
+    },
+    { icon: 'clock', label: f.length, value: t.units.days(p.durationDays, p.durationDays) },
+    { icon: 'user', label: f.guide, value: p.guide ? f.guideName(p.guide.name) : f.noGuide },
+    { icon: 'tag', label: f.price, value: `${formatMoney(p.pricePerPerson)} ${t.price.perPerson}` },
+  ];
 
   return (
     <>
       <PageHeader
-        eyebrow={`${p.title} · ${p.agency.name}`}
         title={t.booking.title}
+        lead={
+          <p>
+            <span className="font-semibold text-stone-900">{p.title}</span>, {p.agency.name}
+          </p>
+        }
         breadcrumbs={{
           label: t.breadcrumbs.label,
+          // Four long names: phones get a link back to the package instead.
+          parentOnPhones: true,
           items: [
             { label: t.breadcrumbs.home, href: '/' },
             { label: p.destination.name, href: `/destinations/${p.destination.slug}` },
@@ -44,13 +62,30 @@ export default async function BookPage({
           ],
         }}
       >
+        <dl className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          {facts.map((f) => (
+            <div key={f.label} className="flex items-center gap-2">
+              <dt>
+                <Icon name={f.icon} className="size-5 text-pipal-700" />
+                <span className="sr-only">{f.label}</span>
+              </dt>
+              <dd className="font-semibold tabular-nums">{f.value}</dd>
+            </div>
+          ))}
+          {p.agency.isSample ? (
+            <div>
+              <dt className="sr-only">{t.booking.facts.data}</dt>
+              <dd>
+                <SampleDataBadge label={t.badges.sampleData} />
+              </dd>
+            </div>
+          ) : null}
+        </dl>
         {isDemoMode ? (
-          <Banner
-            status="warning"
-            icon={<Icon name="info" className="size-5" />}
-            title={t.booking.demoNotice}
-            className="mt-6 max-w-3xl"
-          />
+          <p className="mt-4 flex max-w-3xl gap-2 rounded-control border border-marigold-400 bg-marigold-100 px-3 py-2 text-sm text-stone-900 sm:text-base">
+            <Icon name="info" className="mt-0.5 size-4 sm:size-5" />
+            {t.booking.demoNotice}
+          </p>
         ) : null}
         <noscript>
           <p className="mt-6 rounded-card border border-brick-600 bg-brick-100 p-4 font-semibold text-brick-700">
@@ -58,7 +93,7 @@ export default async function BookPage({
           </p>
         </noscript>
       </PageHeader>
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12">
         <BookingFlow pkg={p} initialDepartureId={departure} isDemo={isDemoMode} />
       </div>
     </>

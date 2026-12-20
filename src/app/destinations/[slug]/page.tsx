@@ -291,12 +291,9 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
         </div>
 
         {hasPackages ? (
-          <BookingBar
-            label={l.aside.label}
-            price={price('sm')}
-            action={l.aside.book}
-            href="#packages"
-          />
+          <BookingBar label={l.aside.label} price={price('sm')}>
+            <ButtonLink href="#packages" label={l.aside.book} className="shrink-0" />
+          </BookingBar>
         ) : null}
       </div>
 

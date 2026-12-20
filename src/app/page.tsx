@@ -8,6 +8,7 @@ import { ValueProps } from '@/components/home/ValueProps';
 import { BookingBar } from '@/components/packages/BookingBar';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { PriceTag } from '@/components/packages/PriceTag';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { swipeItemStyles, swipeRowStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
 import { PhotoCredits } from '@/components/ui/PhotoCredits';
@@ -129,9 +130,9 @@ export default async function HomePage() {
                 tone="plain"
               />
             }
-            action={h.bar.book}
-            href="#packages"
-          />
+          >
+            <ButtonLink href="#packages" label={h.bar.book} className="shrink-0" />
+          </BookingBar>
         ) : null}
       </div>
 

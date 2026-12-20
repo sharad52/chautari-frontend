@@ -30,7 +30,7 @@ export function BookingConfirmation({ booking: b, headingRef }: BookingConfirmat
       <div className="mt-6 rounded-card border-2 border-pipal-700 bg-stone-50 p-4 sm:p-6">
         <p className="text-sm text-stone-700">{d.numberLabel}</p>
         <p
-          className="mt-1 font-display text-4xl font-semibold tracking-wider text-pipal-800"
+          className="mt-1 font-display text-3xl font-semibold tracking-wider whitespace-nowrap text-pipal-800 sm:text-4xl"
           data-booking-number
         >
           {b.bookingNumber}

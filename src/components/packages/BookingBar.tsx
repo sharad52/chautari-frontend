@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
-import { ButtonLink } from '@/components/ui/ButtonLink';
+import { cn } from '@/lib/cn';
 
 export type BookingBarProps = {
   /** Accessible name of the bar. */
   label: string;
   /** The price, usually a PriceTag. */
   price: ReactNode;
-  action: string;
-  href: string;
+  /** The button. */
+  children: ReactNode;
+  className?: string;
 };
 
 /**
@@ -15,16 +16,19 @@ export type BookingBarProps = {
  * last inside the box it should follow: it stops where that box ends.
  * globals.css keeps focused elements clear of it.
  */
-export function BookingBar({ label, price, action, href }: BookingBarProps) {
+export function BookingBar({ label, price, children, className }: BookingBarProps) {
   return (
     <section
       aria-label={label}
       data-booking-bar
-      className="sticky bottom-0 z-35 border-t border-stone-300 bg-stone-25 lg:hidden"
+      className={cn(
+        'sticky bottom-0 z-35 border-t border-stone-300 bg-stone-25 lg:hidden',
+        className,
+      )}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
         {price}
-        <ButtonLink href={href} label={action} className="shrink-0" />
+        {children}
       </div>
     </section>
   );

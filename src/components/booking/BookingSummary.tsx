@@ -34,14 +34,14 @@ export function BookingSummary({ booking: b, className }: BookingSummaryProps) {
   return (
     <dl
       className={cn(
-        'grid gap-x-6 gap-y-3 rounded-card border border-stone-200 bg-stone-100 p-4 sm:grid-cols-[12rem_1fr] sm:p-6',
+        'grid grid-cols-1 gap-x-6 gap-y-1 sm:gap-y-3 rounded-card border border-stone-200 bg-stone-100 p-4 sm:grid-cols-[12rem_1fr] sm:p-6',
         className,
       )}
     >
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-sm text-stone-700 sm:text-base">{label}</dt>
-          <dd className="font-semibold">{value}</dd>
+          <dt className="text-stone-700 max-sm:not-first:mt-2">{label}</dt>
+          <dd className="min-w-0 font-semibold wrap-anywhere">{value}</dd>
         </div>
       ))}
     </dl>

@@ -318,6 +318,17 @@ export const en = {
       note: 'No payment is taken here. Prices are in the agency’s own currency.',
     },
     title: 'Book a departure',
+    facts: {
+      route: 'Route',
+      length: 'Length',
+      guide: 'Guide',
+      price: 'Price',
+      data: 'Data',
+      guideName: (name: string) => `Guide: ${name}`,
+      noGuide: 'Guide assigned before departure',
+    },
+    /** The price and button pinned to the bottom of phones. */
+    barLabel: 'Price and next step',
     demoNotice:
       'Demo mode: bookings stay in this browser and are not sent to any agency. No payment is taken.',
     noScript: 'Booking needs JavaScript. Please turn it on, or contact the agency directly.',

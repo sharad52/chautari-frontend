@@ -7,7 +7,7 @@ export type PageHeaderProps = {
   title: string;
   eyebrow?: string;
   lead?: ReactNode;
-  breadcrumbs: { label: string; items: BreadcrumbItem[] };
+  breadcrumbs: { label: string; items: BreadcrumbItem[]; parentOnPhones?: boolean };
   /** Extra content under the lead, such as a notice. */
   children?: ReactNode;
   /** Narrow pages (booking, lookup) use a narrower column. */
@@ -39,7 +39,7 @@ export function PageHeader({
           width === 'wide' ? 'max-w-6xl' : 'max-w-3xl',
         )}
       >
-        <Breadcrumbs label={breadcrumbs.label} items={breadcrumbs.items} />
+        <Breadcrumbs {...breadcrumbs} />
         {eyebrow ? (
           <p className="mt-2 text-sm font-semibold sm:mt-6 tracking-[0.18em] text-pipal-700 uppercase">
             {eyebrow}

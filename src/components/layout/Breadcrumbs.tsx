@@ -14,10 +14,18 @@ export type BreadcrumbsProps = {
   items: BreadcrumbItem[];
   /** Light text, for breadcrumbs over a photo. */
   inverse?: boolean;
+  /** Phones: show only the parent page, as a back link. For long trails. */
+  parentOnPhones?: boolean;
   className?: string;
 };
 
-export function Breadcrumbs({ label, items, inverse = false, className }: BreadcrumbsProps) {
+export function Breadcrumbs({
+  label,
+  items,
+  inverse = false,
+  parentOnPhones = false,
+  className,
+}: BreadcrumbsProps) {
   return (
     <nav aria-label={label} className={cn('text-sm', className)}>
       <ol
@@ -28,8 +36,15 @@ export function Breadcrumbs({ label, items, inverse = false, className }: Breadc
       >
         {items.map((item, i) => {
           const last = i === items.length - 1;
+          const isBack = parentOnPhones && i === items.length - 2;
           return (
-            <li key={`${item.label}-${i}`} className="flex items-center gap-1">
+            <li
+              key={`${item.label}-${i}`}
+              className={cn(
+                'flex items-center gap-1',
+                parentOnPhones && !isBack && 'max-sm:hidden',
+              )}
+            >
               {item.href && !last ? (
                 <Link
                   href={item.href}
@@ -40,6 +55,7 @@ export function Breadcrumbs({ label, items, inverse = false, className }: Breadc
                       : 'text-pipal-700 focus-visible:outline-marigold-600',
                   )}
                 >
+                  {isBack ? <Icon name="arrowLeft" className="mr-1.5 size-4 sm:hidden" /> : null}
                   {item.label}
                 </Link>
               ) : (
@@ -50,7 +66,11 @@ export function Breadcrumbs({ label, items, inverse = false, className }: Breadc
               {!last ? (
                 <Icon
                   name="chevronRight"
-                  className={cn('size-4', inverse ? 'text-stone-200' : 'text-stone-500')}
+                  className={cn(
+                    'size-4',
+                    isBack && 'max-sm:hidden',
+                    inverse ? 'text-stone-200' : 'text-stone-500',
+                  )}
                 />
               ) : null}
             </li>
