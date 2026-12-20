@@ -14,11 +14,13 @@ export type PackageCardProps = {
   t: Dictionary;
   /** Adds a button straight to the booking page, when there is an open date. */
   hasBooking?: boolean;
+  /** For lists that mix destinations: where the trek goes, where it starts and ends. */
+  route?: { name: string; ends: string };
   className?: string;
 };
 
 /** One package: who runs it, how long, next date and price per person. */
-export function PackageCard({ pkg: p, t, hasBooking = false, className }: PackageCardProps) {
+export function PackageCard({ pkg: p, t, hasBooking = false, route, className }: PackageCardProps) {
   const l = t.destination.packages;
   const next = p.nextDeparture;
   const canBook = hasBooking && next !== null;
@@ -26,7 +28,22 @@ export function PackageCard({ pkg: p, t, hasBooking = false, className }: Packag
   const facts: Array<{ icon: IconName; label: string; value: React.ReactNode }> = [
     { icon: 'clock', label: l.duration, value: t.units.days(p.durationDays, p.durationDays) },
     { icon: 'users', label: l.group, value: l.groupRange(p.groupSize.min, p.groupSize.max) },
-    { icon: 'user', label: l.guide, value: p.guide?.name ?? l.noGuide },
+    {
+      icon: 'user',
+      label: l.guide,
+      value: p.guide ? (
+        <>
+          {p.guide.name}
+          {route ? (
+            <span className="block font-normal text-stone-700">
+              {t.destination.guides.experience(p.guide.yearsExperience)}
+            </span>
+          ) : null}
+        </>
+      ) : (
+        l.noGuide
+      ),
+    },
     {
       icon: 'calendar',
       label: l.nextDeparture,
@@ -57,6 +74,21 @@ export function PackageCard({ pkg: p, t, hasBooking = false, className }: Packag
               {p.title}
             </Link>
           </h3>
+          {route ? (
+            <p className="mt-2 flex gap-2">
+              <Icon name="route" className="mt-0.5 size-5 text-pipal-700" />
+              <span>
+                <span className="sr-only">{l.route}: </span>
+                <span className="font-semibold">{route.name}</span>{' '}
+                <span className="block text-sm text-stone-700 @md:inline @md:text-base">
+                  <span aria-hidden="true" className="hidden @md:inline">
+                    ·{' '}
+                  </span>
+                  {route.ends}
+                </span>
+              </span>
+            </p>
+          ) : null}
           <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-stone-200 pt-4 text-sm @2xl:grid-cols-4">
             {facts.map((f) => (
               <div key={f.label} className="flex gap-2.5">

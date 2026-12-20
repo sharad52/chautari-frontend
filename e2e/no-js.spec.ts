@@ -29,6 +29,17 @@ test('guides: filters work without JavaScript and bad values are dropped', async
   await expect(page.getByRole('heading', { level: 2, name: /^\d+ guides?/ })).toBeVisible();
 });
 
+test('packages: filters work without JavaScript and bad values are dropped', async ({ page }) => {
+  await page.goto('/packages?length=forever&currency=EUR&destination=../x');
+  await expect(page.getByRole('heading', { level: 2, name: '12 packages' })).toBeVisible();
+  const fold = page.getByText('Filter packages');
+  if (await fold.isVisible()) await fold.click();
+  await page.getByLabel('Destination').selectOption({ label: 'Langtang Valley' });
+  await page.getByRole('button', { name: 'Show packages' }).click();
+  await expect(page).toHaveURL(/destination=langtang-valley/);
+  await expect(page.getByRole('heading', { level: 2, name: /^2 packages/ })).toBeVisible();
+});
+
 test('booking explains that it needs JavaScript', async ({ page }) => {
   await page.goto('/packages/langtang-valley-trek/book');
   await expect(page.getByText(/booking needs javascript/i)).toBeVisible();
