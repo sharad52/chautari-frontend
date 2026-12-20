@@ -1,30 +1,27 @@
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import type { Dictionary } from '@/i18n';
 
 export type ValuePropsProps = { t: Dictionary };
 
 const icons: IconName[] = ['tag', 'route', 'users'];
 
-/** Three short reasons to use the site, on a panel that overlaps the hero. */
+/** Three short reasons to use the site. */
 export function ValueProps({ t }: ValuePropsProps) {
   const v = t.home.values;
   return (
     <section
       aria-labelledby="values-title"
-      className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6"
+      className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-section lg:py-section-lg"
     >
-      <h2 id="values-title" className="sr-only">
-        {v.title}
-      </h2>
-      <ul className="grid divide-y divide-stone-200 rounded-panel border border-stone-200 bg-stone-25 shadow-lift md:grid-cols-3 md:divide-x md:divide-y-0">
+      <SectionHeader id="values-title" title={v.title} />
+      <ul className="mt-6 grid gap-6 sm:mt-8 md:grid-cols-3 md:gap-8">
         {v.items.map((item, i) => (
-          <li key={item.title} className="flex gap-4 p-6 sm:p-8">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-pipal-100 text-pipal-700">
-              <Icon name={icons[i] ?? 'check'} className="size-6" />
-            </span>
-            <div>
+          <li key={item.title} className="flex gap-4 border-t border-stone-300 pt-5 md:block">
+            <Icon name={icons[i] ?? 'check'} className="size-7 text-pipal-700" />
+            <div className="md:mt-3">
               <h3 className="font-display text-xl font-semibold">{item.title}</h3>
-              <p className="mt-1.5 text-stone-700">{item.body}</p>
+              <p className="mt-1 text-stone-700">{item.body}</p>
             </div>
           </li>
         ))}

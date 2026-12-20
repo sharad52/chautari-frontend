@@ -16,3 +16,9 @@ export const cardCueStyles =
   'border border-stone-500 text-pipal-800 motion-safe:transition-colors motion-safe:duration-200 ' +
   'group-hover:border-pipal-700 group-hover:bg-pipal-700 group-hover:text-stone-50 ' +
   'group-has-[:is(h2,h3)>a:focus-visible]:border-pipal-700 group-has-[:is(h2,h3)>a:focus-visible]:bg-pipal-700 group-has-[:is(h2,h3)>a:focus-visible]:text-stone-50';
+
+/** A list of cards: a sideways swipe row on phones (the next card peeks in), a grid from sm. */
+export const swipeRowStyles =
+  '-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-1 pb-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:p-0';
+
+export const swipeItemStyles = 'w-4/5 shrink-0 snap-start sm:w-auto';

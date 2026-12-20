@@ -7,6 +7,7 @@ import { RouteDayList } from '@/components/destinations/RouteDayList';
 import { GuideCard } from '@/components/guides/GuideCard';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
+import { BookingBar } from '@/components/packages/BookingBar';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { PriceTag } from '@/components/packages/PriceTag';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -290,16 +291,12 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
         </div>
 
         {hasPackages ? (
-          <section
-            aria-label={l.aside.label}
-            data-booking-bar
-            className="sticky bottom-0 z-35 border-t border-stone-300 bg-stone-25 lg:hidden"
-          >
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-              {price('sm')}
-              <ButtonLink href="#packages" label={l.aside.book} className="shrink-0" />
-            </div>
-          </section>
+          <BookingBar
+            label={l.aside.label}
+            price={price('sm')}
+            action={l.aside.book}
+            href="#packages"
+          />
         ) : null}
       </div>
 

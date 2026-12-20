@@ -126,16 +126,6 @@
   }
 }
 
-/* The hero photo settles slowly into place (skipped with reduced motion). */
-@keyframes hero-zoom {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
 /* Native selects (ui/formStyles.ts): our own arrow, clear of the edge, drawn from tokens. */
 @layer components {
   @media (forced-colors: none) {

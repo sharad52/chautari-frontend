@@ -425,22 +425,28 @@ export const en = {
   home: {
     hero: {
       eyebrow: 'Trekking in Nepal',
-      title: 'Find your trek in Nepal, with the price up front',
-      lead: 'Compare routes day by day, the highest point and what each package really costs. Then book a departure with a local agency.',
+      title: 'Trek Nepal with the price up front',
+      lead: 'Compare routes, guides and prices, then book with a local agency.',
       searchLabel: 'Where do you want to walk?',
-      searchPlaceholder: 'Try Everest, Langtang or Mustang',
-      searchSubmit: 'Search treks',
+      searchPlaceholder: 'Try Everest or Langtang',
+      searchSubmit: 'Search',
       popularLabel: 'Popular searches',
     },
-    stats: {
-      label: 'himalayanstoriestrek in numbers',
-      destinations: 'Destinations',
-      regions: 'Regions',
-      packages: 'Packages',
-      guides: 'Local guides',
+    jump: {
+      label: 'On this page',
+      routes: (n: number) => (n === 1 ? '1 route' : `${n} routes`),
+      guides: (n: number) => (n === 1 ? '1 guide' : `${n} guides`),
+      packages: (n: number) => (n === 1 ? '1 package' : `${n} packages`),
+      steps: 'How to book',
+    },
+    bar: { label: 'Next trip to book', prefix: 'Next trip', book: 'Book a trip' },
+    packages: {
+      title: 'Next departures',
+      lead: 'The soonest trips with open seats. The price is per person, in the agency’s own currency.',
+      seeAll: 'See all packages',
     },
     values: {
-      title: 'Why plan with himalayanstoriestrek',
+      title: 'Why plan with us',
       items: [
         {
           title: 'Clear prices',
@@ -457,19 +463,16 @@ export const en = {
       ],
     },
     popular: {
-      eyebrow: 'Start here',
-      title: 'Popular treks',
+      title: 'Popular routes',
       lead: 'Six classic routes, from a week in Langtang to the high passes of Manaslu.',
       seeAll: 'See all destinations',
     },
     regions: {
-      eyebrow: 'Where to go',
       treks: (n: number) => (n === 1 ? '1 trek' : `${n} treks`),
       title: 'Treks by region',
       lead: 'Each region has its own landscape, culture and best season.',
     },
     steps: {
-      eyebrow: 'Booking',
       title: 'How booking works',
       items: [
         { title: 'Choose a destination', body: 'Filter by region, days and difficulty.' },
@@ -482,7 +485,6 @@ export const en = {
       ],
     },
     guides: {
-      eyebrow: 'Local guides',
       points: ['Speak your language', 'Years on these trails', 'Work with agencies in Nepal'],
       title: 'Walk with someone who knows the trail',
       body: 'A good guide knows where the tea is hot, when to rest and how to read the weather. Meet the guides behind each package.',

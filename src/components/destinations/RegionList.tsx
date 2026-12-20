@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
+import { swipeItemStyles, swipeRowStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
 import type { Region } from '@/types/domain';
@@ -17,11 +18,14 @@ export type RegionListProps = {
 /** Regions as photo tiles linking into the destinations list, filtered by region. */
 export function RegionList({ regions, treksLabel, className }: RegionListProps) {
   return (
-    <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-5', className)}>
+    <ul className={cn(swipeRowStyles, 'lg:grid-cols-5 lg:gap-4', className)}>
       {regions.map((r) => (
         <li
           key={r.slug}
-          className="group relative isolate flex aspect-4/3 flex-col justify-end overflow-hidden rounded-card bg-pipal-900 shadow-soft has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600 sm:aspect-3/4"
+          className={cn(
+            swipeItemStyles,
+            'group relative isolate flex aspect-4/3 flex-col justify-end overflow-hidden rounded-card bg-pipal-900 shadow-soft has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600 lg:aspect-3/4',
+          )}
         >
           {r.photo ? (
             <Image
