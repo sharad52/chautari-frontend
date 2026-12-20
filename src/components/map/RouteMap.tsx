@@ -20,8 +20,10 @@ export type RouteMapProps = {
  * Leaflet map of a route. Loaded only in the browser (see RouteMapLazy). Not in
  * the keyboard tab order and no scroll-wheel zoom, so it never traps focus or
  * the page scroll; the day-by-day list next to it carries the same information.
+ * On touch screens one finger scrolls the page, and two fingers zoom the map.
  */
 export function RouteMap({ stops, tileUrl, attribution }: RouteMapProps) {
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
   const points = stops.map((s) => s.coords);
   // Rest days repeat a place: draw each place once.
   const unique = stops.filter(
@@ -35,6 +37,7 @@ export function RouteMap({ stops, tileUrl, attribution }: RouteMapProps) {
       boundsOptions={{ padding: [32, 32] }}
       scrollWheelZoom={false}
       keyboard={false}
+      dragging={!isTouch}
       className="h-full w-full"
     >
       <TileLayer url={tileUrl} attribution={attribution} />

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PriceTag } from '@/components/packages/PriceTag';
+import { cardCueStyles, cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
 import { Photo } from '@/components/ui/Photo';
 import { PhotoPlaceholder } from '@/components/ui/PhotoPlaceholder';
@@ -34,43 +35,30 @@ export function DestinationCard({
 }: DestinationCardProps) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-card border border-stone-200 bg-stone-25 shadow-soft',
-        'motion-safe:transition-[box-shadow,transform] motion-safe:duration-300 hover:shadow-lift motion-safe:hover:-translate-y-1',
-        'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600',
-        className,
+    <article className={cn(linkCardStyles, 'flex h-full flex-col overflow-hidden', className)}>
+      {photo ? (
+        <Photo
+          src={photo.src}
+          alt={photo.alt}
+          sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+        />
+      ) : (
+        <PhotoPlaceholder label={d.name} className="rounded-none border-0" />
       )}
-    >
-      <div className="relative">
-        {photo ? (
-          <Photo
-            src={photo.src}
-            alt={photo.alt}
-            sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
-            imageClassName="motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
-          />
-        ) : (
-          <PhotoPlaceholder label={d.name} className="rounded-none border-0" />
-        )}
-        <p className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-stone-50 px-3 py-1 text-sm font-semibold text-stone-900 shadow-soft">
-          <Icon name="pin" className="size-4 text-pipal-700" />
+
+      <div className="flex flex-1 flex-col p-card">
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-pipal-700">
+          <Icon name="pin" className="size-4" />
           {regionName}
         </p>
-      </div>
-
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <Heading className="font-display text-2xl font-semibold">
-          <Link
-            href={`/destinations/${d.slug}`}
-            className="after:absolute after:inset-0 group-hover:text-pipal-700 focus-visible:outline-none"
-          >
+        <Heading className="mt-1.5 font-display text-2xl leading-tight font-semibold">
+          <Link href={`/destinations/${d.slug}`} className={cardLinkStyles}>
             {d.name}
           </Link>
         </Heading>
         <p className="mt-2 line-clamp-2 text-stone-700">{d.summary}</p>
 
-        <dl className="mt-5 mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-900">
+        <dl className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5 text-sm text-stone-900">
           <div className="flex items-center gap-1.5">
             <dt>
               <Icon name="calendar" className="size-4 text-pipal-700" />
@@ -97,7 +85,7 @@ export function DestinationCard({
           </div>
         </dl>
 
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-stone-200 pt-4">
+        <div className="mt-4 flex items-end justify-between gap-4 border-t border-stone-200 pt-4">
           <PriceTag
             price={d.fromPrice}
             prefix={t.price.from}
@@ -107,7 +95,10 @@ export function DestinationCard({
           />
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-stone-300 text-pipal-700 motion-safe:transition-colors group-hover:border-pipal-700 group-hover:bg-pipal-700 group-hover:text-stone-50"
+            className={cn(
+              cardCueStyles,
+              'flex size-11 shrink-0 items-center justify-center rounded-full',
+            )}
           >
             <Icon name="arrowRight" className="size-5" />
           </span>

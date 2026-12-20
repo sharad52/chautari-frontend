@@ -219,7 +219,7 @@ export const chautariTheme = {
     "--shadow-inset-warning": "inset 0 0 0 2px #84848930",
     "--shadow-inset-error": "inset 0 0 0 2px #84848930",
     "--size-element-sm": "2.75rem",
-    "--size-element-md": "2.875rem",
+    "--size-element-md": "3rem",
     "--size-element-lg": "3.25rem"
   },
   components: {
@@ -328,9 +328,10 @@ export const chautariTheme = {
         "backgroundColor": "var(--color-background-surface)",
         "borderWidth": "1px",
         "borderStyle": "solid",
-        "borderColor": "var(--color-border-emphasized)",
+        "borderColor": "var(--color-border-control)",
         ":hover": {
-          "backgroundColor": "var(--color-pipal-100)"
+          "backgroundColor": "var(--color-pipal-100)",
+          "borderColor": "var(--color-pipal-700)"
         },
         "color": "var(--color-pipal-800)"
       },
@@ -341,6 +342,20 @@ export const chautariTheme = {
       "size:lg": {
         "fontSize": "1.125rem",
         "paddingInline": "1.75rem"
+      },
+      "variant:primary": {
+        ":hover": {
+          "backgroundColor": "var(--color-pipal-800)"
+        },
+        ":active": {
+          "backgroundColor": "var(--color-pipal-900)"
+        }
+      },
+      "variant:ghost": {
+        "color": "var(--color-pipal-700)",
+        ":hover": {
+          "backgroundColor": "var(--color-pipal-100)"
+        }
       },
       "variant:highlight": {
         "backgroundColor": "var(--color-marigold-400)",
@@ -464,6 +479,14 @@ export const chautariTheme = {
       "status:error": {
         "--color-border-error": "var(--color-brick-600)",
         "--color-icon-error": "var(--color-brick-600)"
+      },
+      "base": {
+        ":focus-within": {
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "outlineColor": "var(--color-marigold-600)",
+          "outlineOffset": "2px"
+        }
       }
     },
     "text-area": {
@@ -478,6 +501,14 @@ export const chautariTheme = {
       "status:error": {
         "--color-border-error": "var(--color-brick-600)",
         "--color-icon-error": "var(--color-brick-600)"
+      },
+      "base": {
+        ":focus-within": {
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "outlineColor": "var(--color-marigold-600)",
+          "outlineOffset": "2px"
+        }
       }
     },
     "number-input": {

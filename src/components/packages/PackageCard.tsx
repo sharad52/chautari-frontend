@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { cardCueStyles, cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
@@ -10,13 +12,17 @@ import { PriceTag } from './PriceTag';
 export type PackageCardProps = {
   pkg: PackageSummary;
   t: Dictionary;
+  /** Adds a button straight to the booking page, when there is an open date. */
+  hasBooking?: boolean;
   className?: string;
 };
 
 /** One package: who runs it, how long, next date and price per person. */
-export function PackageCard({ pkg: p, t, className }: PackageCardProps) {
+export function PackageCard({ pkg: p, t, hasBooking = false, className }: PackageCardProps) {
   const l = t.destination.packages;
   const next = p.nextDeparture;
+  const canBook = hasBooking && next !== null;
+  const titleId = `package-${p.slug}`;
   const facts: Array<{ icon: IconName; label: string; value: React.ReactNode }> = [
     { icon: 'clock', label: l.duration, value: t.units.days(p.durationDays, p.durationDays) },
     { icon: 'users', label: l.group, value: l.groupRange(p.groupSize.min, p.groupSize.max) },
@@ -36,13 +42,7 @@ export function PackageCard({ pkg: p, t, className }: PackageCardProps) {
   ];
   return (
     // Laid out by its own width (container query), so it fits a full page or a side column.
-    <article
-      className={cn(
-        'group @container relative rounded-card border border-stone-200 bg-stone-25 p-5 shadow-soft sm:p-6',
-        'motion-safe:transition-shadow hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600',
-        className,
-      )}
-    >
+    <article className={cn(linkCardStyles, '@container p-card', className)}>
       <div className="grid gap-6 @3xl:grid-cols-[1fr_auto]">
         <div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-stone-700">
@@ -52,15 +52,12 @@ export function PackageCard({ pkg: p, t, className }: PackageCardProps) {
             </span>
             {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
           </p>
-          <h3 className="mt-2 font-display text-2xl font-semibold">
-            <Link
-              href={`/packages/${p.slug}`}
-              className="after:absolute after:inset-0 group-hover:text-pipal-700 focus-visible:outline-none"
-            >
+          <h3 id={titleId} className="mt-2 font-display text-2xl leading-tight font-semibold">
+            <Link href={`/packages/${p.slug}`} className={cardLinkStyles}>
               {p.title}
             </Link>
           </h3>
-          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 text-sm @2xl:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-stone-200 pt-4 text-sm @2xl:grid-cols-4">
             {facts.map((f) => (
               <div key={f.label} className="flex gap-2.5">
                 <Icon name={f.icon} className="mt-0.5 size-5 text-pipal-700" />
@@ -72,7 +69,7 @@ export function PackageCard({ pkg: p, t, className }: PackageCardProps) {
             ))}
           </dl>
         </div>
-        <div className="flex items-end justify-between gap-4 border-t border-stone-200 pt-4 @3xl:flex-col @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-stone-200 pt-4 @3xl:flex-col @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-6">
           <PriceTag
             price={p.pricePerPerson}
             suffix={t.price.perPerson}
@@ -80,13 +77,27 @@ export function PackageCard({ pkg: p, t, className }: PackageCardProps) {
             tone="plain"
             className="@3xl:items-end @3xl:text-right"
           />
-          <span
-            aria-hidden="true"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-pipal-700 px-5 font-semibold text-stone-50 shadow-soft motion-safe:transition-colors group-hover:bg-pipal-800"
-          >
-            {l.view}
-            <Icon name="arrowRight" className="size-4" />
-          </span>
+          {canBook ? (
+            // Above the title link that covers the card.
+            <ButtonLink
+              href={`/packages/${p.slug}/book`}
+              variant="secondary"
+              label={l.book}
+              aria-describedby={titleId}
+              className="relative z-10 w-full @md:w-auto"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={cn(
+                cardCueStyles,
+                'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 font-semibold',
+              )}
+            >
+              {l.view}
+              <Icon name="arrowRight" className="size-4" />
+            </span>
+          )}
         </div>
       </div>
     </article>

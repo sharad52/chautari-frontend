@@ -115,7 +115,9 @@ export const en = {
     aside: {
       label: 'Plan this trek',
       note: 'The cheapest package, per person, in the agency’s own currency.',
-      compare: (n: number) => (n === 1 ? 'See the package' : `Compare ${n} packages`),
+      book: 'Book this trek',
+      packages: (n: number) =>
+        n === 1 ? '1 package to choose from' : `${n} packages to choose from`,
       guides: (n: number) =>
         n === 1 ? '1 local guide on this route' : `${n} local guides on this route`,
       honest: 'Prices shown in full, never converted',
@@ -147,11 +149,12 @@ export const en = {
       hours: (h: number) => `about ${h} ${h === 1 ? 'hour' : 'hours'} walking`,
       mapLabel: (name: string) => `Map of the ${name} route`,
       mapLoading: 'Loading the map…',
+      mapError: 'The map could not load. The full route is listed below.',
       mapNote: 'The map is an extra: the day-by-day list has the same route.',
       mapAttribution: '© OpenStreetMap contributors',
     },
     packages: {
-      lead: 'Packages from local agencies. Compare what is included before you choose.',
+      lead: 'Choose a package from a local agency. Open one to see what is included, or book a date.',
       empty: 'No packages for this destination yet.',
       agency: 'Agency',
       guide: 'Guide',
@@ -163,9 +166,10 @@ export const en = {
       noDeparture: 'No open dates',
       seatsLeft: (n: number) => (n === 1 ? '1 seat left' : `${n} seats left`),
       view: 'See package',
+      book: 'Book a departure',
     },
     guides: {
-      lead: 'Guides who walk this route with the agencies above.',
+      lead: 'Guides who walk this route with local agencies.',
       empty: 'No guides listed for this destination yet.',
       languages: 'Languages',
       experience: (years: number) => `${years} years guiding`,

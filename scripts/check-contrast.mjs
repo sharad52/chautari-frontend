@@ -46,6 +46,10 @@ const pairs = [
   ['stone-50', 'pipal-900', 4.5, 'text on deep band'],
   ['pipal-100', 'pipal-900', 4.5, 'secondary text on deep band'],
   ['marigold-400', 'pipal-900', 3, 'accent and focus ring on deep band'],
+  ['stone-50', 'pipal-900', 4.5, 'primary button pressed'],
+  ['pipal-800', 'stone-25', 4.5, 'secondary button text'],
+  ['stone-500', 'stone-25', 3, 'input and secondary button border (non-text)'],
+  ['pipal-700', 'pipal-100', 4.5, 'ghost button hover, current menu item'],
   ['stone-900', 'stone-50', 4.5, 'text on photo chip (stone-50 chip)'],
 ];
 

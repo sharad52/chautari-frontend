@@ -6,6 +6,16 @@
 import { defineTheme } from '@astryxdesign/core/theme';
 import { stoneTheme } from '@astryxdesign/theme-stone';
 
+/** Astryx text boxes drop the outline and only tint the border; this is the site's focus ring. */
+const FOCUS_RING = {
+  ':focus-within': {
+    outlineWidth: '2px',
+    outlineStyle: 'solid',
+    outlineColor: 'var(--color-marigold-600)',
+    outlineOffset: '2px',
+  },
+};
+
 export const chautariTheme = defineTheme({
   name: 'chautari',
   extends: stoneTheme,
@@ -55,17 +65,29 @@ export const chautariTheme = defineTheme({
 
     // Touch targets of at least 44px.
     '--size-element-sm': '2.75rem',
-    '--size-element-md': '2.875rem',
+    '--size-element-md': '3rem',
     '--size-element-lg': '3.25rem',
   },
   components: {
     button: {
       base: { fontWeight: '600', paddingInline: '1.25rem' },
       'size:lg': { fontSize: '1.125rem', paddingInline: '1.75rem' },
+      'variant:primary': {
+        ':hover': { backgroundColor: 'var(--color-pipal-800)' },
+        ':active': { backgroundColor: 'var(--color-pipal-900)' },
+      },
       'variant:secondary': {
         backgroundColor: 'var(--color-background-surface)',
         borderWidth: '1px',
+        borderColor: 'var(--color-border-control)',
         color: 'var(--color-pipal-800)',
+        ':hover': {
+          backgroundColor: 'var(--color-pipal-100)',
+          borderColor: 'var(--color-pipal-700)',
+        },
+      },
+      'variant:ghost': {
+        color: 'var(--color-pipal-700)',
         ':hover': { backgroundColor: 'var(--color-pipal-100)' },
       },
       // The one action on a dark green band.
@@ -83,12 +105,14 @@ export const chautariTheme = defineTheme({
       },
     },
     'text-input': {
+      base: FOCUS_RING,
       'status:error': {
         '--color-border-error': 'var(--color-brick-600)',
         '--color-icon-error': 'var(--color-brick-600)',
       },
     },
     'text-area': {
+      base: FOCUS_RING,
       'status:error': {
         '--color-border-error': 'var(--color-brick-600)',
         '--color-icon-error': 'var(--color-brick-600)',

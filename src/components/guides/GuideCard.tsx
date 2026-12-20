@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
+import { cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
@@ -18,22 +19,12 @@ export type GuideCardProps = {
 export function GuideCard({ guide: g, t, className }: GuideCardProps) {
   const l = t.destination.guides;
   return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col rounded-card border border-stone-200 bg-stone-25 p-5 shadow-soft sm:p-6',
-        'motion-safe:transition-[box-shadow,transform] motion-safe:duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5',
-        'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-marigold-600',
-        className,
-      )}
-    >
+    <article className={cn(linkCardStyles, 'flex h-full flex-col p-card', className)}>
       <div className="flex items-center gap-4">
         <GuideAvatar name={g.name} />
         <div className="min-w-0">
-          <h3 className="font-display text-xl font-semibold">
-            <Link
-              href={`/guides/${g.slug}`}
-              className="after:absolute after:inset-0 group-hover:text-pipal-700 focus-visible:outline-none"
-            >
+          <h3 className="font-display text-2xl leading-tight font-semibold">
+            <Link href={`/guides/${g.slug}`} className={cardLinkStyles}>
               {g.name}
             </Link>
           </h3>
@@ -45,17 +36,19 @@ export function GuideCard({ guide: g, t, className }: GuideCardProps) {
       </div>
       <p className="mt-4 text-stone-700">{g.bio}</p>
       <div className="mt-auto pt-5">
-        <p className="sr-only">{l.languages}:</p>
-        <ul className="flex flex-wrap items-center gap-2">
-          <li aria-hidden="true">
-            <Icon name="languages" className="size-5 text-pipal-700" />
-          </li>
-          {g.languages.map((code) => (
-            <li key={code}>
-              <Badge label={languageName(code)} />
+        <div className="border-t border-stone-200 pt-4">
+          <p className="sr-only">{l.languages}:</p>
+          <ul className="flex flex-wrap items-center gap-2">
+            <li aria-hidden="true">
+              <Icon name="languages" className="size-5 text-pipal-700" />
             </li>
-          ))}
-        </ul>
+            {g.languages.map((code) => (
+              <li key={code}>
+                <Badge label={languageName(code)} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </article>
   );

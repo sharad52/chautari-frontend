@@ -297,7 +297,7 @@
     --shadow-inset-warning: inset 0 0 0 2px #84848930;
     --shadow-inset-error: inset 0 0 0 2px #84848930;
     --size-element-sm: 2.75rem;
-    --size-element-md: 2.875rem;
+    --size-element-md: 3rem;
     --size-element-lg: 3.25rem;
     --color-icon-info: var(--color-text-info);
     --color-icon-success: var(--color-text-success);
@@ -433,12 +433,13 @@
     background-color: var(--color-background-surface);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--color-border-emphasized);
+    border-color: var(--color-border-control);
     color: var(--color-pipal-800);
   }
 
   .astryx-button[data-variant="secondary"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
     background-color: var(--color-pipal-100);
+    border-color: var(--color-pipal-700);
   }
 
   .astryx-button[data-variant="destructive"] {
@@ -449,6 +450,30 @@
   .astryx-button[data-size="lg"] {
     font-size: 1.125rem;
     padding-inline: 1.75rem;
+  }
+
+  .astryx-button[data-variant="primary"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-pipal-800);
+  }
+
+  @media not all and (pointer: coarse) {
+  .astryx-button[data-variant="primary"]:active {
+    background-color: var(--color-pipal-900);
+  }
+  }
+
+  @media (pointer: coarse) {
+  .astryx-button[data-variant="primary"]:is([data-astryx-press="on"], [data-astryx-press="on"] :where(:not([data-astryx-pressable], [data-astryx-press="on"] [data-astryx-pressable] *)), :where(:not([data-astryx-pressable])):has([data-astryx-press="on"])) {
+    background-color: var(--color-pipal-900);
+  }
+  }
+
+  .astryx-button[data-variant="ghost"] {
+    color: var(--color-pipal-700);
+  }
+
+  .astryx-button[data-variant="ghost"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-pipal-100);
   }
 
   .astryx-button[data-variant="highlight"] {
@@ -587,6 +612,13 @@
     --color-icon-error: var(--color-brick-600);
   }
 
+  .astryx-text-input:focus-within {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--color-marigold-600);
+    outline-offset: 2px;
+  }
+
   .astryx-text-area[data-status="success"] {
     --color-border-success: light-dark(#609757, #90ba8a);
     --color-icon-success: light-dark(#609757, #90ba8a);
@@ -600,6 +632,13 @@
   .astryx-text-area[data-status="error"] {
     --color-border-error: var(--color-brick-600);
     --color-icon-error: var(--color-brick-600);
+  }
+
+  .astryx-text-area:focus-within {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--color-marigold-600);
+    outline-offset: 2px;
   }
 
   .astryx-number-input[data-status="success"] {
