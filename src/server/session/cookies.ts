@@ -1,5 +1,6 @@
 import 'server-only';
 import type { TokenPair } from '@/lib/schemas';
+import { cookieNames } from './names';
 
 /**
  * Session cookies. Backend tokens live only here: httpOnly, Path=/, no Domain,
@@ -35,13 +36,7 @@ export interface CookieEnv {
   siteUrl: string;
 }
 
-export function cookieNames(isProduction: boolean) {
-  const p = isProduction ? '__Host-' : '';
-  return {
-    visitor: { access: `${p}hst_v_at`, refresh: `${p}hst_v_rt` },
-    admin: { access: `${p}hst_a_at`, refresh: `${p}hst_a_rt`, mfa: `${p}hst_a_mfa` },
-  } as const;
-}
+export { cookieNames };
 
 export function cookieOptions(
   kind: CookieKind,
