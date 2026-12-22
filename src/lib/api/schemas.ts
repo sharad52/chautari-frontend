@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { difficulties } from '@/types/domain';
 
-/** Zod schemas for backend responses. Responses are parsed, never cast. */
+/**
+ * Schemas of the old sample-data catalog, still used to read the demo booking
+ * draft. The backend contract's schemas are in src/lib/schemas.
+ */
 
 export const moneySchema = z.object({
   amount: z.number().int(),

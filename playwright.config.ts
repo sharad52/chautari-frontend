@@ -27,9 +27,18 @@ export default defineConfig({
     url: baseURL,
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,
+    // Test-only accounts for the mock backend. They exist only in this
+    // process's environment, never in source code that ships.
     env: {
-      NEXT_PUBLIC_API_MODE: 'mock',
+      API_MODE: 'mock',
+      ALLOW_MOCK_API: 'true',
+      CSRF_SECRET: 'e2e-only-csrf-secret-0123456789abcdef',
       NEXT_PUBLIC_SITE_URL: baseURL,
+      MOCK_VISITOR_EMAIL: 'visitor@e2e.test',
+      MOCK_VISITOR_PASSWORD: 'e2e visitor password',
+      MOCK_ADMIN_EMAIL: 'owner@e2e.test',
+      MOCK_ADMIN_PASSWORD: 'e2e owner password',
+      MOCK_ADMIN_TOTP_SECRET: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
     },
   },
 });

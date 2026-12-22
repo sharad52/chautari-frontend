@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { parseServerEnv } from './env';
+
+const secret = 'x'.repeat(32);
+const base = { NEXT_PUBLIC_SITE_URL: 'https://himalayanstoriestrek.example' };
+
+describe('parseServerEnv', () => {
+  it('refuses to start in mock mode in production', () => {
+    expect(() =>
+      parseServerEnv({ ...base, NODE_ENV: 'production', API_MODE: 'mock', CSRF_SECRET: secret }),
+    ).toThrow(/refuses to start in mock mode/);
+  });
+
+  it('refuses a production build with no API_MODE at all', () => {
+    expect(() => parseServerEnv({ ...base, NODE_ENV: 'production', CSRF_SECRET: secret })).toThrow(
+      /API_MODE/,
+    );
+  });
+
+  it('allows mock mode in production only with ALLOW_MOCK_API=true (local builds, e2e)', () => {
+    const env = parseServerEnv({
+      ...base,
+      NODE_ENV: 'production',
+      API_MODE: 'mock',
+      ALLOW_MOCK_API: 'true',
+      CSRF_SECRET: secret,
+    });
+    expect(env.apiMode).toBe('mock');
+    expect(env.isProduction).toBe(true);
+  });
+
+  it('defaults to mock mode in development', () => {
+    expect(parseServerEnv({ ...base, NODE_ENV: 'development' }).apiMode).toBe('mock');
+  });
+
+  it('needs BACKEND_URL and a long BFF_API_KEY in http mode', () => {
+    const http = { ...base, NODE_ENV: 'production', API_MODE: 'http', CSRF_SECRET: secret };
+    expect(() => parseServerEnv({ ...http, BFF_API_KEY: 'k'.repeat(32) })).toThrow(/BACKEND_URL/);
+    expect(() =>
+      parseServerEnv({ ...http, BACKEND_URL: 'https://api.internal', BFF_API_KEY: 'short' }),
+    ).toThrow(/BFF_API_KEY/);
+    const env = parseServerEnv({
+      ...http,
+      BACKEND_URL: 'https://api.internal/',
+      BFF_API_KEY: 'k'.repeat(32),
+    });
+    expect(env.backendUrl).toBe('https://api.internal');
+  });
+
+  it('needs CSRF_SECRET of 32+ characters in production', () => {
+    const prod = { ...base, NODE_ENV: 'production', API_MODE: 'mock', ALLOW_MOCK_API: 'true' };
+    expect(() => parseServerEnv(prod)).toThrow(/CSRF_SECRET/);
+    expect(() => parseServerEnv({ ...prod, CSRF_SECRET: 'short' })).toThrow(/CSRF_SECRET/);
+  });
+
+  it('makes a random CSRF secret in development', () => {
+    const a = parseServerEnv({ ...base, NODE_ENV: 'development' });
+    const b = parseServerEnv({ ...base, NODE_ENV: 'development' });
+    expect(a.csrfSecret.length).toBeGreaterThanOrEqual(32);
+    expect(a.csrfSecret).not.toBe(b.csrfSecret);
+  });
+
+  it('hides the superadmin login link unless SHOW_ADMIN_LOGIN_LINK=true', () => {
+    expect(parseServerEnv({ ...base }).showAdminLoginLink).toBe(false);
+    expect(parseServerEnv({ ...base, SHOW_ADMIN_LOGIN_LINK: 'true' }).showAdminLoginLink).toBe(
+      true,
+    );
+  });
+
+  it('reads mock credentials only when all parts are given', () => {
+    const env = parseServerEnv({
+      ...base,
+      MOCK_VISITOR_EMAIL: 'Visitor@Example.test',
+      MOCK_VISITOR_PASSWORD: 'correct horse battery',
+      MOCK_ADMIN_EMAIL: 'owner@example.test',
+      MOCK_ADMIN_PASSWORD: 'another long password',
+      MOCK_ADMIN_TOTP_SECRET: 'JBSWY3DPEHPK3PXP',
+    });
+    expect(env.mock.visitor).toEqual({
+      email: 'visitor@example.test',
+      password: 'correct horse battery',
+    });
+    expect(env.mock.admin?.totpSecret).toBe('JBSWY3DPEHPK3PXP');
+    expect(env.mock.admin?.mfaEnrolled).toBe(true);
+    expect(
+      parseServerEnv({ ...base, MOCK_VISITOR_EMAIL: 'a@b.test' }).mock.visitor,
+    ).toBeUndefined();
+  });
+
+  it('rejects a TOTP secret that is not base32', () => {
+    expect(() =>
+      parseServerEnv({
+        ...base,
+        MOCK_ADMIN_EMAIL: 'owner@example.test',
+        MOCK_ADMIN_PASSWORD: 'another long password',
+        MOCK_ADMIN_TOTP_SECRET: 'not base32!',
+      }),
+    ).toThrow(/MOCK_ADMIN_TOTP_SECRET/);
+  });
+});

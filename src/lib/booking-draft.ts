@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { bookingSchema } from '@/lib/api/http/schemas';
+import { bookingSchema } from '@/lib/api/schemas';
 import type { Booking } from '@/types/domain';
 
 /**

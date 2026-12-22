@@ -1,22 +1,19 @@
-import { env } from '@/lib/env';
-import { createHttpApi } from './http';
 import { createMockApi } from './mock';
 import type { ChautariApi } from './types';
 
 let instance: ChautariApi | null = null;
 
-/** The one place that knows whether data comes from the sample data or the backend. */
+/**
+ * The old sample-data catalog, used by today's pages and the demo booking flow.
+ * It never calls a backend, so nothing in the browser can. The real data layer
+ * is server-only: src/server/api (getApi from '@/server/api').
+ */
 export function getApi(): ChautariApi {
-  if (!instance) {
-    instance =
-      env.apiMode === 'http' && env.apiBaseUrl
-        ? createHttpApi({ baseUrl: env.apiBaseUrl })
-        : createMockApi();
-  }
+  instance ??= createMockApi();
   return instance;
 }
 
-export const isDemoMode = env.apiMode === 'mock';
+export const isDemoMode = true;
 
 export { ApiError, isApiError, type ApiErrorCode } from './errors';
 export type * from './types';
