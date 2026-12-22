@@ -1,5 +1,6 @@
 import 'server-only';
 import type {
+  Media,
   AdminDestination,
   AdminFaq,
   AdminGuide,
@@ -167,7 +168,30 @@ export interface ContentCrud<Admin, Input, Update> {
   /** Update carries the version it was based on; a stale one gives 409. */
   update(token: string, id: string, input: Update): Promise<Admin>;
   remove(token: string, id: string): Promise<void>;
-  transition(token: string, id: string, action: StatusAction): Promise<Admin>;
+  /** Publish, unpublish or archive. Carries the version shown; a stale one gives 409. */
+  transition(token: string, id: string, action: StatusAction, version: number): Promise<Admin>;
+}
+
+export interface MediaQuery extends SearchQuery {
+  /** Only images nothing uses. */
+  unused?: boolean;
+}
+export interface MediaUploadInput {
+  file: Blob;
+  filename: string;
+  defaultAlt?: string;
+}
+
+export interface AdminMediaApi {
+  list(token: string, query: MediaQuery): Promise<Page<Media>>;
+  get(token: string, id: string): Promise<Media>;
+  /** The backend checks the real content and re-encodes it; 413 when too large. */
+  upload(token: string, input: MediaUploadInput): Promise<Media>;
+}
+
+/** Mock mode only: the bytes of images uploaded to the in-memory backend. */
+export interface MockFiles {
+  get(id: string): { data: Uint8Array; mimeType: string } | null;
 }
 
 export interface AdminContentApi {
@@ -178,6 +202,7 @@ export interface AdminContentApi {
   pages: ContentCrud<AdminPage, PageInput, PageUpdate>;
   faqs: ContentCrud<AdminFaq, FaqInput, FaqUpdate>;
   testimonials: ContentCrud<AdminTestimonial, TestimonialInput, TestimonialUpdate>;
+  media: AdminMediaApi;
   siteSettings: {
     get(token: string): Promise<AdminSiteSettings>;
     put(token: string, input: SiteSettingsUpdate): Promise<AdminSiteSettings>;
@@ -198,4 +223,6 @@ export interface BackendApi {
   adminAuth: AdminAuthApi;
   public: PublicApi;
   admin: AdminContentApi;
+  /** Only the mock has this; the real backend serves images from MEDIA_HOST. */
+  mockFiles?: MockFiles;
 }

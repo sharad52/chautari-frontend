@@ -5,7 +5,7 @@ import { getDictionary } from '@/i18n';
 import { listHref, type ListParams, type ListSpec } from '@/lib/list-params';
 import type { PageMeta } from '@/lib/schemas';
 import { DataTable, type Column } from './DataTable';
-import { ListToolbar } from './ListToolbar';
+import { ListToolbar, type ListFilter } from './ListToolbar';
 import { Pagination } from './Pagination';
 
 export type AdminListProps<Row> = {
@@ -18,6 +18,7 @@ export type AdminListProps<Row> = {
   rowKey: (row: Row) => string;
   searchPlaceholder?: string;
   statuses?: { value: string; label: string }[];
+  filters?: ListFilter[];
   /** For a list with nothing in it yet (no search or filter). */
   empty: { title: string; description?: string; action?: ReactNode };
 };
@@ -37,11 +38,12 @@ export function AdminList<Row>({
   rowKey,
   searchPlaceholder,
   statuses,
+  filters,
   empty,
 }: AdminListProps<Row>) {
   const t = getDictionary('en').admin.table;
   const href = (change: Partial<ListParams>) => listHref(basePath, params, change, spec);
-  const isFiltered = Boolean(params.q || params.status);
+  const isFiltered = Boolean(params.q || params.status || Object.keys(params.filters).length);
 
   if (page.total === 0 && !isFiltered) {
     return (
@@ -56,6 +58,7 @@ export function AdminList<Row>({
         params={params}
         searchPlaceholder={searchPlaceholder}
         statuses={statuses}
+        filters={filters}
         defaultSort={spec.defaultSort}
       />
       {page.items.length === 0 && page.total > 0 ? (

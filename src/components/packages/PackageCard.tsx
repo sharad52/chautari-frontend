@@ -9,8 +9,18 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
 import { PriceTag } from './PriceTag';
 
+/** What the card shows. The old sample catalog and the public API both fit it. */
+export type PackageCardData = Pick<
+  PackageSummary,
+  'slug' | 'title' | 'durationDays' | 'groupSize' | 'pricePerPerson' | 'nextDeparture'
+> & {
+  /** Null when the site sells its own trips (the public API has no agencies). */
+  agency: { name: string; basedIn: string; isSample: boolean } | null;
+  guide: { name: string; yearsExperience: number } | null;
+};
+
 export type PackageCardProps = {
-  pkg: PackageSummary;
+  pkg: PackageCardData;
   t: Dictionary;
   /** Adds a button straight to the booking page, when there is an open date. */
   hasBooking?: boolean;
@@ -62,13 +72,15 @@ export function PackageCard({ pkg: p, t, hasBooking = false, route, className }:
     <article className={cn(linkCardStyles, '@container p-card', className)}>
       <div className="grid gap-6 @3xl:grid-cols-[1fr_auto]">
         <div>
-          <p className="flex flex-wrap items-center gap-2 text-sm text-stone-700">
-            <span>
-              {l.agency}: <span className="font-semibold text-stone-900">{p.agency.name}</span>,{' '}
-              {p.agency.basedIn}
-            </span>
-            {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
-          </p>
+          {p.agency ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-stone-700">
+              <span>
+                {l.agency}: <span className="font-semibold text-stone-900">{p.agency.name}</span>,{' '}
+                {p.agency.basedIn}
+              </span>
+              {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
+            </p>
+          ) : null}
           <h3 id={titleId} className="mt-2 font-display text-2xl leading-tight font-semibold">
             <Link href={`/packages/${p.slug}`} className={cardLinkStyles}>
               {p.title}

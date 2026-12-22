@@ -47,8 +47,12 @@ test('the dashboard: one main area, one skip link, quick-add, honest booking pan
   await expect(
     page.getByText('Bookings will appear here once online booking is switched on.'),
   ).toHaveCount(2);
+  // Other specs share the mock backend and may leave drafts: either state is right.
+  await expect(page.getByRole('heading', { name: 'Drafts not yet published' })).toBeVisible();
   await expect(
-    page.getByText('No drafts. Everything you have written is published.'),
+    page
+      .getByText('No drafts. Everything you have written is published.')
+      .or(page.getByRole('link', { name: /Test Ridge/ }).first()),
   ).toBeVisible();
   await expectNoSidewaysScroll(page);
 

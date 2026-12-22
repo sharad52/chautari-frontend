@@ -125,6 +125,9 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   sessions, refunds and exports of personal data. Without it answer
   `403 reauth_required`. The frontend shows the re-auth dialog on that answer,
   but the check is the backend's.
+- **Must** require it for `DELETE` of any content, even a draft (the
+  destinations screen asks for it before every delete; the frontend only
+  collects the proof).
 
 ## 8. Authorization on every endpoint
 
@@ -152,6 +155,43 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
 - **Must** re-encode images (drops scripts, polyglots and EXIF/GPS), cap size
   and pixel count, store under random keys, and serve from a separate
   cookieless host with `X-Content-Type-Options: nosniff`.
+- **Must** enforce the 10 MB limit itself and answer `413 payload_too_large`.
+  The upload Route Handler (`POST /admin/media/upload`) checks the session, a
+  CSRF token, the declared size and the first bytes before forwarding, but a
+  check in the BFF is not a defence the backend can rely on.
+- **Must** scan uploaded files for malware, or document why not. Real
+  content checking (is this a photo, is it allowed) is the backend's job.
+
+## 10a. Content editing (destinations and every module after it)
+
+- **Must** validate every field with the limits in `docs/api/openapi.yaml`
+  (lengths, ranges, enums, max 20 gallery items, alt text 5–200 characters)
+  and answer `422 validation` with `fields[].path` in the same dotted form the
+  frontend uses (`gallery.2.alt`, `typicalDays.max`, `seo.title`).
+- **Must** treat rich text (`description` and every other rich field) as the
+  allowlisted Markdown subset only: paragraphs, `##`/`###` headings, bullet
+  and numbered lists, `**bold**`, `*italic*` and links whose target is
+  `https:`, `mailto:` or a site path. Reject or strip anything else, including
+  raw HTML and `javascript:`, `data:` and `vbscript:` links, **before storing**.
+  The frontend renders it as React elements and never as HTML, which is a
+  second layer, not the only one.
+- **Must** keep slugs unique per content type (`409 slug_taken`) and reserve
+  the slugs listed in `auth-and-admin.md` §3.
+- **Must** require `version` on `PATCH` **and** on publish, unpublish and
+  archive, and answer `409 version_conflict` with the stored record in
+  `current` when it is stale. The frontend keeps the owner's input and asks
+  again with the latest version; it never retries on its own.
+- **Must** block publishing when something the item shows is unpublished
+  (`422 unpublished_dependency`, field `referenceRouteId`), archiving while
+  published packages use it (`409 in_use`) and deleting anything that was
+  ever published or that packages or bookings use (`409 in_use`). The
+  frontend hides Delete in those cases; hiding a button is not the check.
+- **Must** keep fields the editing form does not send (`referenceRouteId`,
+  `popularity`, `seo.ogImageId`) unchanged on `PATCH`. The BFF copies them
+  from a fresh `GET`, never from the browser, but the backend must not trust
+  the BFF to send them right.
+- **Must** never return drafts or archived items from public endpoints, and
+  answer `404` (not 403) for them.
 
 ## 11. Bookings, prices and payments
 

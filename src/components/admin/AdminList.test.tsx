@@ -14,7 +14,7 @@ const spec = {
 const base: AdminListProps<Row> = {
   basePath: '/admin/things',
   spec,
-  params: { q: '', status: undefined, sort: 'name', page: 1, pageSize: 20 },
+  params: { q: '', status: undefined, sort: 'name', page: 1, pageSize: 20, filters: {} },
   page: { page: 1, pageSize: 20, total: 0, totalPages: 0, items: [] },
   caption: 'Things',
   columns: [

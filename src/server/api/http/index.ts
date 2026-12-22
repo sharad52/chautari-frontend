@@ -2,6 +2,8 @@ import 'server-only';
 import { z } from 'zod';
 import {
   adminDestinationPageSchema,
+  mediaPageSchema,
+  mediaSchema,
   adminDestinationSchema,
   adminFaqPageSchema,
   adminFaqSchema,
@@ -77,8 +79,13 @@ function crud<Admin, Input, Update>(
       http.call(item, { method: 'PATCH', path: `${base}${path`/${id}`}`, token, body: input }),
     remove: (token, id) =>
       http.callVoid({ method: 'DELETE', path: `${base}${path`/${id}`}`, token }),
-    transition: (token, id, action) =>
-      http.call(item, { method: 'POST', path: `${base}${path`/${id}/${action}`}`, token }),
+    transition: (token, id, action, version) =>
+      http.call(item, {
+        method: 'POST',
+        path: `${base}${path`/${id}/${action}`}`,
+        token,
+        body: { version },
+      }),
   };
 }
 
@@ -103,6 +110,23 @@ export function createHttpApi(options: HttpClientOptions): BackendApi {
       adminTestimonialSchema,
       adminTestimonialPageSchema,
     ),
+    media: {
+      list: (token, query) =>
+        http.call(mediaPageSchema, {
+          method: 'GET',
+          path: '/admin/media',
+          token,
+          query: { ...query },
+        }),
+      get: (token, id) =>
+        http.call(mediaSchema, { method: 'GET', path: path`/admin/media/${id}`, token }),
+      upload: (token, input) => {
+        const form = new FormData();
+        form.set('file', input.file, input.filename);
+        if (input.defaultAlt) form.set('defaultAlt', input.defaultAlt);
+        return http.call(mediaSchema, { method: 'POST', path: '/admin/media', token, form });
+      },
+    },
     siteSettings: {
       get: (token) =>
         http.call(adminSiteSettingsSchema, { method: 'GET', path: '/admin/site-settings', token }),

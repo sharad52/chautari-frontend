@@ -43,6 +43,8 @@ export interface CollectionSpec<Item extends Meta, In, Up> {
   unpublishedDependencies?: (item: Item) => string[];
   /** True while something else points at the item; deleting is refused. */
   isReferenced?: (item: Item) => boolean;
+  /** Published items point at this one: archiving it would break them (409 in_use). */
+  hasPublishedDependants?: (item: Item) => boolean;
   /** Extra checks on create and update, e.g. that referenced ids exist. */
   check?: (fields: Fields<Item>, id: string | null) => FieldError[];
 }
@@ -203,8 +205,16 @@ export function createCollection<Item extends Meta, In, Up>(spec: CollectionSpec
       return copy(next);
     },
 
-    transition(id: string, action: StatusAction, actor: string | null = null): Item {
+    transition(
+      id: string,
+      action: StatusAction,
+      actor: string | null = null,
+      version?: number,
+    ): Item {
       const current = mustGet(id);
+      if (version !== undefined && version !== current.version) {
+        throw new BackendError(409, 'version_conflict', { current: copy(current) });
+      }
       let status: ContentStatus;
       if (action === 'publish') {
         if (current.status === 'published') throw new BackendError(409, 'invalid_state');
@@ -224,6 +234,7 @@ export function createCollection<Item extends Meta, In, Up>(spec: CollectionSpec
         status = 'draft';
       } else {
         if (current.status === 'archived') throw new BackendError(409, 'invalid_state');
+        if (spec.hasPublishedDependants?.(current)) throw new BackendError(409, 'in_use');
         status = 'archived';
       }
       const at = spec.now().toISOString();

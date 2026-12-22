@@ -6,7 +6,8 @@ export type PhotoCreditsProps = {
   intro: string;
   sourceLabel: string;
   /** label: what the photo shows, for example the destination name. */
-  items: Array<{ label: string; credit: PhotoCredit }>;
+  /** Items without a credit are left out. */
+  items: Array<{ label: string; credit: PhotoCredit | null }>;
   className?: string;
 };
 
@@ -33,18 +34,20 @@ export function PhotoCredits({ title, intro, sourceLabel, items, className }: Ph
       </summary>
       <p className="mt-2">{intro}</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {items.map(({ label, credit }) => (
-          <li key={credit.sourceUrl}>
-            <span className="font-semibold text-stone-900">{label}</span>: {credit.author},{' '}
-            <a href={credit.licenseUrl} className={linkClass} rel="license noopener">
-              {credit.license}
-            </a>{' '}
-            ·{' '}
-            <a href={credit.sourceUrl} className={linkClass} rel="noopener">
-              {sourceLabel}
-            </a>
-          </li>
-        ))}
+        {items
+          .flatMap(({ label, credit }) => (credit ? [{ label, credit }] : []))
+          .map(({ label, credit }) => (
+            <li key={credit.sourceUrl}>
+              <span className="font-semibold text-stone-900">{label}</span>: {credit.author},{' '}
+              <a href={credit.licenseUrl} className={linkClass} rel="license noopener">
+                {credit.license}
+              </a>{' '}
+              ·{' '}
+              <a href={credit.sourceUrl} className={linkClass} rel="noopener">
+                {sourceLabel}
+              </a>
+            </li>
+          ))}
       </ul>
     </details>
   );

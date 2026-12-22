@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { getApi } from '@/lib/api';
 import { env } from '@/lib/env';
+import { publishedDestinationSlugs } from '@/server/public/destinations';
 
 /** Public pages only. Booking and lookup pages are noindex and left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const api = getApi();
   const [destinations, packages, guides] = await Promise.all([
-    api.listDestinationSlugs(),
+    publishedDestinationSlugs(),
     api.listPackageSlugs(),
     api.listGuideSlugs(),
   ]);

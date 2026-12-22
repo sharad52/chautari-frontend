@@ -63,3 +63,44 @@ describe('ImagePicker', () => {
     expect(screen.queryByLabelText(/Describe the image/)).toBeNull();
   });
 });
+
+describe('ImagePicker upload', () => {
+  it('uploads a new image, selects it and asks for a description', async () => {
+    const user = userEvent.setup();
+    const onUploaded = vi.fn();
+    const image = { mediaId: 'new', src: '/mock-media/new', alt: '', width: 10, height: 10 };
+    const upload = vi.fn(async () => ({ ok: true as const, image }));
+    const { container } = render(
+      <ImagePicker
+        name="cover"
+        label="Cover"
+        value={null}
+        options={options}
+        upload={upload}
+        onUploaded={onUploaded}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Choose image' }));
+    await user.upload(
+      screen.getByLabelText('Upload new image'),
+      new File(['x'], 'p.png', { type: 'image/png' }),
+    );
+    expect(onUploaded).toHaveBeenCalledWith(image);
+    expect(hidden(container, 'cover.mediaId')).toBe('new');
+    expect(screen.getByRole('textbox', { name: /Describe the image/ })).toHaveValue('');
+  });
+
+  it('says why an upload was refused', async () => {
+    const user = userEvent.setup();
+    const upload = vi.fn(async () => ({ ok: false as const, code: 'too_large' as const }));
+    render(
+      <ImagePicker name="cover" label="Cover" value={null} options={options} upload={upload} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Choose image' }));
+    await user.upload(
+      screen.getByLabelText('Upload new image'),
+      new File(['x'], 'p.png', { type: 'image/png' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('larger than 10 MB');
+  });
+});

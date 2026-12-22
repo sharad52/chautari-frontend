@@ -2,7 +2,7 @@
 
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { adminReauthAction } from '@/app/admin/actions';
 import { answerKey, FormAlert, retryAfterOf } from '@/components/auth/FormAlert';
 import { fieldStatus } from '@/components/auth/formState';
@@ -37,8 +37,12 @@ export function ReauthDialog({ isOpen, onOpenChange, onConfirmed }: ReauthDialog
   const waitLeft = useCountdown(retryAfterOf(state), key);
   const confirmedAt = state.status === 'sent' ? state.at : 0;
 
+  // Once per confirmation, even if the caller passes a new function each render.
+  const handled = useRef(0);
   useEffect(() => {
-    if (confirmedAt) onConfirmed();
+    if (!confirmedAt || handled.current === confirmedAt) return;
+    handled.current = confirmedAt;
+    onConfirmed();
   }, [confirmedAt, onConfirmed]);
 
   return (

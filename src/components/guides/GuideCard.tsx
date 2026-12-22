@@ -21,8 +21,16 @@ export type GuideTrips = {
   count: number;
 };
 
+/** What the card shows. The old sample catalog and the public API both fit it. */
+export type GuideCardData = Pick<
+  Guide,
+  'slug' | 'name' | 'bio' | 'yearsExperience' | 'languages'
+> & {
+  isSample: boolean;
+};
+
 export type GuideCardProps = {
-  guide: Guide;
+  guide: GuideCardData;
   t: Dictionary;
   trips?: GuideTrips;
   className?: string;

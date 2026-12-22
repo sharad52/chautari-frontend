@@ -5,12 +5,22 @@ import { controlStyles, labelStyles } from '@/components/ui/formStyles';
 import { getDictionary } from '@/i18n';
 import type { ListParams } from '@/lib/list-params';
 
+/** One extra filter: a select named like its URL parameter. */
+export type ListFilter = {
+  name: string;
+  label: string;
+  /** The first option, meaning "no filter". */
+  allLabel: string;
+  options: { value: string; label: string }[];
+};
+
 export type ListToolbarProps = {
   basePath: string;
   params: ListParams;
   searchPlaceholder?: string;
   /** Status values and their labels, for the status filter. Leave out for no filter. */
-  statuses?: { value: string; label: string }[];
+  statuses?: { value: string; label: string }[] | undefined;
+  filters?: ListFilter[] | undefined;
   defaultSort: string;
 };
 
@@ -23,10 +33,11 @@ export function ListToolbar({
   params,
   searchPlaceholder,
   statuses,
+  filters = [],
   defaultSort,
 }: ListToolbarProps) {
   const t = getDictionary('en').admin.table;
-  const isFiltered = Boolean(params.q || params.status);
+  const isFiltered = Boolean(params.q || params.status || Object.keys(params.filters).length);
   return (
     <form method="get" action={basePath} role="search" className="flex flex-wrap items-end gap-3">
       <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1.5">
@@ -63,6 +74,26 @@ export function ListToolbar({
           </select>
         </div>
       ) : null}
+      {filters.map((f) => (
+        <div key={f.name} className="flex basis-44 flex-col gap-1.5 max-sm:flex-1">
+          <label htmlFor={`list-${f.name}`} className={labelStyles}>
+            {f.label}
+          </label>
+          <select
+            id={`list-${f.name}`}
+            name={f.name}
+            defaultValue={params.filters[f.name] ?? ''}
+            className={controlStyles}
+          >
+            <option value="">{f.allLabel}</option>
+            {f.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
       {params.sort !== defaultSort ? <input type="hidden" name="sort" value={params.sort} /> : null}
       {params.pageSize !== 20 ? (
         <input type="hidden" name="pageSize" value={params.pageSize} />
@@ -76,7 +107,13 @@ export function ListToolbar({
           {t.clear}
         </Link>
       ) : null}
-      <FilterAutoSubmit values={{ q: params.q, status: params.status ?? '' }} />
+      <FilterAutoSubmit
+        values={{
+          q: params.q,
+          status: params.status ?? '',
+          ...Object.fromEntries(filters.map((f) => [f.name, params.filters[f.name] ?? ''])),
+        }}
+      />
     </form>
   );
 }

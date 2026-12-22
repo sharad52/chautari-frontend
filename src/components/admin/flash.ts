@@ -4,7 +4,14 @@
  * delete it; anything else in it is ignored.
  */
 export const FLASH_COOKIE = 'hst_admin_flash';
-export const FLASH_CODES = ['saved', 'created', 'deleted', 'published', 'unpublished'] as const;
+export const FLASH_CODES = [
+  'saved',
+  'created',
+  'deleted',
+  'published',
+  'unpublished',
+  'archived',
+] as const;
 export type FlashCode = (typeof FLASH_CODES)[number];
 
 export const isFlashCode = (v: unknown): v is FlashCode =>

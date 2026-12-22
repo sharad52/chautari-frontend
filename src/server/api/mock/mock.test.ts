@@ -230,11 +230,35 @@ describe('mock admin CRUD', () => {
     const p = (await api.admin.packages.list(accessToken, { filters: { destinationId: d?.id } }))
       .items[0];
     if (!d || !p) throw new Error('seed missing');
-    await api.admin.destinations.transition(accessToken, d.id, 'unpublish');
-    await api.admin.packages.transition(accessToken, p.id, 'unpublish');
-    const e = await caught(api.admin.packages.transition(accessToken, p.id, 'publish'));
+    await api.admin.destinations.transition(accessToken, d.id, 'unpublish', d.version);
+    const draft = await api.admin.packages.transition(accessToken, p.id, 'unpublish', p.version);
+    const e = await caught(
+      api.admin.packages.transition(accessToken, p.id, 'publish', draft.version),
+    );
     expect(e).toMatchObject({ status: 422, code: 'unpublished_dependency' });
     expect((await api.public.listPackages({ destination: d.slug })).total).toBe(0);
+  });
+
+  it('refuses a status change based on an old version', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const d = (await api.admin.destinations.list(accessToken, { q: 'mustang' })).items[0];
+    if (!d) throw new Error('seed missing');
+    const e = await caught(
+      api.admin.destinations.transition(accessToken, d.id, 'unpublish', d.version - 1),
+    );
+    expect(e).toMatchObject({ status: 409, code: 'version_conflict' });
+  });
+
+  it('refuses to archive a destination that published packages use', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const d = (await api.admin.destinations.list(accessToken, { q: 'mustang' })).items[0];
+    if (!d) throw new Error('seed missing');
+    const e = await caught(
+      api.admin.destinations.transition(accessToken, d.id, 'archive', d.version),
+    );
+    expect(e).toMatchObject({ status: 409, code: 'in_use' });
   });
 });
 
@@ -421,5 +445,87 @@ describe('mock faults', () => {
     const e = await caught(api.auth.login(visitorCreds));
     expect(e).toMatchObject({ status: 429, code: 'rate_limited' });
     await expect(api.public.regions()).resolves.toHaveLength(5);
+  });
+});
+
+describe('mock media', () => {
+  const png = Uint8Array.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 3,
+    0x20, 0, 0, 2, 0x58,
+  ]);
+
+  it('stores an uploaded image, serves its bytes, and lists where it is used', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const m = await api.admin.media.upload(accessToken, {
+      file: new Blob([png], { type: 'image/png' }),
+      filename: 'my photo.png',
+      defaultAlt: 'A test photo',
+    });
+    expect(m).toMatchObject({
+      mimeType: 'image/png',
+      width: 800,
+      height: 600,
+      filename: 'my-photo.png',
+      usedBy: [],
+    });
+    expect(api.mockFiles?.get(m.id)?.data).toEqual(png);
+    expect(
+      (await api.admin.media.list(accessToken, { unused: true })).items.map((x) => x.id),
+    ).toContain(m.id);
+
+    const d = (await api.admin.destinations.list(accessToken, { q: 'mustang' })).items[0];
+    if (!d) throw new Error('seed missing');
+    await api.admin.destinations.update(accessToken, d.id, {
+      ...d,
+      coverImage: { mediaId: m.id, alt: 'A test photo' },
+    });
+    expect((await api.admin.media.get(accessToken, m.id)).usedBy).toEqual([
+      { type: 'destination', id: d.id, title: d.name },
+    ]);
+  });
+
+  it('refuses SVG and files over 10 MB', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const svg = await caught(
+      api.admin.media.upload(accessToken, {
+        file: new Blob(['<svg></svg>'], { type: 'image/jpeg' }),
+        filename: 'x.jpg',
+      }),
+    );
+    expect(svg).toMatchObject({ status: 422, code: 'validation' });
+    const big = new Uint8Array(10 * 1024 * 1024 + 1);
+    big.set(png);
+    const large = await caught(
+      api.admin.media.upload(accessToken, {
+        file: new Blob([big], { type: 'image/png' }),
+        filename: 'big.png',
+      }),
+    );
+    expect(large).toMatchObject({ status: 413, code: 'payload_too_large' });
+  });
+
+  it('needs an admin session', async () => {
+    const { api } = setup();
+    expect(await caught(api.admin.media.list('nope', {}))).toMatchObject({ status: 401 });
+  });
+});
+
+describe('mock admin list sorting', () => {
+  it("lists newest first for '-updatedAt', as the contract says", async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const d = (await api.admin.destinations.list(accessToken, { q: 'langtang' })).items[0];
+    if (!d) throw new Error('seed missing');
+    clock.advance(60_000);
+    await api.admin.destinations.update(accessToken, d.id, {
+      ...d,
+      summary: `${d.summary} Updated.`,
+    });
+    const newest = await api.admin.destinations.list(accessToken, { sort: '-updatedAt' });
+    expect(newest.items[0]?.id).toBe(d.id);
+    const oldest = await api.admin.destinations.list(accessToken, { sort: 'updatedAt' });
+    expect(oldest.items.at(-1)?.id).toBe(d.id);
   });
 });

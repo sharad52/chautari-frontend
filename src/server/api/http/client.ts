@@ -22,6 +22,8 @@ export interface RequestSpec {
   path: string;
   token?: string;
   body?: unknown;
+  /** Multipart body (uploads); fetch sets the content type with its boundary. */
+  form?: FormData;
   query?: Query;
   ctx?: CallContext;
 }
@@ -86,7 +88,9 @@ export function createHttpClient(options: HttpClientOptions) {
       redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     };
-    if (spec.body !== undefined) {
+    if (spec.form) {
+      init.body = spec.form;
+    } else if (spec.body !== undefined) {
       headers.set('content-type', 'application/json');
       init.body = JSON.stringify(spec.body);
     }

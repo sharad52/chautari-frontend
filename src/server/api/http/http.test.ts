@@ -175,10 +175,12 @@ describe('http BackendApi', () => {
     );
     const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
     await api.admin.destinations.remove('t', id);
-    await api.admin.routes.transition('t', id, 'publish').catch(() => undefined);
+    await api.admin.routes.transition('t', id, 'publish', 3).catch(() => undefined);
     expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
       `DELETE ${baseUrl}/admin/destinations/${id}`,
       `POST ${baseUrl}/admin/routes/${id}/publish`,
     ]);
+    // The contract's VersionBody: a stale version gives 409.
+    expect(calls[1]?.init.body).toBe(JSON.stringify({ version: 3 }));
   });
 });

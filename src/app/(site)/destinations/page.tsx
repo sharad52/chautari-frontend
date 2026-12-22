@@ -1,19 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DestinationCard, type DestinationTrip } from '@/components/destinations/DestinationCard';
+import { DestinationCard } from '@/components/destinations/DestinationCard';
 import { DestinationFilters } from '@/components/destinations/DestinationFilters';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
-import { destinationPhoto } from '@/content/photos';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
-import {
-  countActiveFilters,
-  parseDestinationFilters,
-  toDestinationQuery,
-} from '@/lib/validation/destination-filters';
+import { countActiveFilters, parseDestinationFilters } from '@/lib/validation/destination-filters';
+import { listPublicDestinations } from '@/server/public/destinations';
 
 const t = getDictionary('en');
 
@@ -26,22 +21,7 @@ export const metadata: Metadata = {
 
 export default async function DestinationsPage({ searchParams }: PageProps<'/destinations'>) {
   const filters = parseDestinationFilters(await searchParams);
-  const api = getApi();
-  const [destinations, regions, packages, guides] = await Promise.all([
-    api.listDestinations(toDestinationQuery(filters)),
-    api.listRegions(),
-    api.listPackages(),
-    api.listGuides(),
-  ]);
-  const regionName = new Map(regions.map((r) => [r.id, r.name]));
-  // The same guides as on the destination's own page: those who work there, and those on its packages.
-  const tripFor = (id: string): DestinationTrip => {
-    const here = packages.filter((p) => p.destinationId === id);
-    const names = guides
-      .filter((g) => g.destinationIds.includes(id) || here.some((p) => p.guideId === g.id))
-      .map((g) => g.name);
-    return { guideNames: names, hasPackages: here.length > 0 };
-  };
+  const { items: destinations, regions, isSample } = await listPublicDestinations(filters);
   const active = countActiveFilters(filters);
 
   return (
@@ -78,9 +58,7 @@ export default async function DestinationsPage({ searchParams }: PageProps<'/des
                   </span>
                 ) : null}
               </h2>
-              {guides.some((g) => g.isSample) ? (
-                <SampleDataBadge label={t.badges.sampleData} />
-              ) : null}
+              {isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
               {active > 0 ? (
                 <Link
                   href="/destinations"
@@ -102,13 +80,13 @@ export default async function DestinationsPage({ searchParams }: PageProps<'/des
               />
             ) : (
               <ul className="mt-6 grid gap-6 sm:grid-cols-2">
-                {destinations.map((d) => (
+                {destinations.map(({ destination: d, regionName, photo, trip }) => (
                   <li key={d.slug}>
                     <DestinationCard
                       destination={d}
-                      regionName={regionName.get(d.regionId) ?? ''}
-                      photo={destinationPhoto(d.slug)}
-                      trip={tripFor(d.id)}
+                      regionName={regionName}
+                      photo={photo}
+                      trip={trip}
                       t={t}
                     />
                   </li>

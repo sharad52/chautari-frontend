@@ -14,6 +14,7 @@ export type PhotoCreditProps = {
  * readable, so it sits above the panel that overlaps the photo's lower edge.
  */
 export function PhotoCredit({ photo, t, className }: PhotoCreditProps) {
+  if (!photo.credit) return null;
   return (
     <p
       className={cn(

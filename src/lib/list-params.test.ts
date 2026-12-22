@@ -14,7 +14,14 @@ describe('parseListParams', () => {
         { q: ' gokyo ', status: 'draft', sort: '-updatedAt', page: '3', pageSize: '50' },
         spec,
       ),
-    ).toEqual({ q: 'gokyo', status: 'draft', sort: '-updatedAt', page: 3, pageSize: 50 });
+    ).toEqual({
+      q: 'gokyo',
+      status: 'draft',
+      sort: '-updatedAt',
+      page: 3,
+      pageSize: 50,
+      filters: {},
+    });
   });
 
   it('falls back to defaults and ignores values it does not know, instead of failing', () => {
@@ -23,7 +30,7 @@ describe('parseListParams', () => {
         { q: '', status: 'deleted', sort: 'password', page: '-2', pageSize: '1000' },
         spec,
       ),
-    ).toEqual({ q: '', status: undefined, sort: 'name', page: 1, pageSize: 20 });
+    ).toEqual({ q: '', status: undefined, sort: 'name', page: 1, pageSize: 20, filters: {} });
     expect(parseListParams({ page: ['2', '9'], q: ['a', 'b'] }, spec)).toMatchObject({
       page: 2,
       q: 'a',
@@ -33,7 +40,14 @@ describe('parseListParams', () => {
 });
 
 describe('listHref', () => {
-  const current = { q: 'gokyo', status: 'draft' as const, sort: 'name', page: 2, pageSize: 20 };
+  const current = {
+    q: 'gokyo',
+    status: 'draft' as const,
+    sort: 'name',
+    page: 2,
+    pageSize: 20,
+    filters: {},
+  };
 
   it('keeps the other choices and leaves defaults out of the URL', () => {
     expect(listHref('/admin/destinations', current, { page: 3 }, spec)).toBe(
@@ -51,5 +65,33 @@ describe('listHref', () => {
     expect(listHref('/admin/destinations', current, { q: '', status: undefined }, spec)).toBe(
       '/admin/destinations',
     );
+  });
+});
+
+describe('list filters', () => {
+  const withFilters = {
+    ...spec,
+    filters: { region: ['r1', 'r2'], difficulty: ['easy', 'moderate'] },
+  } as const;
+
+  it('keeps only known filter values', () => {
+    expect(
+      parseListParams({ region: 'r2', difficulty: 'impossible', other: 'x' }, withFilters).filters,
+    ).toEqual({ region: 'r2' });
+  });
+
+  it('puts filters in the URL and starts again at page 1 when one changes', () => {
+    const current = parseListParams({ region: 'r1', page: '4' }, withFilters);
+    expect(listHref('/admin/destinations', current, { page: 5 }, withFilters)).toBe(
+      '/admin/destinations?region=r1&page=5',
+    );
+    expect(
+      listHref(
+        '/admin/destinations',
+        current,
+        { filters: { region: 'r1', difficulty: 'easy' } },
+        withFilters,
+      ),
+    ).toBe('/admin/destinations?region=r1&difficulty=easy');
   });
 });

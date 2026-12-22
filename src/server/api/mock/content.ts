@@ -65,7 +65,8 @@ export interface ContentDeps {
 
 const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name, 'en');
 const byTitle = <T extends { title: string }>(a: T, b: T) => a.title.localeCompare(b.title, 'en');
-const byUpdated = (a: Meta, b: Meta) => b.updatedAt.localeCompare(a.updatedAt);
+// Ascending, like every sort here; '-updatedAt' (newest first) reverses it, as in the API contract.
+const byUpdated = (a: Meta, b: Meta) => a.updatedAt.localeCompare(b.updatedAt);
 const missing = (path: string): FieldError => ({ path, code: 'not_found', message: 'Not found' });
 
 export function createContent({ state, now, today, newId }: ContentDeps) {
@@ -96,7 +97,7 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       sorts: {
         name: byName,
         updatedAt: byUpdated,
-        popularity: (a, b) => b.popularity - a.popularity,
+        popularity: (a, b) => a.popularity - b.popularity,
       },
       defaultSort: 'name',
       matches: (d, f) =>
@@ -119,6 +120,8 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       isReferenced: (d) =>
         packages.values().some((p) => p.destinationId === d.id) ||
         routes.values().some((r) => r.destinationId === d.id),
+      hasPublishedDependants: (d) =>
+        packages.values().some((p) => p.destinationId === d.id && p.status === 'published'),
     });
 
   const guides: Collection<GuideRecord, GuideInput, GuideUpdate> = createCollection({
@@ -288,15 +291,15 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
         guard(token);
         collection.remove(id);
       },
-      async transition(token, id, action) {
-        return decorate(collection.transition(id, action, guard(token).actor));
+      async transition(token, id, action, version) {
+        return decorate(collection.transition(id, action, guard(token).actor, version));
       },
     };
   }
 
   const same = <T>(x: T) => x;
 
-  function adminApi(guard: Guard): AdminContentApi {
+  function adminApi(guard: Guard): Omit<AdminContentApi, 'media'> {
     return {
       destinations: crud(guard, destinations, decorateDestination),
       routes: crud(guard, routes, decorateRoute),

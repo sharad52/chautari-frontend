@@ -5,6 +5,8 @@ export type ListSpec = {
   sorts: readonly string[];
   defaultSort: string;
   statuses?: readonly string[];
+  /** Extra filters by URL name, each with the values it accepts (region ids, difficulties…). */
+  filters?: Readonly<Record<string, readonly string[]>>;
 };
 
 export type ListParams = {
@@ -14,6 +16,8 @@ export type ListParams = {
   sort: string;
   page: number;
   pageSize: number;
+  /** Only filters the spec knows, with values it accepts. */
+  filters: Record<string, string>;
 };
 
 export const PAGE_SIZES = [20, 50, 100] as const;
@@ -39,12 +43,18 @@ export function parseListParams(raw: RawParams, spec: ListSpec): ListParams {
   const sort = first(raw.sort) ?? '';
   const page = pageSchema.safeParse(first(raw.page));
   const pageSize = pageSizeSchema.safeParse(first(raw.pageSize));
+  const filters: Record<string, string> = {};
+  for (const [name, allowed] of Object.entries(spec.filters ?? {})) {
+    const value = first(raw[name]);
+    if (value && allowed.includes(value)) filters[name] = value;
+  }
   return {
     q,
     status: status && spec.statuses?.includes(status) ? status : undefined,
     sort: spec.sorts.includes(sort.replace(/^-/, '')) ? sort : spec.defaultSort,
     page: page.success ? page.data : 1,
     pageSize: pageSize.success ? pageSize.data : DEFAULT_PAGE_SIZE,
+    filters,
   };
 }
 
@@ -58,11 +68,17 @@ export function listHref(
   change: Partial<ListParams>,
   spec: ListSpec,
 ): string {
-  const resetsPage = (['q', 'status', 'sort', 'pageSize'] as const).some((k) => k in change);
+  const resetsPage = (['q', 'status', 'sort', 'pageSize', 'filters'] as const).some(
+    (k) => k in change,
+  );
   const next: ListParams = { ...current, ...(resetsPage ? { page: 1 } : {}), ...change };
   const params = new URLSearchParams();
   if (next.q) params.set('q', next.q);
   if (next.status) params.set('status', next.status);
+  for (const name of Object.keys(spec.filters ?? {})) {
+    const value = next.filters[name];
+    if (value) params.set(name, value);
+  }
   if (next.sort !== spec.defaultSort) params.set('sort', next.sort);
   if (next.pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(next.pageSize));
   if (next.page > 1) params.set('page', String(next.page));

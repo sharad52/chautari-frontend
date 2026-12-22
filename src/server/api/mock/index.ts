@@ -7,6 +7,7 @@ import { createAuth } from './auth';
 import { createContent } from './content';
 import { parseFaults, withFaults } from './faults';
 import { newUuid, seedId, type Random } from './ids';
+import { createMockMedia } from './media';
 import { hashPassword } from './password';
 import { createPublicApi } from './public';
 import { createSeed } from './seed';
@@ -105,6 +106,24 @@ export function createMockApi(options: MockOptions): BackendApi {
   const guard = (token: string) => ({ actor: auth.requireAdmin(token).admin.id });
   const adminApi = content.adminApi(guard);
   const faults = parseFaults(options.env.faults);
+  const media = createMockMedia({
+    state,
+    now,
+    newId: () => newUuid(random),
+    guard,
+    users: [
+      { type: 'destination', items: () => collections.destinations.values() },
+      { type: 'route', items: () => collections.routes.values() },
+      { type: 'guide', items: () => collections.guides.values() },
+      { type: 'package', items: () => collections.packages.values() },
+      { type: 'page', items: () => collections.pages.values() },
+      { type: 'testimonial', items: () => collections.testimonials.values() },
+      {
+        type: 'homepage',
+        items: () => state.homepage.map((s) => ({ ...s, id: s.type, title: s.type })),
+      },
+    ],
+  });
 
   return {
     auth: withFaults(faults, 'auth', auth.visitorAuth),
@@ -120,6 +139,8 @@ export function createMockApi(options: MockOptions): BackendApi {
       testimonials: withFaults(faults, 'admin.testimonials', adminApi.testimonials),
       siteSettings: withFaults(faults, 'admin.siteSettings', adminApi.siteSettings),
       homepage: withFaults(faults, 'admin.homepage', adminApi.homepage),
+      media: withFaults(faults, 'admin.media', media.api),
     },
+    mockFiles: media.files,
   };
 }

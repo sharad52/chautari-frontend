@@ -16,7 +16,18 @@ import { DifficultyMeter } from './DifficultyMeter';
 export type DestinationTrip = { guideNames: string[]; hasPackages: boolean };
 
 export type DestinationCardProps = {
-  destination: Destination;
+  destination: Pick<
+    Destination,
+    | 'slug'
+    | 'name'
+    | 'summary'
+    | 'difficulty'
+    | 'typicalDays'
+    | 'maxAltitudeM'
+    | 'startPoint'
+    | 'endPoint'
+    | 'fromPrice'
+  >;
   regionName: string;
   photo: PhotoAsset | null;
   t: Dictionary;

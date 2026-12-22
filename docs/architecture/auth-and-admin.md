@@ -249,6 +249,12 @@ backend. Checking the real content (magic bytes, re-encoding) is a backend
 requirement. Images are served from `MEDIA_HOST`, added to
 `images.remotePatterns`.
 
+The CSRF token for an upload comes from a Server Action
+(`getUploadToken()`), fetched just before each upload because it is bound
+to the admin access cookie, which rotates. In mock mode only, uploaded bytes
+stay in memory and are served by `GET /mock-media/{id}` with `nosniff` and a
+`default-src 'none'; sandbox` CSP; that route answers 404 in `http` mode.
+
 ## 5. Sessions
 
 ### Two separate sessions
@@ -882,6 +888,7 @@ last 5 minutes (`POST /admin/auth/reauth`).
 | | Archive | `POST /admin/destinations/{id}/archive` |
 | | Delete (never published, nothing depends on it; re-auth) | `DELETE /admin/destinations/{id}` |
 | | Preview | `GET /admin/destinations/{id}` shown at `/admin/preview/destination/{id}` |
+| | Pick or upload a photo (inside the image picker) | `GET /admin/media`, `POST /admin/media/upload` → `POST /admin/media` |
 | Routes | Same set as destinations | `/admin/routes…` |
 | Guides | Same set | `/admin/guides…` |
 | Packages | Same set | `/admin/packages…` |

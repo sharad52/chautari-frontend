@@ -14,5 +14,6 @@ export interface PhotoAsset {
   src: StaticImageData;
   /** Describes what is in the picture, for people who cannot see it. */
   alt: string;
-  credit: PhotoCredit;
+  /** Null when the API has no complete credit (then nothing is shown). */
+  credit: PhotoCredit | null;
 }
