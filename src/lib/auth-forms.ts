@@ -1,10 +1,17 @@
 /**
- * What the visitor auth Server Actions give back to their forms. Codes only:
+ * What the visitor and admin auth Server Actions give back to their forms. Codes only:
  * the forms turn them into text from src/i18n. Never holds a password.
  */
 
 export type AuthErrorCode =
-  'invalid_credentials' | 'validation' | 'rate_limited' | 'expired_link' | 'forbidden' | 'server';
+  | 'invalid_credentials'
+  | 'invalid_code'
+  | 'validation'
+  | 'rate_limited'
+  | 'expired_link'
+  | 'unauthorized'
+  | 'forbidden'
+  | 'server';
 
 export type AuthField =
   | 'email'
@@ -14,7 +21,9 @@ export type AuthField =
   | 'fullName'
   | 'phone'
   | 'country'
-  | 'acceptTerms';
+  | 'acceptTerms'
+  | 'code'
+  | 'recoveryCode';
 
 /** Values typed so far, sent back so a failed form keeps them. Passwords are never included. */
 export type KeptValues = Partial<Record<'email' | 'fullName' | 'phone' | 'country', string>>;
@@ -28,10 +37,14 @@ export type FormState =
       /** Seconds to wait, after a 429. */
       retryAfter?: number;
       values?: KeptValues;
+      /** The backend wants a CAPTCHA with the next try (admin login). */
+      captchaRequired?: boolean;
       /** Changes on every answer, so the form can move focus to the message again. */
       at: number;
     }
-  | { status: 'sent'; at: number };
+  | { status: 'sent'; at: number }
+  /** MFA enrolment done: the recovery codes, shown once and kept nowhere else. */
+  | { status: 'enrolled'; recoveryCodes: string[]; next: string; at: number };
 
 export const idleState: FormState = { status: 'idle' };
 

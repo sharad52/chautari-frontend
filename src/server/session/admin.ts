@@ -16,6 +16,10 @@ export interface AdminSessionInfo {
   accessToken: string;
 }
 
+/** A session counts only for an active superadmin who has finished MFA enrolment. */
+export const isFullAdmin = (admin: AdminMe) =>
+  admin.role === 'superadmin' && admin.status === 'active' && admin.mfaEnrolled;
+
 /**
  * The signed-in superadmin, checked with the backend on every request, or
  * null. Only the admin access cookie counts: a pending MFA step or a visitor
@@ -26,7 +30,7 @@ export const getAdminSession = cache(async (): Promise<AdminSessionInfo | null> 
   if (!access) return null;
   try {
     const admin = await getApi().adminAuth.me(access, await callContext());
-    if (admin.role !== 'superadmin' || admin.status !== 'active' || !admin.mfaEnrolled) return null;
+    if (!isFullAdmin(admin)) return null;
     return { admin, accessToken: access };
   } catch (e) {
     if (isAuthRejection(e)) return null;

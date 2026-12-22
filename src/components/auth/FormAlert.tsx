@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import type { FormState } from '@/lib/auth-forms';
+import type { AuthErrorCode, FormState } from '@/lib/auth-forms';
 
 export type FormAlertProps = {
   state: FormState;
@@ -11,6 +11,8 @@ export type FormAlertProps = {
   waitLeft: number;
   /** Shown when the form answered "sent". */
   sentMessage?: string;
+  /** Error text per code; the visitor texts unless given (the admin area has its own). */
+  messages?: Record<AuthErrorCode, string>;
 };
 
 /**
@@ -18,7 +20,7 @@ export type FormAlertProps = {
  * new answer so screen reader and keyboard users hear it. The countdown sits
  * outside the live region, so it is not read out every second.
  */
-export function FormAlert({ state, waitLeft, sentMessage }: FormAlertProps) {
+export function FormAlert({ state, waitLeft, sentMessage, messages }: FormAlertProps) {
   const t = getDictionary('en').auth;
   const ref = useRef<HTMLDivElement>(null);
   const at = state.status === 'idle' ? 0 : state.at;
@@ -27,7 +29,7 @@ export function FormAlert({ state, waitLeft, sentMessage }: FormAlertProps) {
     if (at) ref.current?.focus();
   }, [at]);
 
-  if (state.status === 'idle') return null;
+  if (state.status === 'idle' || state.status === 'enrolled') return null;
 
   if (state.status === 'sent') {
     return (
@@ -52,7 +54,7 @@ export function FormAlert({ state, waitLeft, sentMessage }: FormAlertProps) {
       <Icon name="info" className="mt-0.5 size-5 shrink-0 text-brick-700" />
       <div>
         <p role="alert" className="font-semibold text-brick-700">
-          {t.errors[state.code]}
+          {(messages ?? t.errors)[state.code]}
         </p>
         {state.code === 'rate_limited' && waitLeft > 0 ? (
           <p className="mt-1 tabular-nums" data-testid="retry-wait">

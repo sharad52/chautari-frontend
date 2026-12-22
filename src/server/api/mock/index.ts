@@ -74,20 +74,28 @@ export function createMockApi(options: MockOptions): BackendApi {
     });
   }
   if (admin) {
-    const id = seedId('admin-owner');
-    store.admins.set(id, {
-      id,
-      email: admin.email.toLowerCase(),
-      name: 'Site owner',
-      passwordHash: hashPassword(admin.password),
-      status: 'active',
-      createdAt: at,
-      lastLoginAt: null,
-      mfaEnrolled: admin.mfaEnrolled,
-      totpSecret: admin.mfaEnrolled ? admin.totpSecret : null,
-      lastTotpStep: 0,
-      recoveryCodeDigests: [],
-    });
+    const passwordHash = hashPassword(admin.password);
+    const addAdmin = (key: string, email: string, name: string, enrolled: boolean) => {
+      const id = seedId(key);
+      store.admins.set(id, {
+        id,
+        email: email.toLowerCase(),
+        name,
+        passwordHash,
+        status: 'active',
+        createdAt: at,
+        lastLoginAt: null,
+        mfaEnrolled: enrolled,
+        totpSecret: enrolled ? admin.totpSecret : null,
+        lastTotpStep: 0,
+        recoveryCodeDigests: [],
+      });
+    };
+    addAdmin('admin-owner', admin.email, 'Site owner', admin.mfaEnrolled);
+    for (const email of admin.extraEmails ?? [])
+      addAdmin(`admin-${email}`, email, 'Site owner', admin.mfaEnrolled);
+    for (const email of admin.enrolEmails ?? [])
+      addAdmin(`admin-${email}`, email, 'New owner', false);
   }
 
   const auth = createAuth({ store, now, random });

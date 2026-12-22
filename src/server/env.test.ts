@@ -87,6 +87,22 @@ describe('parseServerEnv', () => {
     ).toBeUndefined();
   });
 
+  it('reads extra and not-yet-enrolled mock admins as comma lists', () => {
+    const env = parseServerEnv({
+      ...base,
+      MOCK_ADMIN_EMAIL: 'owner@example.test',
+      MOCK_ADMIN_PASSWORD: 'another long password',
+      MOCK_ADMIN_TOTP_SECRET: 'JBSWY3DPEHPK3PXP',
+      MOCK_ADMIN_EXTRA_EMAILS: 'A1@example.test, a2@example.test',
+      MOCK_ADMIN_ENROL_EMAILS: 'new@example.test',
+    });
+    expect(env.mock.admin?.extraEmails).toEqual(['a1@example.test', 'a2@example.test']);
+    expect(env.mock.admin?.enrolEmails).toEqual(['new@example.test']);
+    expect(() => parseServerEnv({ ...base, MOCK_ADMIN_ENROL_EMAILS: 'not an email' })).toThrow(
+      /MOCK_ADMIN_ENROL_EMAILS/,
+    );
+  });
+
   it('rejects a TOTP secret that is not base32', () => {
     expect(() =>
       parseServerEnv({

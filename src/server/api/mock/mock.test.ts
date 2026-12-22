@@ -54,6 +54,32 @@ async function adminSession(api: BackendApi, clock: ReturnType<typeof setup>['cl
   return api.adminAuth.mfaVerify({ mfaToken: challenge.mfaToken, code: totp(SECRET, clock.now()) });
 }
 
+describe('mock admin accounts', () => {
+  it('seeds extra enrolled admins with their own replay state, and admins who must enrol', async () => {
+    const { api, clock } = setup({
+      admin: {
+        ...adminCreds,
+        totpSecret: SECRET,
+        mfaEnrolled: true,
+        extraEmails: ['second@mock.test'],
+        enrolEmails: ['new@mock.test'],
+      },
+    });
+    const code = totp(SECRET, clock.now());
+    const first = await api.adminAuth.login(adminCreds);
+    const second = await api.adminAuth.login({ ...adminCreds, email: 'second@mock.test' });
+    await api.adminAuth.mfaVerify({ mfaToken: first.mfaToken, code });
+    // The same code still works once for another account.
+    await expect(
+      api.adminAuth.mfaVerify({ mfaToken: second.mfaToken, code }),
+    ).resolves.toMatchObject({
+      admin: { email: 'second@mock.test' },
+    });
+    const fresh = await api.adminAuth.login({ ...adminCreds, email: 'new@mock.test' });
+    expect(fresh.enrolmentRequired).toBe(true);
+  });
+});
+
 describe('mock seed', () => {
   it('holds the current catalog, published, in valid admin shapes', async () => {
     const { api, clock } = setup();

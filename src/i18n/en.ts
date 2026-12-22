@@ -675,6 +675,8 @@ export const en = {
     },
     errors: {
       invalid_credentials: 'Email or password is incorrect.',
+      invalid_code: 'That code did not work.',
+      unauthorized: 'Please log in again.',
       validation: 'Some details are not right. Check the fields marked below.',
       rate_limited: 'Too many tries. For your safety, please wait before trying again.',
       wait: (time: string) => `You can try again in ${time}.`,

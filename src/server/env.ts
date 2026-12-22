@@ -13,6 +13,13 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const flag = z.preprocess(emptyToUndefined, z.enum(['true', 'false']).default('false'));
 const base32 = /^[A-Z2-7]{16,64}$/;
 
+/** A comma-separated list of emails, lower-cased. Mock mode only. */
+const emailList = z.preprocess(
+  (v) =>
+    typeof v === 'string' && v.trim() !== '' ? v.split(',').map((e) => e.trim().toLowerCase()) : [],
+  z.array(z.email()),
+);
+
 const schema = z.object({
   NODE_ENV: z.preprocess(emptyToUndefined, z.string().default('development')),
   NEXT_PUBLIC_SITE_URL: z.preprocess(emptyToUndefined, z.url().default('http://localhost:3000')),
@@ -31,12 +38,23 @@ const schema = z.object({
     emptyToUndefined,
     z.enum(['true', 'false']).default('true'),
   ),
+  MOCK_ADMIN_EXTRA_EMAILS: emailList,
+  MOCK_ADMIN_ENROL_EMAILS: emailList,
   MOCK_FAULTS: z.preprocess(emptyToUndefined, z.string().max(500).default('')),
 });
 
 export interface MockCredentials {
   visitor?: { email: string; password: string };
-  admin?: { email: string; password: string; totpSecret: string; mfaEnrolled: boolean };
+  admin?: {
+    email: string;
+    password: string;
+    totpSecret: string;
+    mfaEnrolled: boolean;
+    /** More enrolled admins with the same password and secret (separate e2e tests). */
+    extraEmails?: string[];
+    /** Admins who still have to enrol MFA, with the same password. */
+    enrolEmails?: string[];
+  };
   /** "operation=status,…", e.g. "public.listDestinations=500". Mock mode only. */
   faults: string;
 }
@@ -91,6 +109,8 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
           password: e.MOCK_ADMIN_PASSWORD,
           totpSecret: e.MOCK_ADMIN_TOTP_SECRET,
           mfaEnrolled: e.MOCK_ADMIN_MFA_ENROLLED === 'true',
+          extraEmails: e.MOCK_ADMIN_EXTRA_EMAILS,
+          enrolEmails: e.MOCK_ADMIN_ENROL_EMAILS,
         }
       : undefined;
 
