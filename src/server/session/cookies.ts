@@ -27,6 +27,9 @@ export interface CookieJar {
   delete(name: string): void;
 }
 
+/** What Server Components get from `await cookies()`: reading only. */
+export type ReadableCookies = Pick<CookieJar, 'get'>;
+
 export interface CookieEnv {
   isProduction: boolean;
   siteUrl: string;
@@ -80,7 +83,7 @@ export function writeSession(
 }
 
 export function readSession(
-  jar: CookieJar,
+  jar: ReadableCookies,
   kind: SessionKind,
   env: Pick<CookieEnv, 'isProduction'>,
 ): { access?: string; refresh?: string } {
@@ -117,7 +120,7 @@ export function writeMfaPending(
 }
 
 export function readMfaPending(
-  jar: CookieJar,
+  jar: ReadableCookies,
   env: Pick<CookieEnv, 'isProduction'>,
 ): string | undefined {
   return present(jar.get(cookieNames(env.isProduction).admin.mfa));
