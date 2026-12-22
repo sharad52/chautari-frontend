@@ -154,6 +154,7 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       experience: (a, b) => b.yearsExperience - a.yearsExperience,
     },
     defaultSort: 'name',
+    matches: (g, f) => !f.availability || g.availability === f.availability,
     check: (g) => [
       ...g.destinationIds.flatMap((id, i) =>
         destinations.find(id) ? [] : [missing(`destinationIds.${i}`)],
@@ -161,6 +162,8 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       ...imageProblems('photo', g.photo),
     ],
     isReferenced: (g) => packages.values().some((p) => p.guideIds.includes(g.id)),
+    hasPublishedDependants: (g) =>
+      packages.values().some((p) => p.guideIds.includes(g.id) && p.status === 'published'),
   });
 
   const packages: Collection<PackageRecord, PackageInput, PackageUpdate> = createCollection({

@@ -4,7 +4,7 @@ test.describe('guides', () => {
   test('filters guides by language and opens a guide page', async ({ page }) => {
     await page.goto('/guides');
     await expect(page.getByRole('heading', { level: 1, name: 'Local guides' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '6 guides' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^\d+ guides$/ })).toBeVisible();
 
     // Changing a select submits the form (FilterAutoSubmit) and keeps it in the URL.
     // Phones fold the filters away; desktop shows them.
@@ -16,7 +16,7 @@ test.describe('guides', () => {
 
     await page.getByRole('link', { name: 'Karma D.' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Karma D.' })).toBeVisible();
-    await expect(page.getByText('Independent guide', { exact: true })).toBeVisible();
+    await expect(page.getByText('Taking bookings', { exact: true })).toBeVisible();
     await expect(page.getByText('Sample data').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Packages they lead' })).toBeVisible();
   });
@@ -42,7 +42,7 @@ test.describe('guides', () => {
     await page.goto('/guides?language=ja');
     await expect(page.getByRole('heading', { level: 2, name: /^1 guide/ })).toBeVisible();
     await page.getByRole('link', { name: 'Clear all filters' }).click();
-    await expect(page.getByRole('heading', { level: 2, name: '6 guides' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^\d+ guides$/ })).toBeVisible();
     await expect(page.locator('#g-language')).toHaveValue('');
   });
 

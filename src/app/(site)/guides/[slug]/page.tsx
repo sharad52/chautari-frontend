@@ -1,46 +1,47 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { RichText } from '@/components/content/RichText';
 import { DestinationCard } from '@/components/destinations/DestinationCard';
+import { GuideAvatar } from '@/components/guides/GuideAvatar';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PackageCard } from '@/components/packages/PackageCard';
-import { GuideAvatar } from '@/components/guides/GuideAvatar';
 import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { destinationPhoto } from '@/content/photos';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
 import { languageName } from '@/lib/format';
+import { getPublicGuide, publishedGuideSlugs } from '@/server/public/guides';
 
 const t = getDictionary('en');
 
 // Packages show their next departure, which depends on today's date in Nepal.
+// Admin changes revalidate the page at once (src/server/admin/guides.ts).
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const slugs = await getApi().listGuideSlugs();
-  return slugs.map((slug) => ({ slug }));
+  return (await publishedGuideSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/guides/[slug]'>): Promise<Metadata> {
-  const { slug } = await params;
-  const g = await getApi().getGuide(slug);
+  const g = await getPublicGuide((await params).slug);
   if (!g) return { title: t.notFound.metaTitle };
   return {
     title: g.name,
-    description: t.guide.metaDescription(g.name, g.destinations.map((d) => d.name).join(', ')),
+    description: t.guide.metaDescription(
+      g.name,
+      g.destinations.map((d) => d.destination.name).join(', '),
+    ),
     alternates: { canonical: `/guides/${g.slug}` },
   };
 }
 
 export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>) {
-  const { slug } = await params;
-  const api = getApi();
-  const [g, regions] = await Promise.all([api.getGuide(slug), api.listRegions()]);
+  const g = await getPublicGuide((await params).slug);
   if (!g) notFound();
-  const regionName = new Map(regions.map((r) => [r.id, r.name]));
   const l = t.guide;
+  const availability =
+    l.availability[g.availability] + (g.availabilityNote ? `. ${g.availabilityNote}` : '');
 
   return (
     <>
@@ -57,7 +58,12 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
             ]}
           />
           <div className="mt-10 flex flex-wrap items-center gap-8">
-            <GuideAvatar name={g.name} size="lg" className="ring-pipal-800" />
+            <GuideAvatar
+              name={g.name}
+              photoUrl={g.photo?.src.src}
+              size="lg"
+              className="ring-pipal-800"
+            />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold tracking-[0.18em] text-marigold-400 uppercase">
                 {l.eyebrow}
@@ -66,7 +72,6 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
                 {g.name}
               </h1>
               {g.isSample ? <SampleDataBadge label={t.badges.sampleData} className="mt-3" /> : null}
-              <p className="mt-4 max-w-2xl text-lg text-pipal-100">{g.bio}</p>
             </div>
           </div>
         </div>
@@ -88,11 +93,7 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
               label: l.facts.languages,
               value: g.languages.map(languageName).join(', '),
             },
-            {
-              icon: 'users' as const,
-              label: l.facts.agency,
-              value: g.agency ? `${g.agency.name}, ${g.agency.basedIn}` : l.facts.independent,
-            },
+            { icon: 'calendar' as const, label: l.facts.availability, value: availability },
           ].map((f) => (
             <div key={f.label} className="flex gap-3 bg-stone-25 p-5">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pipal-100 text-pipal-700">
@@ -109,19 +110,10 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        {g.agency ? (
-          <section
-            aria-labelledby="agency-title"
-            className="mt-12 rounded-card border border-stone-200 bg-stone-25 p-6 shadow-soft"
-          >
-            <h2 id="agency-title" className="font-display text-2xl font-semibold">
-              {l.agencyTitle}
-            </h2>
-            <p className="mt-3 flex flex-wrap items-center gap-2 font-semibold">
-              {g.agency.name}
-              {g.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
-            </p>
-            <p className="mt-2 max-w-prose text-stone-700">{g.agency.about}</p>
+        {g.bio ? (
+          <section aria-labelledby="about-title" className="mt-12">
+            <SectionHeader id="about-title" title={l.aboutTitle(g.name)} />
+            <RichText text={g.bio} className="mt-4 max-w-prose" />
           </section>
         ) : null}
 
@@ -144,12 +136,12 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
           <section aria-labelledby="where-title" className="mt-10 border-t border-stone-200 pt-10">
             <SectionHeader id="where-title" title={l.destinationsTitle} />
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {g.destinations.map((d) => (
-                <li key={d.slug}>
+              {g.destinations.map(({ destination, regionName, photo }) => (
+                <li key={destination.slug}>
                   <DestinationCard
-                    destination={d}
-                    regionName={regionName.get(d.regionId) ?? ''}
-                    photo={destinationPhoto(d.slug)}
+                    destination={destination}
+                    regionName={regionName}
+                    photo={photo}
                     t={t}
                     headingLevel={3}
                   />

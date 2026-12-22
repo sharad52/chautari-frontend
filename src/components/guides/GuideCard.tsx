@@ -6,26 +6,28 @@ import { cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
-import type { PackageSummary } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
 import { languageName } from '@/lib/format';
 import type { Guide } from '@/types/domain';
+import type { PackageCardData } from '@/components/packages/PackageCard';
 import { GuideAvatar } from './GuideAvatar';
 
 /** What the full guides list adds: where the guide walks and the next trip they lead. */
 export type GuideTrips = {
   routes: string[];
   /** The soonest trip that can be booked, or null. */
-  next: PackageSummary | null;
+  next: Pick<PackageCardData, 'slug' | 'title' | 'pricePerPerson' | 'nextDeparture'> | null;
   count: number;
 };
 
 /** What the card shows. The old sample catalog and the public API both fit it. */
+/** `bio` is plain text here: the API's formatted bio goes through richTextToPlain first. */
 export type GuideCardData = Pick<
   Guide,
   'slug' | 'name' | 'bio' | 'yearsExperience' | 'languages'
 > & {
+  photoUrl?: string | null;
   isSample: boolean;
 };
 
@@ -45,7 +47,7 @@ export function GuideCard({ guide: g, t, trips, className }: GuideCardProps) {
   return (
     <article className={cn(linkCardStyles, 'flex h-full flex-col p-card', className)}>
       <div className="flex items-center gap-4">
-        <GuideAvatar name={g.name} />
+        <GuideAvatar name={g.name} photoUrl={g.photoUrl} />
         <div className="min-w-0">
           <h3 className="font-display text-2xl leading-tight font-semibold">
             <Link href={`/guides/${g.slug}`} className={cardLinkStyles}>

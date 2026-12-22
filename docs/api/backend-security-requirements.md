@@ -199,6 +199,12 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   (`409 in_use`) and deleting one that was ever published or is used by
   anything. A destination's `referenceRouteId` **must** name a route of the
   same destination (`422`), and publishing it needs that route published.
+- **Guides:** **must** leave `licenceNumber` and `contact` out of every
+  public response (guide, destination, package and their lists), not just
+  hide them; the frontend's strict `publicGuideSchema` rejects a reply that
+  holds them, which is a check, not the protection. **Must** refuse archiving
+  a guide that a published package names (`409 in_use`). Phone numbers are
+  stored in E.164 form (`+9779812345678`).
 
 ## 11. Bookings, prices and payments
 

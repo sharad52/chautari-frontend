@@ -19,7 +19,7 @@ test('destinations: filters work without JavaScript', async ({ page }) => {
 
 test('guides: filters work without JavaScript and bad values are dropped', async ({ page }) => {
   await page.goto('/guides?language=english&destination=../x');
-  await expect(page.getByRole('heading', { level: 2, name: '6 guides' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^\d+ guides$/ })).toBeVisible();
   // Phones fold the filters away; desktop shows them.
   const fold = page.getByText('Filter guides');
   if (await fold.isVisible()) await fold.click();

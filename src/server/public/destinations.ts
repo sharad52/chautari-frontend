@@ -13,6 +13,7 @@ import type {
 } from '@/lib/schemas';
 import type { DestinationFilters } from '@/lib/validation/destination-filters';
 import { toDestinationQuery } from '@/lib/validation/destination-filters';
+import { richTextToPlain } from '@/lib/rich-text';
 import { getApi } from '@/server/api';
 import { serverEnv } from '@/server/env';
 import type { Money, RouteDay } from '@/types/domain';
@@ -57,7 +58,8 @@ export const toRouteDays = (days: ApiRouteDay[]): RouteDay[] =>
 export const toGuideCard = (g: PublicGuide, isSample: boolean): GuideCardData => ({
   slug: g.slug,
   name: g.name,
-  bio: g.bio,
+  bio: richTextToPlain(g.bio),
+  photoUrl: g.photo?.url ?? null,
   yearsExperience: g.yearsExperience,
   languages: g.languages,
   isSample,

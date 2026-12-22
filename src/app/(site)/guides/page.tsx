@@ -1,15 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { GuideCard, type GuideTrips } from '@/components/guides/GuideCard';
+import { GuideCard } from '@/components/guides/GuideCard';
 import { GuideFilters } from '@/components/guides/GuideFilters';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
-import { languageName } from '@/lib/format';
-import { countGuideFilters, parseGuideFilters, toGuideQuery } from '@/lib/validation/guide-filters';
-import type { Guide } from '@/types/domain';
+import { countGuideFilters, parseGuideFilters } from '@/lib/validation/guide-filters';
+import { listPublicGuides } from '@/server/public/guides';
 
 const t = getDictionary('en');
 
@@ -21,31 +19,7 @@ export const metadata: Metadata = {
 
 export default async function GuidesPage({ searchParams }: PageProps<'/guides'>) {
   const filters = parseGuideFilters(await searchParams);
-  const api = getApi();
-  const [guides, everyGuide, destinations, packages] = await Promise.all([
-    api.listGuides(toGuideQuery(filters)),
-    api.listGuides(),
-    api.listDestinations(),
-    api.listPackages(),
-  ]);
-  // Offer only languages that some guide speaks, by English name.
-  const languages = [...new Set(everyGuide.flatMap((g) => g.languages))].sort((a, b) =>
-    languageName(a).localeCompare(languageName(b), 'en'),
-  );
-  const destinationOptions = [...destinations].sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  // The next trip each guide leads (packages come soonest first), to the chosen destination if any.
-  const chosen = destinations.find((d) => d.slug === filters.destination);
-  const tripsFor = (g: Guide): GuideTrips => {
-    const led = packages.filter((p) => p.guideId === g.id);
-    const toChosen = led.filter((p) => p.destinationId === chosen?.id);
-    // Count and "next" come from the same trips, so the card never calls a later trip the next one.
-    const trips = toChosen.some((p) => p.nextDeparture !== null) ? toChosen : led;
-    return {
-      routes: destinations.filter((d) => g.destinationIds.includes(d.id)).map((d) => d.name),
-      next: trips.find((p) => p.nextDeparture !== null) ?? null,
-      count: trips.length,
-    };
-  };
+  const { items, destinations, languages } = await listPublicGuides(filters);
   const active = countGuideFilters(filters);
 
   return (
@@ -63,7 +37,7 @@ export default async function GuidesPage({ searchParams }: PageProps<'/guides'>)
           <GuideFilters
             t={t}
             filters={filters}
-            destinations={destinationOptions}
+            destinations={destinations}
             languages={languages}
             className="lg:sticky lg:top-24"
           />
@@ -75,7 +49,7 @@ export default async function GuidesPage({ searchParams }: PageProps<'/guides'>)
                 className="flex min-h-11 flex-wrap items-center gap-x-1 text-lg font-semibold"
                 aria-live="polite"
               >
-                {t.guides.results(guides.length)}
+                {t.guides.results(items.length)}
                 {active > 0 ? (
                   <span className="font-normal text-stone-700">
                     {' '}
@@ -94,7 +68,7 @@ export default async function GuidesPage({ searchParams }: PageProps<'/guides'>)
               ) : null}
             </div>
 
-            {guides.length === 0 ? (
+            {items.length === 0 ? (
               <EmptyState
                 description={t.guides.emptyBody}
                 title={t.guides.emptyTitle}
@@ -104,9 +78,9 @@ export default async function GuidesPage({ searchParams }: PageProps<'/guides'>)
               />
             ) : (
               <ul className="mt-6 grid gap-6 md:grid-cols-2">
-                {guides.map((g) => (
-                  <li key={g.slug}>
-                    <GuideCard guide={g} t={t} trips={tripsFor(g)} />
+                {items.map(({ guide, trips }) => (
+                  <li key={guide.slug}>
+                    <GuideCard guide={guide} t={t} trips={trips} />
                   </li>
                 ))}
               </ul>

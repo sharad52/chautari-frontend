@@ -8,12 +8,11 @@ import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { languageName } from '@/lib/format';
 import { countGuideFilters, type GuideFilters as Filters } from '@/lib/validation/guide-filters';
-import type { Destination } from '@/types/domain';
 
 export type GuideFiltersProps = {
   t: Dictionary;
   filters: Filters;
-  destinations: Pick<Destination, 'slug' | 'name'>[];
+  destinations: Array<{ slug: string; name: string }>;
   /** ISO 639-1 codes spoken by at least one guide. */
   languages: string[];
   className?: string;
