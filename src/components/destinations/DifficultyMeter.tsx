@@ -12,7 +12,7 @@ export type DifficultyMeterProps = {
 export function DifficultyMeter({ level, label, className }: DifficultyMeterProps) {
   const filled = difficulties.indexOf(level) + 1;
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
+    <span className={cn('inline-flex flex-wrap items-center gap-x-2', className)}>
       <span className="inline-flex items-end gap-0.5" aria-hidden="true">
         {difficulties.map((l, i) => (
           <span

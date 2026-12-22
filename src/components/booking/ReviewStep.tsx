@@ -4,13 +4,15 @@ import { formatMoney } from '@/lib/money';
 import type { Money } from '@/types/domain';
 import type { ContactValues } from './ContactStep';
 
+type ChangeableStep = 'departure' | 'people' | 'contact';
+
 export type ReviewStepProps = {
   packageTitle: string;
   departureDate: string;
   people: number;
   contact: ContactValues;
   total: Money;
-  onChange: (step: 'departure' | 'people' | 'contact') => void;
+  onChange: (step: ChangeableStep) => void;
 };
 
 const changeButton =
@@ -30,7 +32,7 @@ export function ReviewStep({
   const rows: Array<{
     label: string;
     value: React.ReactNode;
-    step?: 'departure' | 'people' | 'contact';
+    step?: ChangeableStep;
   }> = [
     { label: r.package, value: packageTitle },
     {

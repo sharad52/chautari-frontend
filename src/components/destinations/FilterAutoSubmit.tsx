@@ -28,9 +28,23 @@ export function FilterAutoSubmit({ values }: { values?: Record<string, string> }
   }, []);
 
   const key = JSON.stringify(values ?? {});
+  const syncedKey = useRef<string | null>(null);
   useEffect(() => {
     const form = ref.current?.closest('form');
-    if (!form) return;
+    if (!form || syncedKey.current === key) return;
+    const isFirst = syncedKey.current === null;
+    syncedKey.current = key;
+    if (isFirst) {
+      // On a slow connection a choice can be made before this code arrives: use it.
+      const early = Object.entries(JSON.parse(key) as Record<string, string>).some(
+        ([name, value]) => {
+          const el = form.elements.namedItem(name);
+          return el instanceof HTMLSelectElement && el.value !== value;
+        },
+      );
+      if (early) form.requestSubmit();
+      return;
+    }
     for (const [name, value] of Object.entries(JSON.parse(key) as Record<string, string>)) {
       const el = form.elements.namedItem(name);
       const isField = el instanceof HTMLInputElement || el instanceof HTMLSelectElement;

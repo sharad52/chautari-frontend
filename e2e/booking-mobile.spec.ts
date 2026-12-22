@@ -59,7 +59,8 @@ test('a date that sells out leads back to the dates and keeps the details', asyn
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
 
   await page.getByRole('radio', { disabled: false }).first().check();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByLabel(/full name/i)).toHaveValue('Asha Trekker');
+  // Nothing else needs changing, so this leads straight back to the last step.
+  await page.getByRole('button', { name: 'Save and review' }).click();
+  await expect(page.getByRole('heading', { name: 'Check and confirm' })).toBeFocused();
+  await expect(page.getByText('Asha Trekker')).toBeVisible();
 });

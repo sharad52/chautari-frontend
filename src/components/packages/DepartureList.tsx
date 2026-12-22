@@ -1,14 +1,15 @@
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import type { Dictionary } from '@/i18n';
-import { departureBlockReason } from '@/lib/booking-rules';
+import { bookableFirst, departureBlockReason, smallestParty } from '@/lib/booking-rules';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
-import type { Departure } from '@/types/domain';
+import type { Departure, Package } from '@/types/domain';
 
 export type DepartureListProps = {
   departures: Departure[];
   packageSlug: string;
+  groupSize: Package['groupSize'];
   /** 'YYYY-MM-DD' in Nepal time. */
   today: string;
   t: Dictionary;
@@ -29,19 +30,20 @@ const dayMonth = new Intl.DateTimeFormat('en-GB', {
 });
 
 /**
- * Every departure, past ones included, each with its state in words. Only
- * bookable dates get a link into the booking flow.
+ * Every departure, each with its state in words: dates that can be booked first,
+ * with a link into the booking flow, then the others.
  */
 export function DepartureList({
   departures,
   packageSlug,
+  groupSize,
   today,
   t,
   className,
 }: DepartureListProps) {
   return (
     <ul className={cn('grid gap-3', className)}>
-      {departures.map((d) => {
+      {bookableFirst(departures, today).map((d) => {
         const state = departureBlockReason(d, today) ?? 'open';
         const bookable = state === 'open';
         const [day, month] = dayMonth.format(new Date(`${d.startDate}T00:00:00Z`)).split(' ');
@@ -73,12 +75,18 @@ export function DepartureList({
                 <Badge tone={tones[state]} label={t.departure.status[state]} />
                 {bookable ? <span>{t.departure.seatsLeft(d.seatsLeft)}</span> : null}
               </span>
+              {bookable && groupSize.min > 1 ? (
+                <span className="text-sm text-stone-700">
+                  {t.departure.party(smallestParty(d, { groupSize }))}
+                </span>
+              ) : null}
             </div>
             {bookable ? (
               <ButtonLink
                 href={`/packages/${packageSlug}/book?departure=${encodeURIComponent(d.id)}`}
                 variant="secondary"
                 size="sm"
+                className="max-sm:w-full"
                 label={`${t.departure.book}: ${formatDate(d.startDate)}`}
               >
                 {t.departure.book}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Departure } from '@/types/domain';
-import { canBook, maxPeople } from './booking-rules';
+import { bookableFirst, canBook, maxPeople, smallestParty } from './booking-rules';
 
 const today = '2026-12-18';
 const pkg = { groupSize: { min: 2, max: 8 } };
@@ -48,6 +48,26 @@ describe('canBook', () => {
     const empty = dep({ seatsTotal: 12, seatsLeft: 12 });
     expect(canBook(empty, pkg, 1, today)).toMatchObject({ reason: 'below_group_minimum' });
     expect(canBook(dep({ seatsTotal: 12, seatsLeft: 10 }), pkg, 1, today).ok).toBe(true);
+  });
+
+  it('works out the smallest party a date needs, counting seats already booked', () => {
+    const groupOf3 = { groupSize: { min: 3, max: 8 } };
+    expect(smallestParty(dep({ seatsTotal: 12, seatsLeft: 12 }), groupOf3)).toBe(3);
+    expect(smallestParty(dep({ seatsTotal: 12, seatsLeft: 11 }), groupOf3)).toBe(2);
+    expect(smallestParty(dep({ seatsTotal: 12, seatsLeft: 5 }), groupOf3)).toBe(1);
+  });
+
+  it('puts dates that can be booked first and keeps the order otherwise', () => {
+    const ids = bookableFirst(
+      [
+        dep({ id: 'past', startDate: '2026-12-01' }),
+        dep({ id: 'a' }),
+        dep({ id: 'sold', status: 'sold_out', seatsLeft: 0 }),
+        dep({ id: 'b' }),
+      ],
+      today,
+    ).map((d) => d.id);
+    expect(ids).toEqual(['a', 'b', 'past', 'sold']);
   });
 
   it('caps people at min(seats left, group max)', () => {

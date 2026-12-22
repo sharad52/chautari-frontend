@@ -9,8 +9,11 @@ export type PeopleStepProps = {
   onChange: (n: number) => void;
   /** min(seats left, group maximum) for the chosen departure. */
   max: number;
-  groupMin: number;
+  /** The fewest people this booking needs for the date to run. */
+  min: number;
   pricePerPerson: Money;
+  /** Why the number was changed for the visitor. */
+  notice?: string;
   error?: string;
 };
 
@@ -22,17 +25,25 @@ export function PeopleStep({
   people,
   onChange,
   max,
-  groupMin,
+  min,
   pricePerPerson,
+  notice,
   error,
 }: PeopleStepProps) {
   const t = getDictionary('en');
   const b = t.booking;
   const valid = Number.isInteger(people) && people >= 1 && people <= max;
-  const describedBy = ['people-hint', error ? 'people-error' : null].filter(Boolean).join(' ');
+  const describedBy = [notice && 'people-notice', 'people-hint', error && 'people-error']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div>
+      {notice ? (
+        <p id="people-notice" className="mb-4 rounded-control bg-marigold-100 px-3 py-2">
+          {notice}
+        </p>
+      ) : null}
       <label htmlFor="people" className={labelStyles}>
         {b.peopleLabel}
       </label>
@@ -72,7 +83,7 @@ export function PeopleStep({
         </button>
       </div>
       <p id="people-hint" className="mt-1.5 text-sm text-stone-700">
-        {b.peopleHint(max, groupMin)}
+        {b.peopleHint(max, min)}
       </p>
       {error ? (
         <p id="people-error" role="alert" className="mt-1.5 font-semibold text-brick-700">

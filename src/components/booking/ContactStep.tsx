@@ -18,7 +18,8 @@ const fields = [
   { name: 'name', type: 'text', autoComplete: 'name' },
   { name: 'email', type: 'email', autoComplete: 'email' },
   { name: 'phone', type: 'tel', autoComplete: 'tel' },
-  { name: 'nationality', type: 'text', autoComplete: 'country-name' },
+  // Browsers can only fill in a country ("United Kingdom"), not a nationality ("British").
+  { name: 'nationality', type: 'text', autoComplete: 'off' },
 ] as const;
 
 const errorStatus = (message?: string) =>

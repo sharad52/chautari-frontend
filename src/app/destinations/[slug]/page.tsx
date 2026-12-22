@@ -1,19 +1,20 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DifficultyMeter } from '@/components/destinations/DifficultyMeter';
 import { RouteDayList } from '@/components/destinations/RouteDayList';
 import { GuideCard } from '@/components/guides/GuideCard';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { FactsPanel, type Fact } from '@/components/layout/FactsPanel';
+import { PhotoHeader } from '@/components/layout/PhotoHeader';
+import { SectionNav } from '@/components/layout/SectionNav';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { BookingBar } from '@/components/packages/BookingBar';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { PriceTag } from '@/components/packages/PriceTag';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
-import { PhotoCredit } from '@/components/ui/PhotoCredit';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { destinationPhoto } from '@/content/photos';
 import { getDictionary } from '@/i18n';
@@ -71,32 +72,38 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
     { id: 'guides', label: l.sections.guides },
     { id: 'packages', label: l.sections.packages },
   ] as const;
-  const facts: Array<{ icon: IconName; label: string; value: React.ReactNode; wide?: boolean }> = [
+  const third = 'sm:col-span-2 lg:col-span-1';
+  const half = 'sm:col-span-3 lg:col-span-1';
+  const facts: Fact[] = [
     {
       icon: 'calendar',
       label: l.facts.days,
       value: t.units.days(d.typicalDays.min, d.typicalDays.max),
+      className: third,
     },
     {
       icon: 'mountain',
       label: l.facts.maxAltitude,
       value: t.units.meters(formatNumber(d.maxAltitudeM)),
+      className: third,
     },
     {
       icon: 'route',
       label: l.facts.difficulty,
       value: <DifficultyMeter level={d.difficulty} label={t.difficulty[d.difficulty]} />,
+      className: third,
     },
     {
       icon: 'sun',
       label: l.facts.seasons,
       value: d.bestSeasons.map((s) => t.seasons[s]).join(', '),
+      className: half,
     },
     {
       icon: 'pin',
       label: l.facts.startEnd,
       value: l.startEnd(d.startPoint, d.endPoint),
-      wide: true,
+      className: cn('col-span-2', half),
     },
   ];
 
@@ -117,9 +124,10 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
       {/* Phones and tablets: this box ends where the packages begin, so the booking bar
           at its end stays in view until then. Desktop has the side card instead. */}
       <div className="flex flex-col lg:contents">
-        {/* Phones: photo, then text on solid green. From md: text over a dark wash. */}
-        <header className="relative isolate max-md:order-first flex flex-col overflow-hidden bg-pipal-900 md:min-h-128">
-          <div className="z-10 mx-auto w-full max-w-6xl px-4 py-1 sm:px-6 md:pt-4">
+        <PhotoHeader
+          photo={photo}
+          t={t}
+          breadcrumbs={
             <Breadcrumbs
               inverse
               // Phones: one line, without the page's own name (the h1 says it).
@@ -131,84 +139,23 @@ export default async function DestinationPage({ params }: PageProps<'/destinatio
                 { label: d.name },
               ]}
             />
-          </div>
-          {photo ? (
-            <div className="relative aspect-2/1 md:absolute md:inset-0 md:aspect-auto">
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="100vw"
-                placeholder="blur"
-                preload
-                fetchPriority="high"
-                className="object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 hidden bg-linear-to-r from-stone-900/95 via-stone-900/80 via-60% to-stone-900/20 md:block"
-              />
-              <PhotoCredit photo={photo} t={t} className="max-md:bottom-2!" />
-            </div>
-          ) : null}
-          <div className="pointer-events-none relative mx-auto mt-auto w-full max-w-6xl px-4 pt-1 pb-5 sm:px-6 md:pt-12 md:pb-24">
-            <Link
-              href={`/destinations?region=${d.region.slug}`}
-              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-control font-semibold text-stone-50 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-400"
-            >
-              <Icon name="pin" className="size-5 text-marigold-400" />
-              {d.region.name}
-            </Link>
-            <h1 className="mt-1 font-display text-title font-semibold text-stone-50 sm:text-title-lg md:max-w-md lg:max-w-2xl">
-              {d.name}
-            </h1>
-            <p className="mt-3 text-lg text-stone-100 md:max-w-md lg:max-w-2xl">{d.summary}</p>
-          </div>
-        </header>
-
-        <section
-          aria-label={l.facts.label}
-          className="relative z-10 mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6 md:-mt-12"
+          }
         >
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-stone-200 bg-stone-200 shadow-soft sm:grid-cols-6 lg:grid-cols-5">
-            {facts.map((f, i) => (
-              <div
-                key={f.label}
-                className={cn(
-                  'flex gap-2.5 bg-stone-25 p-4 lg:col-span-1 lg:p-5',
-                  i < 3 ? 'sm:col-span-2' : 'sm:col-span-3',
-                  f.wide && 'col-span-2',
-                )}
-              >
-                <Icon name={f.icon} className="mt-0.5 size-5 shrink-0 text-pipal-700" />
-                <div className="min-w-0">
-                  <dt className="text-sm text-stone-700">{f.label}</dt>
-                  <dd className="mt-0.5 font-semibold tabular-nums">{f.value}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <Link
+            href={`/destinations?region=${d.region.slug}`}
+            className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-control font-semibold text-stone-50 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-400"
+          >
+            <Icon name="pin" className="size-5 text-marigold-400" />
+            {d.region.name}
+          </Link>
+          <h1 className="mt-1 font-display text-title font-semibold text-stone-50 sm:text-title-lg md:max-w-md lg:max-w-2xl">
+            {d.name}
+          </h1>
+          <p className="mt-3 text-lg text-stone-100 md:max-w-md lg:max-w-2xl">{d.summary}</p>
+        </PhotoHeader>
 
-        {/* Phones: right under the title, above the facts (which have nothing to focus).
-            Not sticky on very short screens (a phone on its side), where it would hide the text. */}
-        <nav
-          aria-label={l.sectionsLabel}
-          className="top-16 z-30 max-md:order-first md:mt-6 border-y border-stone-200 bg-stone-50 [@media(min-height:30rem)]:sticky"
-        >
-          <ul className="mx-auto grid max-w-6xl grid-cols-4 px-2 py-1 sm:flex sm:gap-2 sm:px-3">
-            {sections.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="flex min-h-11 items-center justify-center rounded-full px-1 text-sm font-semibold text-pipal-700 hover:bg-pipal-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marigold-600 sm:px-4 sm:text-base motion-safe:transition-colors"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <FactsPanel label={l.facts.label} facts={facts} className="sm:grid-cols-6 lg:grid-cols-5" />
+        <SectionNav label={l.sectionsLabel} sections={sections} />
 
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 pb-section sm:px-6 sm:pb-section-lg lg:grid-cols-[1fr_20rem]">
           <div className="grid min-w-0 gap-section pt-10 sm:pt-12">

@@ -17,6 +17,24 @@ test('a card shows route, guide and price, and its button leads to booking it', 
   await expect(page).toHaveURL(/\/packages\/langtang-valley-trek\/book$/);
 });
 
+test('a filter chosen before the code has loaded still counts', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/_next/static/chunks/*.js*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/packages', { waitUntil: 'commit' });
+  const fold = page.getByText('Filter packages');
+  await expect(page.getByRole('heading', { level: 2, name: '12 packages' })).toBeVisible();
+  if (await fold.isVisible()) await fold.click();
+  await page.getByLabel('Priced in').selectOption('NPR');
+  release();
+  // All the page's code loads only now: allow for a busy machine.
+  await expect(page).toHaveURL(/currency=NPR/, { timeout: 15_000 });
+  await expect(page.getByRole('heading', { level: 2, name: /^4 packages/ })).toBeVisible();
+});
+
 test('filters narrow the list, can match nothing, and clear', async ({ page }) => {
   await page.goto('/packages');
   await expect(page.getByRole('heading', { level: 2, name: '12 packages' })).toBeVisible();

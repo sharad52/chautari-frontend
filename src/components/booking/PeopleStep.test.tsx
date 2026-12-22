@@ -13,7 +13,7 @@ function Harness({ max, start = 1 }: { max: number; start?: number }) {
       people={people}
       onChange={setPeople}
       max={max}
-      groupMin={1}
+      min={1}
       pricePerPerson={fromMajor(62000, 'NPR')}
     />
   );
@@ -48,13 +48,29 @@ describe('PeopleStep', () => {
     expect(screen.queryByText(/NPR/)).not.toBeInTheDocument();
   });
 
+  it('says how many the date needs and why the number changed', () => {
+    render(
+      <PeopleStep
+        people={2}
+        onChange={() => {}}
+        max={4}
+        min={2}
+        pricePerPerson={fromMajor(48000, 'NPR')}
+        notice="We changed the number."
+      />,
+    );
+    expect(screen.getByLabelText('Number of people')).toHaveAccessibleDescription(
+      'We changed the number. From 2 to 4 people for this date.',
+    );
+  });
+
   it('links the error to the input', () => {
     render(
       <PeopleStep
         people={5}
         onChange={() => {}}
         max={2}
-        groupMin={1}
+        min={1}
         pricePerPerson={fromMajor(62000, 'NPR')}
         error="Not enough seats left for that many people."
       />,

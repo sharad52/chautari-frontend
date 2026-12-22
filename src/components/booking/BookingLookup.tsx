@@ -76,7 +76,17 @@ export function BookingLookup({ initialNumber = '' }: BookingLookupProps) {
       label={label}
       description={hint}
       value={values[name]}
-      onChange={(v) => setValues((prev) => ({ ...prev, [name]: v }))}
+      onChange={(v) => {
+        setValues((prev) => ({ ...prev, [name]: v }));
+        // An error goes as soon as the answer is right.
+        if (lookupBookingSchema.shape[name].safeParse(v).success) {
+          setErrors((prev) => {
+            const rest = { ...prev };
+            delete rest[name];
+            return rest;
+          });
+        }
+      }}
       status={errors[name] ? { type: 'error', message: errors[name] } : undefined}
       width="100%"
     />

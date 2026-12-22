@@ -18,6 +18,14 @@ export function maxPeople(departure: Departure, pkg: Pick<Package, 'groupSize'>)
   return Math.max(0, Math.min(departure.seatsLeft, pkg.groupSize.max));
 }
 
+/**
+ * The fewest people one booking needs for this departure to run: 1 once others
+ * have booked enough seats, up to the group minimum on an empty date.
+ */
+export function smallestParty(departure: Departure, pkg: Pick<Package, 'groupSize'>): number {
+  return Math.max(1, pkg.groupSize.min - (departure.seatsTotal - departure.seatsLeft));
+}
+
 /** Whether a departure can be chosen at all, ignoring the number of people. */
 export function departureBlockReason(
   departure: Departure,
@@ -27,6 +35,12 @@ export function departureBlockReason(
   if (departure.status === 'cancelled') return 'cancelled';
   if (departure.status === 'sold_out' || departure.seatsLeft <= 0) return 'sold_out';
   return null;
+}
+
+/** Dates that can be booked first, then the rest. Each part keeps its order. */
+export function bookableFirst(departures: Departure[], today: string): Departure[] {
+  const isBlocked = (d: Departure) => departureBlockReason(d, today) !== null;
+  return [...departures.filter((d) => !isBlocked(d)), ...departures.filter(isBlocked)];
 }
 
 /**
@@ -45,8 +59,7 @@ export function canBook(
   if (people > departure.seatsLeft) return { ok: false, reason: 'not_enough_seats' };
   if (people > pkg.groupSize.max) return { ok: false, reason: 'above_group_maximum' };
   // A small party can join a departure that others have already filled to the minimum.
-  const alreadyBooked = departure.seatsTotal - departure.seatsLeft;
-  if (alreadyBooked + people < pkg.groupSize.min) {
+  if (people < smallestParty(departure, pkg)) {
     return { ok: false, reason: 'below_group_minimum' };
   }
   return { ok: true };

@@ -93,8 +93,8 @@ test.describe('browse, book and look up', () => {
       .getByRole('listitem')
       .filter({ has: page.getByText('2 seats left', { exact: true }) });
     await row.getByRole('link', { name: /book this date/i }).click();
-    await expect(page.getByRole('radio', { checked: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Continue' }).click();
+    // The date is chosen already: straight to the number of people.
+    await expect(page.getByRole('heading', { name: 'How many people' })).toBeVisible();
 
     const more = page.getByRole('button', { name: 'One more person' });
     await more.click();

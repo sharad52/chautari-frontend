@@ -1,11 +1,12 @@
 import { getDictionary } from '@/i18n';
-import { departureBlockReason } from '@/lib/booking-rules';
+import { bookableFirst, departureBlockReason, smallestParty } from '@/lib/booking-rules';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
-import type { Departure } from '@/types/domain';
+import type { Departure, Package } from '@/types/domain';
 
 export type DepartureStepProps = {
   departures: Departure[];
+  groupSize: Package['groupSize'];
   selectedId: string | null;
   onSelect: (id: string) => void;
   today: string;
@@ -18,15 +19,13 @@ export type DepartureStepProps = {
  */
 export function DepartureStep({
   departures,
+  groupSize,
   selectedId,
   onSelect,
   today,
   error,
 }: DepartureStepProps) {
   const t = getDictionary('en');
-  // Dates that can be booked come first; the rest stay visible after them.
-  const isBlocked = (d: Departure) => departureBlockReason(d, today) !== null;
-  const ordered = [...departures.filter((d) => !isBlocked(d)), ...departures.filter(isBlocked)];
   return (
     <fieldset aria-describedby={error ? 'departure-error' : undefined}>
       <legend className="text-base font-semibold">{t.booking.departureLegend}</legend>
@@ -36,7 +35,7 @@ export function DepartureStep({
         </p>
       ) : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {ordered.map((d) => {
+        {bookableFirst(departures, today).map((d) => {
           const blocked = departureBlockReason(d, today);
           const id = `dep-${d.id}`;
           const reasonId = `${id}-reason`;
@@ -71,6 +70,11 @@ export function DepartureStep({
                   {blocked
                     ? t.booking.cannotChoose(t.departure.status[blocked])
                     : t.departure.seatsLeft(d.seatsLeft)}
+                  {blocked === null && groupSize.min > 1 ? (
+                    <span className="block">
+                      {t.departure.party(smallestParty(d, { groupSize }))}
+                    </span>
+                  ) : null}
                 </span>
               </span>
             </label>

@@ -394,6 +394,9 @@ export const en = {
     },
     seatsLeft: (n: number) => (n === 1 ? '1 seat left' : `${n} seats left`),
     book: 'Book this date',
+    /** For packages with a group minimum. `n` counts the seats others have booked. */
+    party: (n: number) =>
+      n === 1 ? 'Open to solo travellers' : `Needs ${n} or more people in your booking`,
   },
   package: {
     by: 'Run by',
@@ -406,21 +409,23 @@ export const en = {
       duration: 'Length',
       group: 'Group size',
       guide: 'Guide',
-      destination: 'Destination',
     },
+    sections: { included: 'Included', dates: 'Dates', route: 'Route', agency: 'Agency' },
+    barLabel: 'Book this package',
+    includedTitle: 'What the price covers',
     included: 'Included',
     notIncluded: 'Not included',
     itinerary: 'Day by day',
     itineraryLead:
       'The plan for this package. Days can change with weather and how the group feels.',
+    referenceLead: (route: number, trip: number) =>
+      `The usual route, over ${route} days. This trip takes ${trip} days, so its plan will differ: ask the agency for the exact days.`,
+    moreAbout: (name: string) => `More about ${name}`,
+    agencyTitle: 'About the agency',
     departures: 'Departure dates',
     departuresLead:
-      'Dates are in Nepal time. Past, sold-out and cancelled dates are shown so you can see the pattern.',
+      'Dates are in Nepal time. Dates that cannot be booked are at the end, so you can see the pattern.',
     noDepartures: 'No departure dates yet.',
-    dateCol: 'Date',
-    seatsCol: 'Seats',
-    statusCol: 'Status',
-    actionCol: 'Book',
   },
   booking: {
     metaTitle: (title: string) => `Book: ${title}`,
@@ -458,6 +463,7 @@ export const en = {
     },
     back: 'Back',
     continue: 'Continue',
+    saveAndReview: 'Save and review',
     departureLegend: 'Departure date',
     departureRequired: 'Choose a departure date.',
     dateGone: 'That date is no longer open. Choose another one.',
@@ -465,9 +471,11 @@ export const en = {
     cannotChoose: (reason: string) => `Cannot be booked: ${reason}`,
     peopleLabel: 'Number of people',
     peopleHint: (max: number, min: number) =>
-      min > 1
-        ? `Up to ${max} for this date. This package runs with at least ${min} people in total.`
-        : `Up to ${max} for this date.`,
+      min > 1 ? `From ${min} to ${max} people for this date.` : `Up to ${max} for this date.`,
+    /** The chosen date takes fewer people than were asked for before. */
+    peopleReduced: (from: number, to: number) =>
+      `This date has room for ${to}, so we changed the number of people from ${from} to ${to}.`,
+    changeDate: 'Change date',
     fewer: 'One fewer person',
     more: 'One more person',
     total: 'Total',
@@ -478,8 +486,8 @@ export const en = {
       sold_out: 'This date is sold out.',
       not_enough_seats: 'Not enough seats left for that many people.',
       above_group_maximum: 'That is more than the group size allows.',
-      below_group_minimum:
-        'This date needs more people before it can run. Add people or choose a date that others have already booked.',
+      below_group_minimum: (n: number) =>
+        `This date needs at least ${n} people in your booking. Add people or choose another date.`,
       invalid_people: 'Enter a whole number of people, at least 1.',
     },
     contact: {

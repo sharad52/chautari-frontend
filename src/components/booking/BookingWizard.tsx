@@ -17,9 +17,15 @@ import {
   type BookingStep,
   type BookingView,
 } from '@/lib/booking-draft';
-import { canBook, departureBlockReason, maxPeople } from '@/lib/booking-rules';
+import {
+  canBook,
+  departureBlockReason,
+  maxPeople,
+  smallestParty,
+  type BookingBlockReason,
+} from '@/lib/booking-rules';
 import { cn } from '@/lib/cn';
-import { todayInNepal } from '@/lib/dates';
+import { formatDate, todayInNepal } from '@/lib/dates';
 import { formatMoney, multiplyMoney } from '@/lib/money';
 import { bookingContactSchema } from '@/lib/validation/booking';
 import type { Booking, Departure } from '@/types/domain';
@@ -33,6 +39,7 @@ import { ReviewStep } from './ReviewStep';
 
 export const bookingPath = (slug: string) => `/packages/${slug}/book`;
 
+const defaultPeople = 1;
 const emptyContact: ContactValues = { name: '', email: '', phone: '', nationality: '', note: '' };
 
 /** What this tab remembers, read once before the wizard starts. */
@@ -70,15 +77,29 @@ export function BookingWizard({
   const b = t.booking;
   const [today] = useState(() => todayInNepal());
   const [departures, setDepartures] = useState<Departure[]>(pkg.departures);
-  // What the URL asks for. The step shown can be an earlier one: see `step` below.
-  const [view, setView] = useState<BookingView>(saved?.view ?? 'departure');
   const wantedId = linkedDepartureId ?? saved?.draft?.departureId ?? null;
-  const [departureId, setDepartureId] = useState<string | null>(() => {
+  const [start] = useState(() => {
     const d = pkg.departures.find((x) => x.id === wantedId);
-    return d && departureBlockReason(d, today) === null ? d.id : null;
+    const date = d && departureBlockReason(d, today) === null ? d : null;
+    const startView: BookingView = saved?.view ?? 'departure';
+    // "Book this date" has answered the first question already.
+    const skipsDate = date !== null && linkedDepartureId !== null && startView === 'departure';
+    const savedPeople = saved?.draft?.people ?? defaultPeople;
+    const room = skipsDate ? Math.max(1, maxPeople(date, pkg)) : Infinity;
+    return {
+      departureId: date?.id ?? null,
+      view: skipsDate ? ('people' as const) : startView,
+      people: Math.min(savedPeople, room),
+      notice: savedPeople > room ? b.peopleReduced(savedPeople, room) : undefined,
+    };
   });
-  const defaultPeople = Math.max(1, pkg.groupSize.min);
-  const [people, setPeople] = useState(saved?.draft?.people ?? defaultPeople);
+  // What the URL asks for. The step shown can be an earlier one: see `step` below.
+  const [view, setView] = useState<BookingView>(start.view);
+  const [departureId, setDepartureId] = useState(start.departureId);
+  const [people, setPeople] = useState(start.people);
+  const [peopleNotice, setPeopleNotice] = useState(start.notice);
+  // Set by "Change" on the last step: the changed step then leads straight back to it.
+  const [returnsToReview, setReturnsToReview] = useState(false);
   const [contact, setContact] = useState<ContactValues>(saved?.draft?.contact ?? emptyContact);
   const [errors, setErrors] = useState<{
     departure?: string;
@@ -126,13 +147,15 @@ export function BookingWizard({
       Object.values(contact).every((v) => v === '');
     if (untouched) memory.clearDraft();
     else memory.saveDraft({ departureId, people, contact });
-  }, [isLive, pkg.slug, departureId, people, defaultPeople, contact]);
+  }, [isLive, pkg.slug, departureId, people, contact]);
 
   // The browser's Back and Forward buttons move between steps.
   useEffect(() => {
     function onPopState() {
       if (window.location.pathname !== bookingPath(pkg.slug)) return;
       setErrors({ contact: {} });
+      setPeopleNotice(undefined);
+      setReturnsToReview(false);
       setView(parseBookingView(new URLSearchParams(window.location.search).get('step')));
     }
     window.addEventListener('popstate', onPopState);
@@ -156,13 +179,18 @@ export function BookingWizard({
   const step: BookingStep = bookingSteps[index]!;
   const finished = view === 'done' ? booking : null;
 
+  function ruleMessage(reason: BookingBlockReason, d: Departure): string {
+    const text = b.rules[reason];
+    return typeof text === 'function' ? text(smallestParty(d, pkg)) : text;
+  }
+
   // Sent back because an earlier answer stopped being valid: say why.
   const departureError =
     errors.departure ?? (departure !== null && !dateIsOpen ? b.dateGone : undefined);
   const peopleError =
     errors.people ??
-    (wantedIndex > 1 && index === 1 && peopleRule && !peopleRule.ok
-      ? b.rules[peopleRule.reason]
+    (wantedIndex > 1 && index === 1 && departure && peopleRule && !peopleRule.ok
+      ? ruleMessage(peopleRule.reason, departure)
       : undefined);
 
   // Move focus to the new step's heading (or the confirmation) when it changes.
@@ -194,6 +222,7 @@ export function BookingWizard({
       const { search, pathname } = window.location;
       window.history.pushState(null, '', pathname + bookingSearch(search, next));
     }
+    if (next === 'review') setReturnsToReview(false);
     setView(next);
   }
 
@@ -203,21 +232,33 @@ export function BookingWizard({
       focusField('input[name="departure"]:enabled');
       return;
     }
-    setErrors((e) => ({ ...e, departure: undefined }));
-    if (people > cap) setPeople(Math.max(1, cap));
-    go('people');
+    const room = Math.max(1, cap);
+    setPeopleNotice(people > room ? b.peopleReduced(people, room) : undefined);
+    if (people > room) setPeople(room);
+    const rule = canBook(departure, pkg, people, today);
+    setErrors((e) => ({
+      ...e,
+      departure: undefined,
+      // Coming from the last step, the number was already given: say if it no longer fits.
+      people:
+        returnsToReview && !rule.ok && people <= room
+          ? ruleMessage(rule.reason, departure)
+          : undefined,
+    }));
+    go(returnsToReview && rule.ok ? 'review' : 'people');
   }
 
   function nextFromPeople() {
     if (!departure) return go('departure');
     const rule = canBook(departure, pkg, people, today);
     if (!rule.ok) {
-      setErrors((e) => ({ ...e, people: b.rules[rule.reason] }));
+      setErrors((e) => ({ ...e, people: ruleMessage(rule.reason, departure) }));
       focusField('#people');
       return;
     }
     setErrors((e) => ({ ...e, people: undefined }));
-    go('contact');
+    setPeopleNotice(undefined);
+    go(returnsToReview ? 'review' : 'contact');
   }
 
   function nextFromContact() {
@@ -244,6 +285,19 @@ export function BookingWizard({
     go('review');
   }
 
+  function changeContact(field: ContactField, value: string) {
+    setContact((c) => ({ ...c, [field]: value }));
+    // An error goes as soon as the answer is right.
+    const isRight = bookingContactSchema.shape[field].safeParse(value.trim()).success;
+    if (errors.contact[field] && isRight) {
+      setErrors((e) => {
+        const rest = { ...e.contact };
+        delete rest[field];
+        return { ...e, contact: rest };
+      });
+    }
+  }
+
   async function confirm() {
     if (!departure) return go('departure');
     setSubmitting(true);
@@ -264,6 +318,8 @@ export function BookingWizard({
       setDepartureId(null);
       setPeople(defaultPeople);
       setContact(emptyContact);
+      setPeopleNotice(undefined);
+      setReturnsToReview(false);
     } catch (err) {
       const code = isApiError(err) ? err.code : 'server';
       const dateGone = code === 'sold_out' || code === 'past_departure';
@@ -274,6 +330,7 @@ export function BookingWizard({
         if (fresh) setDepartures(fresh.departures);
         // Back to the step that can fix it; the contact details are kept.
         if (dateGone) setDepartureId(null);
+        setReturnsToReview(true);
         go(dateGone ? 'departure' : 'people');
       } else {
         requestAnimationFrame(() => apiErrorRef.current?.focus());
@@ -303,7 +360,9 @@ export function BookingWizard({
         : isDemo
           ? b.review.confirmDemo
           : b.review.confirm
-      : b.continue;
+      : returnsToReview
+        ? b.saveAndReview
+        : b.continue;
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-10">
@@ -348,6 +407,7 @@ export function BookingWizard({
               {step === 'departure' ? (
                 <DepartureStep
                   departures={departures}
+                  groupSize={pkg.groupSize}
                   selectedId={departureId}
                   onSelect={(id) => {
                     setDepartureId(id);
@@ -360,23 +420,42 @@ export function BookingWizard({
               ) : null}
 
               {step === 'people' && departure ? (
-                <PeopleStep
-                  people={people}
-                  onChange={(n) => {
-                    setPeople(n);
-                    setErrors((e) => ({ ...e, people: undefined }));
-                  }}
-                  max={cap}
-                  groupMin={pkg.groupSize.min}
-                  pricePerPerson={pkg.pricePerPerson}
-                  error={peopleError}
-                />
+                <>
+                  <p className="mb-4 flex flex-wrap items-center gap-x-3">
+                    <span>
+                      {b.summary.date}:{' '}
+                      <time dateTime={departure.startDate} className="font-semibold">
+                        {formatDate(departure.startDate)}
+                      </time>
+                    </span>
+                    <button
+                      type="button"
+                      className="min-h-11 rounded-control font-semibold text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600"
+                      onClick={() => go('departure')}
+                    >
+                      {b.changeDate}
+                    </button>
+                  </p>
+                  <PeopleStep
+                    people={people}
+                    onChange={(n) => {
+                      setPeople(n);
+                      setPeopleNotice(undefined);
+                      setErrors((e) => ({ ...e, people: undefined }));
+                    }}
+                    max={cap}
+                    min={smallestParty(departure, pkg)}
+                    pricePerPerson={pkg.pricePerPerson}
+                    notice={peopleNotice}
+                    error={peopleError}
+                  />
+                </>
               ) : null}
 
               {step === 'contact' ? (
                 <ContactStep
                   values={contact}
-                  onChange={(field, value) => setContact((c) => ({ ...c, [field]: value }))}
+                  onChange={changeContact}
                   errors={errors.contact}
                   summaryRef={summaryRef}
                 />
@@ -389,7 +468,10 @@ export function BookingWizard({
                   people={people}
                   contact={contact}
                   total={multiplyMoney(pkg.pricePerPerson, people)}
-                  onChange={go}
+                  onChange={(s) => {
+                    setReturnsToReview(true);
+                    go(s);
+                  }}
                 />
               ) : null}
             </div>
