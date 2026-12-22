@@ -85,7 +85,27 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
     isReferenced: (r) =>
       packages.values().some((p) => p.routeId === r.id) ||
       destinations.values().some((d) => d.referenceRouteId === r.id),
+    hasPublishedDependants: (r) =>
+      packages.values().some((p) => p.routeId === r.id && p.status === 'published') ||
+      destinations.values().some((d) => d.referenceRouteId === r.id && d.status === 'published'),
   });
+
+  /** A destination's route must exist and belong to it (a new destination has none yet). */
+  const referenceRouteProblems = (routeId: string | null, id: string | null): FieldError[] => {
+    if (!routeId) return [];
+    const route = routes.find(routeId);
+    if (!route) return [missing('referenceRouteId')];
+    if (route.destinationId !== id) {
+      return [
+        {
+          path: 'referenceRouteId',
+          code: 'mismatch',
+          message: 'Choose a route of this destination.',
+        },
+      ];
+    }
+    return [];
+  };
 
   const destinations: Collection<DestinationRecord, DestinationInput, DestinationUpdate> =
     createCollection({
@@ -103,13 +123,11 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       matches: (d, f) =>
         (!f.regionId || d.regionId === f.regionId) &&
         (!f.difficulty || d.difficulty === f.difficulty),
-      check: (d) => [
+      check: (d, id) => [
         ...(state.siteSettings.regions.some((r) => r.id === d.regionId)
           ? []
           : [missing('regionId')]),
-        ...(d.referenceRouteId && !routes.find(d.referenceRouteId)
-          ? [missing('referenceRouteId')]
-          : []),
+        ...referenceRouteProblems(d.referenceRouteId, id),
         ...imageProblems('coverImage', d.coverImage),
         ...d.gallery.flatMap((g, i) => imageProblems(`gallery.${i}`, g)),
       ],

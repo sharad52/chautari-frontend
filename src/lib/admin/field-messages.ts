@@ -22,7 +22,11 @@ export function fieldMessage(issue: z.core.$ZodIssue): string {
       return m.atMost(n);
     }
     case 'invalid_type':
+      // Nothing was entered: say it is needed, not that the type is wrong.
+      if (/received undefined$/.test(issue.message)) return m.required;
       return issue.expected === 'number' ? m.wholeNumber : m.required;
+    case 'not_multiple_of':
+      return m.step(Number(issue.divisor));
     case 'invalid_value':
       return m.chooseOne;
     case 'invalid_format':

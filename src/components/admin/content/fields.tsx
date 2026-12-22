@@ -167,6 +167,7 @@ export type NameSlugFieldsProps = {
   /** e.g. "/destinations/". */
   pathPrefix: string;
   isPublished: boolean;
+  slugHint?: string;
   nameError?: Err;
   slugError?: Err;
   onEdit: () => void;
@@ -183,6 +184,7 @@ export function NameSlugFields({
   defaultSlug,
   pathPrefix,
   isPublished,
+  slugHint,
   nameError,
   slugError,
   onEdit,
@@ -210,6 +212,7 @@ export function NameSlugFields({
         defaultValue={defaultSlug}
         pathPrefix={pathPrefix}
         isPublished={isPublished}
+        {...(slugHint ? { hint: slugHint } : {})}
         error={slugError}
         onEdit={onEdit}
       />

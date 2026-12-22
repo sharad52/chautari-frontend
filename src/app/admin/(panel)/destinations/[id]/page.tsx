@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import { isBackendError } from '@/server/api';
 import { loadDestination, loadEditorData } from '@/server/admin/destinations';
+import { loadRouteOptions } from '@/server/admin/editor-data';
 import { requireSuperadmin } from '@/server/session/admin';
 
 const l = getDictionary('en').admin.destinations;
@@ -18,11 +19,12 @@ async function load(id: string) {
   if (!parsed.success) notFound();
   const { accessToken } = await requireSuperadmin(`/admin/destinations/${id}`);
   try {
-    const [item, data] = await Promise.all([
+    const [item, data, routes] = await Promise.all([
       loadDestination(accessToken, parsed.data),
       loadEditorData(accessToken),
+      loadRouteOptions(accessToken, parsed.data),
     ]);
-    return { ok: true as const, item, data };
+    return { ok: true as const, item, data, routes };
   } catch (e) {
     if (isBackendError(e) && e.status === 404) notFound();
     return { ok: false as const };
@@ -83,6 +85,7 @@ export default async function EditDestinationPage({
         isPublished={meta.status === 'published'}
         initial={values}
         regions={r.data.regions}
+        routes={r.routes}
         media={r.data.media}
         publish={{
           id: meta.id,

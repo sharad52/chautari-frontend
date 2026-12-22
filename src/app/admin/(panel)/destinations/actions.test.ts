@@ -119,7 +119,7 @@ describe('saveDestination', () => {
     await redirectOf(
       saveDestination(
         idle,
-        form({ ...filled, id: ID, version: '4', referenceRouteId: 'tampered', popularity: '999' }),
+        form({ ...filled, id: ID, version: '4', popularity: '999', 'seo.ogImageId': 'tampered' }),
       ),
     );
     expect(api.update).toHaveBeenCalledWith(
@@ -127,7 +127,6 @@ describe('saveDestination', () => {
       ID,
       expect.objectContaining({
         version: 4,
-        referenceRouteId: stored.referenceRouteId,
         popularity: 40,
       }),
     );

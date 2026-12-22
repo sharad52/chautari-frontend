@@ -186,12 +186,19 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   published packages use it (`409 in_use`) and deleting anything that was
   ever published or that packages or bookings use (`409 in_use`). The
   frontend hides Delete in those cases; hiding a button is not the check.
-- **Must** keep fields the editing form does not send (`referenceRouteId`,
-  `popularity`, `seo.ogImageId`) unchanged on `PATCH`. The BFF copies them
+- **Must** keep fields the editing form does not send (`popularity`,
+  `seo.ogImageId`) unchanged on `PATCH`. The BFF copies them
   from a fresh `GET`, never from the browser, but the backend must not trust
   the BFF to send them right.
 - **Must** never return drafts or archived items from public endpoints, and
   answer `404` (not 403) for them.
+- **Routes:** **must** check every day (`days[].coords` inside Nepal, days
+  numbered 1..n in order, at most 60, walking hours in half hours) and work
+  out `durationDays` from the days, never take it from the client. **Must**
+  refuse archiving a route a published destination or package uses
+  (`409 in_use`) and deleting one that was ever published or is used by
+  anything. A destination's `referenceRouteId` **must** name a route of the
+  same destination (`422`), and publishing it needs that route published.
 
 ## 11. Bookings, prices and payments
 

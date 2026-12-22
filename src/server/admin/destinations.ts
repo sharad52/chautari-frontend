@@ -107,7 +107,6 @@ export const metaOf = (d: AdminDestination): DestinationMeta => ({
 });
 
 export const carryOf = (d: AdminDestination): DestinationCarry => ({
-  referenceRouteId: d.referenceRouteId,
   popularity: d.popularity,
   ogImageId: d.seo.ogImageId,
 });

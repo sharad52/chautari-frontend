@@ -23,6 +23,8 @@ export type DestinationFormValues = {
   permits: string[];
   startPoint: string;
   endPoint: string;
+  /** '' for none. */
+  referenceRouteId: string;
   coverImage: ImageRef | null;
   gallery: ImageRef[];
   seoTitle: string;
@@ -43,6 +45,7 @@ export const emptyDestinationForm: DestinationFormValues = {
   permits: [],
   startPoint: '',
   endPoint: '',
+  referenceRouteId: '',
   coverImage: null,
   gallery: [],
   seoTitle: '',
@@ -51,12 +54,10 @@ export const emptyDestinationForm: DestinationFormValues = {
 
 /** Fields the form does not edit, kept from the stored item (never from the browser). */
 export type DestinationCarry = {
-  referenceRouteId: string | null;
   popularity: number;
   ogImageId: string | null | undefined;
 };
 export const NEW_DESTINATION_CARRY: DestinationCarry = {
-  referenceRouteId: null,
   popularity: 0,
   ogImageId: null,
 };
@@ -75,6 +76,7 @@ type Editable = Pick<
   | 'permits'
   | 'startPoint'
   | 'endPoint'
+  | 'referenceRouteId'
   | 'coverImage'
   | 'gallery'
   | 'seo'
@@ -95,6 +97,7 @@ export function toFormValues(d: Editable): DestinationFormValues {
     permits: [...(d.permits ?? [])],
     startPoint: d.startPoint,
     endPoint: d.endPoint,
+    referenceRouteId: d.referenceRouteId ?? '',
     coverImage: d.coverImage ?? null,
     gallery: [...(d.gallery ?? [])],
     seoTitle: d.seo?.title ?? '',
@@ -146,6 +149,7 @@ function readValues(fd: FormData): DestinationFormValues {
       .filter(Boolean),
     startPoint: str('startPoint'),
     endPoint: str('endPoint'),
+    referenceRouteId: str('referenceRouteId').trim(),
     coverImage: image('coverImage'),
     gallery: indexes.map((i) => image(`gallery.${i}`)).filter((g): g is ImageRef => g !== null),
     seoTitle: str('seo.title'),
@@ -189,7 +193,7 @@ export function parseDestinationForm(
     permits: v.permits,
     startPoint: v.startPoint,
     endPoint: v.endPoint,
-    referenceRouteId: carry.referenceRouteId,
+    referenceRouteId: v.referenceRouteId || null,
     coverImage: v.coverImage,
     gallery: v.gallery,
     popularity: carry.popularity,

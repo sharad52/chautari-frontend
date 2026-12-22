@@ -34,6 +34,7 @@ export default async function NewDestinationPage() {
         isPublished={false}
         initial={emptyDestinationForm}
         regions={data.regions}
+        routes={[]}
         media={data.media}
       />
     </div>

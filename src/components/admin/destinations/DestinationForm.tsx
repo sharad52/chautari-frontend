@@ -42,6 +42,7 @@ const FIELD_ORDER = [
   'permits',
   'startPoint',
   'endPoint',
+  'referenceRouteId',
   'coverImage',
   'gallery',
   'seo',
@@ -61,6 +62,8 @@ export type DestinationFormProps = {
   isPublished: boolean;
   initial: DestinationFormValues;
   regions: Array<{ id: string; name: string }>;
+  /** This destination's routes; empty for a new destination. */
+  routes: Array<{ id: string; name: string; status: string }>;
   media: MediaOption[];
   /** The stored item's status; leave out for a new destination. */
   publish?: Pick<PublishPanelProps, 'id' | 'version' | 'status' | 'updatedAt' | 'isDeletable'>;
@@ -73,6 +76,7 @@ export function DestinationForm({
   isPublished,
   initial,
   regions,
+  routes,
   media: initialMedia,
   publish,
 }: DestinationFormProps) {
@@ -99,6 +103,7 @@ export function DestinationForm({
       bestSeasons: f.bestSeasons,
       startPoint: f.startPoint,
       endPoint: f.endPoint,
+      referenceRouteId: f.referenceRouteId,
       'seo.title': f.seoTitle,
       'seo.description': f.seoDescription,
     };
@@ -263,6 +268,19 @@ export function DestinationForm({
                   error={err('endPoint')}
                 />
               </div>
+              <SelectField
+                path="referenceRouteId"
+                label={f.referenceRouteId}
+                placeholder={f.noRoute}
+                defaultValue={values.referenceRouteId}
+                options={routes.map((r) => ({
+                  value: r.id,
+                  label: r.status === 'draft' ? t.admin.draftOption(r.name) : r.name,
+                }))}
+                hint={id ? f.routeHint : f.routeNew}
+                isOptional
+                error={err('referenceRouteId')}
+              />
             </FormSection>
 
             <FormSection title={l.sections.media.title} description={l.sections.media.description}>

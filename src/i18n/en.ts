@@ -1129,6 +1129,9 @@ export const en = {
         chooseAtLeast: (n: number) => `Choose at least ${n}.`,
         chooseAtMost: (n: number) => `Choose at most ${n}.`,
         check: 'Check this value.',
+        number: 'Enter a number, for example 5.5.',
+        step: (n: number) =>
+          n === 0.5 ? 'Use whole or half hours, for example 5.5.' : `Use steps of ${n}.`,
       },
     },
     destinations: {
@@ -1208,6 +1211,12 @@ export const en = {
         permitLabel: (n: number) => `Permit ${n}`,
         startPoint: 'Starts at',
         endPoint: 'Ends at',
+        referenceRouteId: 'Route shown on this page',
+        noRoute: 'No route',
+        routeHint:
+          'Only routes of this destination are listed. A draft route must be published before this destination can be.',
+        routeNew:
+          'Save this destination first, then add a route for it under Routes and choose it here.',
         coverImage: 'Cover photo',
         gallery: 'More photos',
         seoTitle: 'Title for search engines',
@@ -1237,6 +1246,109 @@ export const en = {
         back: 'Back to editing',
         noPackages: 'Packages and guides for this destination show here once they are published.',
       },
+    },
+    draftOption: (name: string) => `${name} (draft)`,
+    routes: {
+      title: 'Routes',
+      description:
+        'Day-by-day itineraries. A destination shows one route, and each package follows one.',
+      add: 'New route',
+      newTitle: 'New route',
+      newDescription: 'Add the days in order. You can save a draft at any time.',
+      editDescription:
+        'A published route shows on its destination page and on the packages that follow it.',
+      caption: 'Routes',
+      searchPlaceholder: 'Name or address',
+      destinationFilter: 'Destination',
+      allDestinations: 'All destinations',
+      columns: {
+        name: 'Name',
+        destination: 'Destination',
+        days: 'Days',
+        status: 'Status',
+        updated: 'Last changed',
+        actions: 'Actions',
+      },
+      emptyTitle: 'No routes yet',
+      emptyBody: 'Add a day-by-day route, then use it on a destination or a package.',
+      edit: 'Edit',
+      editItem: (name: string) => `Edit ${name}`,
+      daysCount: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+      loadError: 'The routes could not be loaded. Reload the page to try again.',
+      sections: {
+        basics: {
+          title: 'Basics',
+          description: 'The name, its destination and a short summary.',
+        },
+        days: {
+          title: 'Days',
+          description:
+            'One entry per day, in order. Each day needs a map point (where you sleep) so the route can be drawn.',
+        },
+      },
+      fields: {
+        name: 'Name',
+        slug: 'Web address',
+        destinationId: 'Destination',
+        chooseDestination: 'Choose a destination',
+        summary: 'Summary',
+        summaryHint: 'Optional. One or two sentences, at most 300 characters.',
+        distanceKm: 'Total distance, in km',
+        slugHint: 'A short name for this route. Routes have no page of their own.',
+      },
+      day: {
+        heading: (n: number) => `Day ${n}`,
+        title: 'Title',
+        description: 'What happens on this day',
+        from: 'From',
+        to: 'To',
+        altitudeM: 'Altitude where you sleep, in metres',
+        walkingHours: 'Walking hours',
+        walkingHoursHint: 'Whole or half hours, for example 5.5.',
+        distanceKm: 'Distance, in km',
+        stay: 'Where you sleep',
+        meals: 'Meals included',
+        point: 'Map point',
+        pointHint: 'Latitude and longitude of where you sleep, for example 27.8063 and 86.7140.',
+        lat: 'Latitude',
+        lng: 'Longitude',
+        add: 'Add a day',
+        up: (n: number) => `Move day ${n} up`,
+        down: (n: number) => `Move day ${n} down`,
+        remove: (n: number) => `Remove day ${n}`,
+        moved: (n: number, total: number) => `Moved. Now day ${n} of ${total}.`,
+        removed: 'Day removed. The days after it moved up.',
+        full: 'A route can have up to 60 days.',
+      },
+      stays: {
+        teahouse: 'Teahouse',
+        lodge: 'Lodge',
+        hotel: 'Hotel',
+        camp: 'Camp',
+        none: 'None (travel day)',
+      },
+      meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' },
+      map: {
+        show: 'Show the days on a map',
+        redraw: 'Draw the map again',
+        label: 'Map of the days as typed',
+        none: 'No day has a complete map point yet.',
+        drawn: (n: number) => (n === 1 ? '1 day drawn.' : `${n} days drawn.`),
+        skipped: (n: number) =>
+          `${n === 1 ? '1 day has' : `${n} days have`} no complete map point and ${n === 1 ? 'is' : 'are'} not drawn.`,
+      },
+      ...contentCopy('route', {
+        actions: {
+          deleteNotAllowed:
+            'This route was published before, or a destination or package uses it, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
+        },
+        errors: {
+          inUseArchive:
+            'A published destination or package uses this route. Choose another route there, or unpublish it, first.',
+          inUseDelete:
+            'This route was published before, or a destination or package uses it, so it cannot be deleted. Archive it instead.',
+        },
+      }),
     },
     gallery: {
       add: 'Add a photo',

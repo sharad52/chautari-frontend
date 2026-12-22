@@ -46,7 +46,7 @@ export interface ContentModule<V, I, A extends { id: string; version: number }, 
   /** Parses the stored item from a 409 body or a fresh GET. */
   parseStored: (raw: unknown) => A | null;
   /** Public pages to revalidate after a change; `previous` is the item before it. */
-  publicPaths: (saved: A, previous: A | null) => string[];
+  publicPaths: (saved: A, previous: A | null, token: string) => string[] | Promise<string[]>;
   messages: ContentMessages;
 }
 
@@ -195,7 +195,7 @@ export async function runSave<V, I, A extends { id: string; version: number }, C
     return saveErrorState(mod, e, values);
   }
 
-  revalidateAll(mod.publicPaths(saved, previous), mod.listPath);
+  revalidateAll(await mod.publicPaths(saved, previous, accessToken), mod.listPath);
   await setFlash(id ? 'saved' : 'created');
   redirect(`${mod.listPath}/${saved.id}`);
 }
@@ -221,7 +221,7 @@ export async function runStatusChange<V, I, A extends { id: string; version: num
     if (!isBackendError(e)) throw e;
     return { status: 'error', message: statusErrorMessage(e, mod.messages), at: Date.now() };
   }
-  revalidateAll(mod.publicPaths(saved, null), mod.listPath);
+  revalidateAll(await mod.publicPaths(saved, null, accessToken), mod.listPath);
   await setFlash(
     action === 'publish' ? 'published' : action === 'unpublish' ? 'unpublished' : 'archived',
   );

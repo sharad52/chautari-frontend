@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { controlStyles } from '@/components/ui/formStyles';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import { fieldId } from '@/lib/admin/field-ids';
 import { cn } from '@/lib/cn';
@@ -13,6 +13,7 @@ import { AdminField } from './AdminField';
 import type { MediaOption } from './ImagePicker';
 import type { Uploader } from './imageUpload';
 import { MediaLibraryDialog } from './MediaLibraryDialog';
+import { focusRowControl, RowControl } from './RowControl';
 
 export type GalleryFieldProps = {
   name: string;
@@ -67,13 +68,7 @@ export function GalleryField({
     next.splice(to, 0, item);
     change(next);
     setAnnouncement(t.moved(to + 1, next.length));
-    requestAnimationFrame(() => {
-      const row = list.current?.querySelector<HTMLElement>(`[data-key="${item.key}"]`);
-      const wanted = row?.querySelector<HTMLButtonElement>(
-        `[data-control="${control}"]:not(:disabled)`,
-      );
-      (wanted ?? row?.querySelector<HTMLButtonElement>('[data-control]:not(:disabled)'))?.focus();
-    });
+    focusRowControl(list.current, item.key, control);
   }
 
   function remove(index: number) {
@@ -198,28 +193,5 @@ export function GalleryField({
         }}
       />
     </AdminField>
-  );
-}
-
-type RowControlProps = {
-  icon: IconName;
-  label: string;
-  kind: 'up' | 'down' | 'remove';
-  isDisabled?: boolean;
-  onClick: () => void;
-};
-
-function RowControl({ icon, label, kind, isDisabled = false, onClick }: RowControlProps) {
-  return (
-    <button
-      type="button"
-      data-control={kind}
-      aria-label={label}
-      disabled={isDisabled}
-      onClick={onClick}
-      className="inline-flex size-11 items-center justify-center rounded-control text-stone-900 hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600 disabled:cursor-not-allowed disabled:text-stone-300 disabled:hover:bg-transparent"
-    >
-      <Icon name={icon} className="size-5" />
-    </button>
   );
 }

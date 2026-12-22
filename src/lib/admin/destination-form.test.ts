@@ -31,7 +31,7 @@ const valid = {
   'seo.title': '',
   'seo.description': 'Mardi Himal trek',
 };
-const carry = { referenceRouteId: null, popularity: 12, ogImageId: null };
+const carry = { popularity: 12, ogImageId: null };
 
 describe('parseDestinationForm', () => {
   it('turns a filled form into an API input, with the address made from the name', () => {
@@ -53,6 +53,14 @@ describe('parseDestinationForm', () => {
     expect(result.input.seo).not.toHaveProperty('title');
   });
 
+  it('reads the chosen route from the form, and none as null', () => {
+    const ROUTE = '44444444-4444-4444-8444-444444444444';
+    const chosen = parseDestinationForm(form({ ...valid, referenceRouteId: ROUTE }), carry).result;
+    expect(chosen.ok && chosen.input.referenceRouteId).toBe(ROUTE);
+    const bad = parseDestinationForm(form({ ...valid, referenceRouteId: 'x' }), carry).result;
+    expect(bad.ok).toBe(false);
+  });
+
   it('names every missing field in plain words, by its form name', () => {
     const { result } = parseDestinationForm(form({}), carry);
     expect(result.ok).toBe(false);
@@ -71,7 +79,7 @@ describe('parseDestinationForm', () => {
       ]),
     );
     expect(result.fieldErrors.name).toBe('Write at least 2 characters.');
-    expect(result.fieldErrors.maxAltitudeM).toBe('Enter a whole number.');
+    expect(result.fieldErrors.maxAltitudeM).toBe('This is needed.');
     expect(result.fieldErrors.bestSeasons).toBe('Choose at least 1.');
     expect(Object.values(result.fieldErrors).join(' ')).not.toMatch(/expected|received|Invalid/);
   });

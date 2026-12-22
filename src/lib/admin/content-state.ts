@@ -43,9 +43,17 @@ export function inScreenOrder(
   errors: Record<string, string>,
   order: readonly string[],
 ): Record<string, string> {
+  // The most specific entry wins, so "days" can rank the list and "days.0.title" a field in it.
   const rank = (path: string) => {
-    const i = order.findIndex((f) => path === f || path.startsWith(`${f}.`));
-    return i === -1 ? order.length : i;
+    let best = order.length;
+    let bestLength = -1;
+    order.forEach((f, i) => {
+      if ((path === f || path.startsWith(`${f}.`)) && f.length > bestLength) {
+        best = i;
+        bestLength = f.length;
+      }
+    });
+    return best;
   };
   return Object.fromEntries(
     Object.entries(errors).sort(

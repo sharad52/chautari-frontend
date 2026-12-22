@@ -17,6 +17,8 @@ export type SlugFieldProps = {
   /** e.g. "/destinations/" */
   pathPrefix: string;
   isPublished: boolean;
+  /** Replaces "The page will be at …", for content without a page of its own. */
+  hint?: string;
   error?: string | undefined;
   onEdit?: () => void;
 };
@@ -34,6 +36,7 @@ export function SlugField({
   defaultValue,
   pathPrefix,
   isPublished,
+  hint: hintOverride,
   error,
   onEdit,
 }: SlugFieldProps) {
@@ -42,7 +45,7 @@ export function SlugField({
   const [own, setOwn] = useState(defaultValue);
   const value = isAuto ? slugify(sourceName) : own;
   const changed = isPublished && value !== defaultValue;
-  const hint = t.hint(`${pathPrefix}${value || '…'}`);
+  const hint = hintOverride ?? t.hint(`${pathPrefix}${value || '…'}`);
   const a11y = fieldA11y(id, { hint, error });
   const warningId = `${id}-warning`;
   return (

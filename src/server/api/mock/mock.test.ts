@@ -4,6 +4,7 @@ import {
   adminGuideSchema,
   adminPackageSchema,
   adminRouteSchema,
+  destinationInputSchema,
   publicDestinationDetailSchema,
   publicGuideSchema,
   publicPackageDetailSchema,
@@ -259,6 +260,35 @@ describe('mock admin CRUD', () => {
       api.admin.destinations.transition(accessToken, d.id, 'archive', d.version),
     );
     expect(e).toMatchObject({ status: 409, code: 'in_use' });
+  });
+
+  it('refuses to archive a route that a published destination shows', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const d = (await api.admin.destinations.list(accessToken, { q: 'mustang' })).items[0];
+    if (!d?.referenceRouteId) throw new Error('seed missing');
+    const r = await api.admin.routes.get(accessToken, d.referenceRouteId);
+    const e = await caught(api.admin.routes.transition(accessToken, r.id, 'archive', r.version));
+    expect(e).toMatchObject({ status: 409, code: 'in_use' });
+  });
+
+  it("refuses a destination's route that belongs to another destination", async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const [a, b] = (await api.admin.destinations.list(accessToken, { sort: 'name' })).items;
+    if (!a || !b?.referenceRouteId) throw new Error('seed missing');
+    const stored = await api.admin.destinations.get(accessToken, a.id);
+    const e = await caught(
+      api.admin.destinations.update(accessToken, a.id, {
+        ...destinationInputSchema.parse(stored),
+        referenceRouteId: b.referenceRouteId,
+        version: stored.version,
+      }),
+    );
+    expect(e).toMatchObject({ status: 422, code: 'validation' });
+    expect((e as { fields?: unknown }).fields).toEqual([
+      expect.objectContaining({ path: 'referenceRouteId', code: 'mismatch' }),
+    ]);
   });
 });
 
