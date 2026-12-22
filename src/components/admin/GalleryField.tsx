@@ -46,7 +46,7 @@ export function GalleryField({
   onUploaded,
   onEdit,
 }: GalleryFieldProps) {
-  const t = getDictionary('en').admin.destinations.gallery;
+  const t = getDictionary('en').admin.gallery;
   const nextKey = useRef(defaultValue.length);
   const [items, setItems] = useState<Item[]>(() => defaultValue.map((g, key) => ({ ...g, key })));
   const [isOpen, setIsOpen] = useState(false);

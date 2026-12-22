@@ -37,12 +37,12 @@ export function SlugField({
   error,
   onEdit,
 }: SlugFieldProps) {
-  const t = getDictionary('en').admin.destinations.fields;
+  const t = getDictionary('en').admin.slug;
   const [isAuto, setIsAuto] = useState(defaultValue === '' || defaultValue === slugify(sourceName));
   const [own, setOwn] = useState(defaultValue);
   const value = isAuto ? slugify(sourceName) : own;
   const changed = isPublished && value !== defaultValue;
-  const hint = t.slugHint(`${pathPrefix}${value || '…'}`);
+  const hint = t.hint(`${pathPrefix}${value || '…'}`);
   const a11y = fieldA11y(id, { hint, error });
   const warningId = `${id}-warning`;
   return (
@@ -76,7 +76,7 @@ export function SlugField({
             }}
             className="min-h-11 rounded-control px-1 font-semibold text-pipal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600"
           >
-            {t.slugReset}
+            {t.reset}
           </button>
         ) : null}
       </div>
@@ -85,7 +85,7 @@ export function SlugField({
           id={warningId}
           className="rounded-control bg-marigold-100 px-3 py-2 text-sm text-stone-900"
         >
-          {t.slugPublishedWarning}
+          {t.publishedWarning}
         </p>
       ) : null}
     </AdminField>

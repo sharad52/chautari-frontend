@@ -1,3 +1,88 @@
+type ContentCopyOverrides = {
+  actions?: { deleteNotAllowed?: string };
+  errors?: {
+    slugTaken?: string;
+    inUseArchive?: string;
+    inUseDelete?: string;
+    /** Messages for `unpublished_dependency` on one field, e.g. `routeId`. */
+    dependencyFields?: Record<string, string>;
+  };
+};
+
+/**
+ * The status, action, error and conflict wording every admin content screen
+ * shares, for one kind of content ("destination", "route", "FAQ").
+ */
+function contentCopy(noun: string, over: ContentCopyOverrides = {}) {
+  return {
+    status: {
+      draft: 'Draft: only you can see it.',
+      published: 'Published: visitors can see it.',
+      archived: 'Archived: hidden from visitors, kept for your records.',
+      lastChanged: (when: string) => `Last changed ${when}`,
+      neverSaved: 'Not saved yet.',
+    },
+    actions: {
+      saveDraft: 'Save draft',
+      save: 'Save changes',
+      create: 'Create draft',
+      publish: 'Publish',
+      unpublish: 'Unpublish',
+      archive: 'Archive',
+      delete: 'Delete',
+      preview: 'Preview',
+      saveFirst: 'Save your changes before you publish, unpublish or archive.',
+      publishTitle: `Publish this ${noun}?`,
+      publishBody: 'Visitors will see it on the site straight away.',
+      unpublishTitle: `Unpublish this ${noun}?`,
+      unpublishBody:
+        'It goes back to draft. Visitors will no longer see it, and links to it will show "not found".',
+      archiveTitle: `Archive this ${noun}?`,
+      archiveBody:
+        'It is hidden from visitors and kept for your records. You can publish it again later.',
+      deleteTitle: `Delete this ${noun} for good?`,
+      deleteBody: `This cannot be undone. Only a ${noun} that was never published and that nothing uses can be deleted.`,
+      deleteNotAllowed:
+        over.actions?.deleteNotAllowed ??
+        `This ${noun} was published before, or other content uses it, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.`,
+    },
+    errors: {
+      summaryTitle: (n: number) =>
+        n === 1
+          ? 'There is 1 thing to fix before saving'
+          : `There are ${n} things to fix before saving`,
+      slugTaken:
+        over.errors?.slugTaken ?? `Another ${noun} already uses this address. Change it a little.`,
+      unpublishedDependency: `Something this ${noun} uses is not published yet. Publish it first.`,
+      dependencyFields: over.errors?.dependencyFields ?? {},
+      inUseArchive:
+        over.errors?.inUseArchive ??
+        `Published content uses this ${noun}. Unpublish or archive that content first.`,
+      inUseDelete:
+        over.errors?.inUseDelete ??
+        `This ${noun} was published before, or other content uses it, so it cannot be deleted. Archive it instead.`,
+      invalidState:
+        'This change is not possible right now. Reload the page to see the latest state.',
+      notFound: `This ${noun} was deleted by someone else.`,
+      server: 'Saving did not work. Your changes are still here; try again in a moment.',
+      rateLimited: 'Too many changes at once. Wait a minute and try again.',
+      session: 'Your session ended. Log in again in another tab, then save.',
+    },
+    conflict: {
+      title: `Someone else changed this ${noun} while you were editing`,
+      body: 'Your changes are still here and nothing was saved. Choose what to do.',
+      changed: 'Changed by them:',
+      keepMine: 'Keep my changes',
+      keepMineHint: 'Saves your version on top of theirs.',
+      loadTheirs: 'Load their version',
+      loadTheirsConfirm:
+        'Replace everything in this form with their version? Your changes will be lost.',
+    },
+  };
+}
+
+export type ContentCopy = ReturnType<typeof contentCopy>;
+
 /**
  * All UI text, grouped by feature. Add `ne.ts` with the same shape later.
  * Content about places and packages lives in the data, not here.
@@ -1128,87 +1213,52 @@ export const en = {
         seoTitle: 'Title for search engines',
         seoDescription: 'Description for search engines',
       },
-      gallery: {
-        add: 'Add a photo',
-        empty: 'No more photos yet.',
-        position: (n: number, total: number) => `Photo ${n} of ${total}`,
-        up: (n: number) => `Move photo ${n} up`,
-        down: (n: number) => `Move photo ${n} down`,
-        remove: (n: number) => `Remove photo ${n}`,
-        alt: (n: number) => `Describe photo ${n}`,
-        full: 'This destination has 20 photos, the most it can have.',
-        moved: (n: number, total: number) => `Moved. Now photo ${n} of ${total}.`,
-        removed: 'Photo removed.',
-      },
-      status: {
-        draft: 'Draft: only you can see it.',
-        published: 'Published: visitors can see it.',
-        archived: 'Archived: hidden from visitors, kept for your records.',
-        lastChanged: (when: string) => `Last changed ${when}`,
-        neverSaved: 'Not saved yet.',
-      },
-      actions: {
-        saveDraft: 'Save draft',
-        save: 'Save changes',
-        create: 'Create draft',
-        publish: 'Publish',
-        unpublish: 'Unpublish',
-        archive: 'Archive',
-        delete: 'Delete',
-        preview: 'Preview',
-        saveFirst: 'Save your changes before you publish, unpublish or archive.',
-        publishTitle: 'Publish this destination?',
-        publishBody: 'Visitors will see it on the site straight away.',
-        unpublishTitle: 'Unpublish this destination?',
-        unpublishBody:
-          'It goes back to draft. Visitors will no longer see its page, and links to it will show "not found".',
-        archiveTitle: 'Archive this destination?',
-        archiveBody:
-          'It is hidden from visitors and kept for your records. You can publish it again later.',
-        deleteTitle: 'Delete this destination for good?',
-        deleteBody:
-          'This cannot be undone. Only a destination that was never published and that nothing uses can be deleted.',
-        deleteNotAllowed:
-          'This destination was published before, or packages use it, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
-      },
-      errors: {
-        summaryTitle: (n: number) =>
-          n === 1
-            ? 'There is 1 thing to fix before saving'
-            : `There are ${n} things to fix before saving`,
-        slugTaken:
-          'Another destination already uses this address. Change it a little, for example add the region.',
-        unpublishedDependency:
-          'Something this destination uses is not published yet. Publish it first.',
-        referenceRouteId:
-          'The route shown on this page is not published yet. Publish the route first.',
-        inUseArchive:
-          'Published packages use this destination. Unpublish or archive those packages first.',
-        inUseDelete:
-          'This destination was published before, or packages use it, so it cannot be deleted. Archive it instead.',
-        invalidState:
-          'This change is not possible right now. Reload the page to see the latest state.',
-        notFound: 'This destination was deleted by someone else.',
-        server: 'Saving did not work. Your changes are still here; try again in a moment.',
-        rateLimited: 'Too many changes at once. Wait a minute and try again.',
-        session: 'Your session ended. Log in again in another tab, then save.',
-      },
-      conflict: {
-        title: 'Someone else changed this destination while you were editing',
-        body: 'Your changes are still here and nothing was saved. Choose what to do.',
-        changed: 'Changed by them:',
-        keepMine: 'Keep my changes',
-        keepMineHint: 'Saves your version on top of theirs.',
-        loadTheirs: 'Load their version',
-        loadTheirsConfirm:
-          'Replace everything in this form with their version? Your changes will be lost.',
-      },
+      ...contentCopy('destination', {
+        actions: {
+          deleteNotAllowed:
+            'This destination was published before, or packages use it, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
+        },
+        errors: {
+          slugTaken:
+            'Another destination already uses this address. Change it a little, for example add the region.',
+          inUseArchive:
+            'Published packages use this destination. Unpublish or archive those packages first.',
+          inUseDelete:
+            'This destination was published before, or packages use it, so it cannot be deleted. Archive it instead.',
+          dependencyFields: {
+            referenceRouteId:
+              'The route shown on this page is not published yet. Publish the route first.',
+          },
+        },
+      }),
       preview: {
         banner: 'Preview: visitors cannot see this until it is published.',
         bannerPublished: 'Preview of the published page, with your latest saved changes.',
         back: 'Back to editing',
         noPackages: 'Packages and guides for this destination show here once they are published.',
       },
+    },
+    gallery: {
+      add: 'Add a photo',
+      empty: 'No more photos yet.',
+      position: (n: number, total: number) => `Photo ${n} of ${total}`,
+      up: (n: number) => `Move photo ${n} up`,
+      down: (n: number) => `Move photo ${n} down`,
+      remove: (n: number) => `Remove photo ${n}`,
+      alt: (n: number) => `Describe photo ${n}`,
+      full: 'There are 20 photos, the most allowed.',
+      moved: (n: number, total: number) => `Moved. Now photo ${n} of ${total}.`,
+      removed: 'Photo removed.',
+    },
+    slug: {
+      hint: (path: string) => `The page will be at ${path}`,
+      reset: 'Make it from the name again',
+      publishedWarning:
+        'This is published. Changing the address breaks links people saved or shared.',
+    },
+    seo: {
+      title: 'Title for search engines',
+      description: 'Description for search engines',
     },
     richText: {
       toolbar: 'Formatting',

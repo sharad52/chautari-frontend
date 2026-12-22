@@ -1,20 +1,16 @@
 'use client';
 
 import { useActionState, useRef, useState } from 'react';
-import {
-  changeDestinationStatus,
-  deleteDestination,
-} from '@/app/admin/(panel)/destinations/actions';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import { ReauthDialog } from '@/components/admin/ReauthDialog';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { useHydrated } from '@/components/admin/useHydrated';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { getDictionary } from '@/i18n';
+import type { ContentCopy } from '@/i18n/en';
 import { formatTimestamp } from '@/lib/dates';
 import type { ContentStatus } from '@/lib/schemas';
-import type { DestinationStatusState } from '@/server/admin/destination-save';
+import type { ContentStatusState, StatusChangeAction } from '@/lib/admin/content-state';
 
 export type PublishPanelProps = {
   id: string;
@@ -24,13 +20,18 @@ export type PublishPanelProps = {
   isDeletable: boolean;
   /** Unsaved edits: status changes wait until they are saved. */
   isDirty: boolean;
+  /** The module's publish, unpublish and archive action. */
+  statusAction: StatusChangeAction;
+  /** The module's delete action. */
+  deleteAction: StatusChangeAction;
+  copy: Pick<ContentCopy, 'status' | 'actions'>;
 };
 
 type Confirm = 'unpublish' | 'archive' | 'delete' | null;
-const idle: DestinationStatusState = { status: 'idle' };
+const idle: ContentStatusState = { status: 'idle' };
 
 /**
- * Who can see this destination, and the buttons that change it. Publish is
+ * Who can see this item, and the buttons that change it. Publish is
  * one click; unpublish, archive and delete ask first, and delete asks for the
  * password or code again. Every change sends the version on screen.
  */
@@ -41,11 +42,13 @@ export function PublishPanel({
   updatedAt,
   isDeletable,
   isDirty,
+  statusAction: changeStatus,
+  deleteAction: remove,
+  copy,
 }: PublishPanelProps) {
-  const l = getDictionary('en').admin.destinations;
-  const a = l.actions;
-  const [statusState, statusAction, statusPending] = useActionState(changeDestinationStatus, idle);
-  const [deleteState, deleteAction, deletePending] = useActionState(deleteDestination, idle);
+  const a = copy.actions;
+  const [statusState, statusAction, statusPending] = useActionState(changeStatus, idle);
+  const [deleteState, deleteAction, deletePending] = useActionState(remove, idle);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [reauthOpen, setReauthOpen] = useState(false);
   const statusForm = useRef<HTMLFormElement>(null);
@@ -92,14 +95,14 @@ export function PublishPanel({
       className="rounded-card border border-stone-200 bg-stone-25 p-card shadow-soft"
     >
       <h2 id="publish-title" className="font-display text-xl font-semibold text-stone-900">
-        {l.sections.publish.title}
+        {a.publish}
       </h2>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <StatusBadge status={status} />
-        <p className="text-stone-900">{l.status[status]}</p>
+        <p className="text-stone-900">{copy.status[status]}</p>
       </div>
       <p className="mt-1 text-sm text-stone-700">
-        {l.status.lastChanged(formatTimestamp(updatedAt))}
+        {copy.status.lastChanged(formatTimestamp(updatedAt))}
       </p>
 
       {errorMessage ? (

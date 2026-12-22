@@ -2,18 +2,23 @@
 
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { getDictionary } from '@/i18n';
+import type { ContentCopy } from '@/i18n/en';
 
 export type ConflictBannerProps = {
   /** Labels of the fields the other person changed. */
   changed: string[];
   onKeepMine: () => void;
   onLoadTheirs: () => void;
+  copy: ContentCopy['conflict'];
 };
 
 /** Someone saved first. Nothing was lost; the owner chooses whose version wins. */
-export function ConflictBanner({ changed, onKeepMine, onLoadTheirs }: ConflictBannerProps) {
-  const c = getDictionary('en').admin.destinations.conflict;
+export function ConflictBanner({
+  changed,
+  onKeepMine,
+  onLoadTheirs,
+  copy: c,
+}: ConflictBannerProps) {
   return (
     <section
       role="alert"
