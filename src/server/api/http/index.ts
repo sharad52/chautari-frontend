@@ -1,0 +1,270 @@
+import 'server-only';
+import { z } from 'zod';
+import {
+  adminDestinationPageSchema,
+  adminDestinationSchema,
+  adminFaqPageSchema,
+  adminFaqSchema,
+  adminGuidePageSchema,
+  adminGuideSchema,
+  adminHomepageSectionSchema,
+  adminMeSchema,
+  adminPackagePageSchema,
+  adminPackageSchema,
+  adminPagePageSchema,
+  adminPageSchema,
+  adminRoutePageSchema,
+  adminRouteSchema,
+  adminSessionSchema,
+  adminSiteSettingsSchema,
+  adminTestimonialPageSchema,
+  adminTestimonialSchema,
+  mfaChallengeSchema,
+  mfaEnrolmentSchema,
+  mfaEnrolResultSchema,
+  publicDestinationDetailSchema,
+  publicDestinationPageSchema,
+  publicFaqSchema,
+  publicGuideDetailSchema,
+  publicGuidePageSchema,
+  publicHomepageSectionSchema,
+  publicPackageDetailSchema,
+  publicPackagePageSchema,
+  publicPageSchema,
+  publicSiteSettingsSchema,
+  publicTestimonialPageSchema,
+  reauthResultSchema,
+  regionSchema,
+  sitemapSchema,
+  tokenPairSchema,
+  visitorSchema,
+  visitorSessionSchema,
+} from '@/lib/schemas';
+import type { AdminContentApi, AdminListQuery, BackendApi, ContentCrud } from '../types';
+import {
+  createHttpClient,
+  path,
+  type HttpClient,
+  type HttpClientOptions,
+  type Query,
+} from './client';
+
+/** BackendApi over HTTP to chautari-backend. Every response is checked with Zod. */
+
+function listQuery(query: AdminListQuery): Query {
+  const { filters, ...rest } = query;
+  return { ...rest, ...filters };
+}
+
+function crud<Admin, Input, Update>(
+  http: HttpClient,
+  base: string,
+  item: z.ZodType<Admin>,
+  page: z.ZodType<{
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+    items: Admin[];
+  }>,
+): ContentCrud<Admin, Input, Update> {
+  return {
+    list: (token, query) =>
+      http.call(page, { method: 'GET', path: base, token, query: listQuery(query) }),
+    get: (token, id) => http.call(item, { method: 'GET', path: `${base}${path`/${id}`}`, token }),
+    create: (token, input) => http.call(item, { method: 'POST', path: base, token, body: input }),
+    update: (token, id, input) =>
+      http.call(item, { method: 'PATCH', path: `${base}${path`/${id}`}`, token, body: input }),
+    remove: (token, id) =>
+      http.callVoid({ method: 'DELETE', path: `${base}${path`/${id}`}`, token }),
+    transition: (token, id, action) =>
+      http.call(item, { method: 'POST', path: `${base}${path`/${id}/${action}`}`, token }),
+  };
+}
+
+export function createHttpApi(options: HttpClientOptions): BackendApi {
+  const http = createHttpClient(options);
+
+  const admin: AdminContentApi = {
+    destinations: crud(
+      http,
+      '/admin/destinations',
+      adminDestinationSchema,
+      adminDestinationPageSchema,
+    ),
+    routes: crud(http, '/admin/routes', adminRouteSchema, adminRoutePageSchema),
+    guides: crud(http, '/admin/guides', adminGuideSchema, adminGuidePageSchema),
+    packages: crud(http, '/admin/packages', adminPackageSchema, adminPackagePageSchema),
+    pages: crud(http, '/admin/pages', adminPageSchema, adminPagePageSchema),
+    faqs: crud(http, '/admin/faqs', adminFaqSchema, adminFaqPageSchema),
+    testimonials: crud(
+      http,
+      '/admin/testimonials',
+      adminTestimonialSchema,
+      adminTestimonialPageSchema,
+    ),
+    siteSettings: {
+      get: (token) =>
+        http.call(adminSiteSettingsSchema, { method: 'GET', path: '/admin/site-settings', token }),
+      put: (token, input) =>
+        http.call(adminSiteSettingsSchema, {
+          method: 'PUT',
+          path: '/admin/site-settings',
+          token,
+          body: input,
+        }),
+    },
+    homepage: {
+      get: (token) =>
+        http.call(z.array(adminHomepageSectionSchema), {
+          method: 'GET',
+          path: '/admin/homepage',
+          token,
+        }),
+      updateSection: (token, type, input) =>
+        http.call(adminHomepageSectionSchema, {
+          method: 'PATCH',
+          path: path`/admin/homepage/sections/${type}`,
+          token,
+          body: input,
+        }),
+      order: (token, input) =>
+        http.callVoid({ method: 'PUT', path: '/admin/homepage/order', token, body: input }),
+    },
+  };
+
+  return {
+    auth: {
+      signup: (input, ctx) =>
+        http.callVoid({ method: 'POST', path: '/auth/signup', body: input, ctx }),
+      verifyEmail: (token, ctx) =>
+        http.callVoid({ method: 'POST', path: '/auth/verify-email', body: { token }, ctx }),
+      resendVerification: (input, ctx) =>
+        http.callVoid({ method: 'POST', path: '/auth/resend-verification', body: input, ctx }),
+      login: (input, ctx) =>
+        http.call(visitorSessionSchema, { method: 'POST', path: '/auth/login', body: input, ctx }),
+      refresh: (refreshToken, ctx) =>
+        http.call(tokenPairSchema, {
+          method: 'POST',
+          path: '/auth/refresh',
+          body: { refreshToken },
+          ctx,
+        }),
+      logout: (refreshToken, ctx) =>
+        http.callVoid({ method: 'POST', path: '/auth/logout', body: { refreshToken }, ctx }),
+      me: (token, ctx) => http.call(visitorSchema, { method: 'GET', path: '/auth/me', token, ctx }),
+      forgotPassword: (input, ctx) =>
+        http.callVoid({ method: 'POST', path: '/auth/forgot-password', body: input, ctx }),
+      resetPassword: (input, ctx) =>
+        http.callVoid({ method: 'POST', path: '/auth/reset-password', body: input, ctx }),
+    },
+    adminAuth: {
+      login: (input, ctx) =>
+        http.call(mfaChallengeSchema, {
+          method: 'POST',
+          path: '/admin/auth/login',
+          body: input,
+          ctx,
+        }),
+      mfaVerify: (input, ctx) =>
+        http.call(adminSessionSchema, {
+          method: 'POST',
+          path: '/admin/auth/mfa/verify',
+          body: input,
+          ctx,
+        }),
+      mfaEnrolStart: (mfaToken, ctx) =>
+        http.call(mfaEnrolmentSchema, {
+          method: 'POST',
+          path: '/admin/auth/mfa/enrol',
+          body: { mfaToken },
+          ctx,
+        }),
+      mfaEnrolConfirm: (input, ctx) =>
+        http.call(mfaEnrolResultSchema, {
+          method: 'POST',
+          path: '/admin/auth/mfa/enrol/confirm',
+          body: input,
+          ctx,
+        }),
+      refresh: (refreshToken, ctx) =>
+        http.call(tokenPairSchema, {
+          method: 'POST',
+          path: '/admin/auth/refresh',
+          body: { refreshToken },
+          ctx,
+        }),
+      logout: (refreshToken, ctx) =>
+        http.callVoid({ method: 'POST', path: '/admin/auth/logout', body: { refreshToken }, ctx }),
+      me: (token, ctx) =>
+        http.call(adminMeSchema, { method: 'GET', path: '/admin/auth/me', token, ctx }),
+      reauth: (token, input, ctx) =>
+        http.call(reauthResultSchema, {
+          method: 'POST',
+          path: '/admin/auth/reauth',
+          token,
+          body: input,
+          ctx,
+        }),
+    },
+    public: {
+      siteSettings: () =>
+        http.call(publicSiteSettingsSchema, { method: 'GET', path: '/public/site-settings' }),
+      homepage: () =>
+        http.call(z.array(publicHomepageSectionSchema), {
+          method: 'GET',
+          path: '/public/homepage',
+        }),
+      regions: () => http.call(z.array(regionSchema), { method: 'GET', path: '/public/regions' }),
+      listDestinations: (query) =>
+        http.call(publicDestinationPageSchema, {
+          method: 'GET',
+          path: '/public/destinations',
+          query: { ...query },
+        }),
+      getDestination: (slug) =>
+        http.callOrNull(publicDestinationDetailSchema, {
+          method: 'GET',
+          path: path`/public/destinations/${slug}`,
+        }),
+      listPackages: (query) =>
+        http.call(publicPackagePageSchema, {
+          method: 'GET',
+          path: '/public/packages',
+          query: { ...query },
+        }),
+      getPackage: (slug) =>
+        http.callOrNull(publicPackageDetailSchema, {
+          method: 'GET',
+          path: path`/public/packages/${slug}`,
+        }),
+      listGuides: (query) =>
+        http.call(publicGuidePageSchema, {
+          method: 'GET',
+          path: '/public/guides',
+          query: { ...query },
+        }),
+      getGuide: (slug) =>
+        http.callOrNull(publicGuideDetailSchema, {
+          method: 'GET',
+          path: path`/public/guides/${slug}`,
+        }),
+      getPage: (slug) =>
+        http.callOrNull(publicPageSchema, { method: 'GET', path: path`/public/pages/${slug}` }),
+      listFaqs: (query) =>
+        http.call(z.array(publicFaqSchema), {
+          method: 'GET',
+          path: '/public/faqs',
+          query: { ...query },
+        }),
+      listTestimonials: (query) =>
+        http.call(publicTestimonialPageSchema, {
+          method: 'GET',
+          path: '/public/testimonials',
+          query: { ...query },
+        }),
+      sitemap: () => http.call(sitemapSchema, { method: 'GET', path: '/public/sitemap' }),
+    },
+    admin,
+  };
+}

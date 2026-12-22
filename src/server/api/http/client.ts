@@ -1,0 +1,140 @@
+import 'server-only';
+import type { z } from 'zod';
+import { problemSchema } from '@/lib/schemas';
+import { BackendError, codeForStatus } from '../errors';
+import type { CallContext } from '../types';
+
+export type FetchImpl = (input: string, init: RequestInit) => Promise<Response>;
+
+export interface HttpClientOptions {
+  /** e.g. https://backend.internal/api/v1, no trailing slash. */
+  baseUrl: string;
+  /** Proves to the backend that the call comes from this server. */
+  bffKey: string;
+  fetchImpl?: FetchImpl;
+  timeoutMs?: number;
+}
+
+export type Query = Record<string, string | number | boolean | undefined>;
+
+export interface RequestSpec {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  path: string;
+  token?: string;
+  body?: unknown;
+  query?: Query;
+  ctx?: CallContext;
+}
+
+const segment = (value: string) => encodeURIComponent(value);
+
+/** Joins path parts, encoding each dynamic part. */
+export const path = (strings: TemplateStringsArray, ...parts: string[]) =>
+  strings.reduce((acc, s, i) => acc + s + (i < parts.length ? segment(parts[i] ?? '') : ''), '');
+
+function queryString(query: Query | undefined): string {
+  if (!query) return '';
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params.append(key, String(value));
+  }
+  const s = params.toString();
+  return s ? `?${s}` : '';
+}
+
+function retryAfterSeconds(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const n = Number(header);
+  if (Number.isInteger(n) && n > 0) return n;
+  const date = Date.parse(header);
+  if (Number.isNaN(date)) return undefined;
+  return Math.max(1, Math.ceil((date - Date.now()) / 1000));
+}
+
+async function errorFrom(response: Response): Promise<BackendError> {
+  const text = await response.text().catch(() => '');
+  let parsed: z.infer<typeof problemSchema> | undefined;
+  try {
+    const result = problemSchema.safeParse(JSON.parse(text));
+    if (result.success) parsed = result.data;
+  } catch {
+    parsed = undefined;
+  }
+  const retryAfter = parsed?.retryAfter ?? retryAfterSeconds(response.headers.get('retry-after'));
+  return new BackendError(response.status, parsed?.code ?? codeForStatus(response.status), {
+    ...(parsed?.fields ? { fields: parsed.fields } : {}),
+    ...(retryAfter !== undefined ? { retryAfter } : {}),
+    ...(parsed?.captchaRequired !== undefined ? { captchaRequired: parsed.captchaRequired } : {}),
+    ...(parsed?.current !== undefined ? { current: parsed.current } : {}),
+    ...(parsed?.requestId ? { requestId: parsed.requestId } : {}),
+  });
+}
+
+export function createHttpClient(options: HttpClientOptions) {
+  const fetchImpl: FetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
+  const timeoutMs = options.timeoutMs ?? 10_000;
+
+  async function send(spec: RequestSpec): Promise<Response> {
+    const headers = new Headers({ accept: 'application/json', 'x-bff-key': options.bffKey });
+    if (spec.token) headers.set('authorization', `Bearer ${spec.token}`);
+    if (spec.ctx?.clientIp) headers.set('x-client-ip', spec.ctx.clientIp);
+    if (spec.ctx?.requestId) headers.set('x-request-id', spec.ctx.requestId);
+    const init: RequestInit = {
+      method: spec.method,
+      headers,
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeoutMs),
+    };
+    if (spec.body !== undefined) {
+      headers.set('content-type', 'application/json');
+      init.body = JSON.stringify(spec.body);
+    }
+
+    let response: Response;
+    try {
+      response = await fetchImpl(`${options.baseUrl}${spec.path}${queryString(spec.query)}`, init);
+    } catch {
+      throw new BackendError(503, 'server');
+    }
+    if (!response.ok) throw await errorFrom(response);
+    return response;
+  }
+
+  /** A call whose 2xx body must match `schema`. */
+  async function call<S extends z.ZodType>(schema: S, spec: RequestSpec): Promise<z.infer<S>> {
+    const response = await send(spec);
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      throw new BackendError(502, 'server');
+    }
+    const result = schema.safeParse(body);
+    if (!result.success) throw new BackendError(502, 'server');
+    return result.data;
+  }
+
+  /** A call with no body back (204). */
+  async function callVoid(spec: RequestSpec): Promise<void> {
+    const response = await send(spec);
+    await response.body?.cancel();
+  }
+
+  /** Like `call`, but a 404 gives null (public reads by slug). */
+  async function callOrNull<S extends z.ZodType>(
+    schema: S,
+    spec: RequestSpec,
+  ): Promise<z.infer<S> | null> {
+    try {
+      return await call(schema, spec);
+    } catch (e) {
+      if (e instanceof BackendError && e.status === 404) return null;
+      throw e;
+    }
+  }
+
+  return { call, callVoid, callOrNull };
+}
+
+export type HttpClient = ReturnType<typeof createHttpClient>;

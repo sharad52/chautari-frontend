@@ -1,0 +1,184 @@
+import { describe, expect, it } from 'vitest';
+import { BackendError, isBackendError } from '../errors';
+import { createHttpApi } from '.';
+
+const baseUrl = 'https://backend.internal/api/v1';
+const bffKey = 'k'.repeat(40);
+const id = '0a7c3b1e-5d2f-4c8a-9b6e-1f2d3c4b5a69';
+
+interface Call {
+  url: string;
+  init: RequestInit;
+}
+
+function fakeFetch(respond: (call: Call) => Response | Promise<Response>) {
+  const calls: Call[] = [];
+  const fetchImpl = async (input: string | URL | Request, init: RequestInit = {}) => {
+    const call = { url: String(input), init };
+    calls.push(call);
+    return respond(call);
+  };
+  return { calls, fetchImpl };
+}
+
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', ...headers },
+  });
+const problem = (status: number, extra: Record<string, unknown>) =>
+  new Response(
+    JSON.stringify({ type: 'about:blank', title: 't', status, requestId: 'req-1', ...extra }),
+    { status, headers: { 'content-type': 'application/problem+json' } },
+  );
+
+const visitor = {
+  id,
+  email: 'asha@example.test',
+  fullName: 'Asha Gurung',
+  phone: '+9779812345678',
+  country: 'NP',
+  emailVerifiedAt: null,
+  status: 'active',
+  createdAt: '2026-12-01T10:00:00Z',
+};
+const guide = {
+  id,
+  slug: 'pasang-sherpa',
+  name: 'Pasang Sherpa',
+  photo: null,
+  bio: '',
+  languages: ['en'],
+  yearsExperience: 12,
+  destinationIds: [],
+  availability: 'available',
+  availabilityNote: '',
+};
+const guidePage = { page: 1, pageSize: 20, total: 1, totalPages: 1, items: [guide] };
+
+function header(call: Call | undefined, name: string) {
+  return new Headers(call?.init.headers).get(name);
+}
+
+describe('http BackendApi', () => {
+  it('sends the BFF key, bearer token, client IP and request id', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => json(200, visitor));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    const me = await api.auth.me('tok-123', { clientIp: '203.0.113.9', requestId: 'r-1' });
+    expect(me.email).toBe('asha@example.test');
+    expect(calls[0]?.url).toBe(`${baseUrl}/auth/me`);
+    expect(header(calls[0], 'x-bff-key')).toBe(bffKey);
+    expect(header(calls[0], 'authorization')).toBe('Bearer tok-123');
+    expect(header(calls[0], 'x-client-ip')).toBe('203.0.113.9');
+    expect(header(calls[0], 'x-request-id')).toBe('r-1');
+    expect(calls[0]?.init.cache).toBe('no-store');
+  });
+
+  it('posts JSON bodies', async () => {
+    const challenge = {
+      mfaToken: 'm'.repeat(43),
+      expiresAt: '2026-12-22T10:05:00Z',
+      enrolmentRequired: false,
+    };
+    const { calls, fetchImpl } = fakeFetch(() => json(200, challenge));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    await api.adminAuth.login({ email: 'o@x.test', password: 'pw' });
+    expect(calls[0]?.init.method).toBe('POST');
+    expect(header(calls[0], 'content-type')).toBe('application/json');
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ email: 'o@x.test', password: 'pw' });
+    expect(header(calls[0], 'authorization')).toBeNull();
+  });
+
+  it('builds query strings and skips empty values', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => json(200, guidePage));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    await api.public.listGuides({ page: 2, q: 'sherpa', language: undefined });
+    expect(calls[0]?.url).toBe(`${baseUrl}/public/guides?page=2&q=sherpa`);
+  });
+
+  it('returns null for a public item that does not exist', async () => {
+    const { fetchImpl } = fakeFetch(() => problem(404, { code: 'not_found' }));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    await expect(api.public.getGuide('nobody-here')).resolves.toBeNull();
+  });
+
+  it('turns problem+json into BackendError with its code, fields and current item', async () => {
+    const { fetchImpl } = fakeFetch(() =>
+      problem(409, { code: 'version_conflict', current: { version: 4 } }),
+    );
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    const err = await api.admin.destinations.remove('t', id).catch((e: unknown) => e);
+    expect(isBackendError(err)).toBe(true);
+    expect(err).toMatchObject({ status: 409, code: 'version_conflict', current: { version: 4 } });
+
+    const { fetchImpl: f2 } = fakeFetch(() =>
+      problem(422, {
+        code: 'validation',
+        fields: [{ path: 'slug', code: 'invalid', message: 'Bad' }],
+      }),
+    );
+    const err2 = await createHttpApi({ baseUrl, bffKey, fetchImpl: f2 })
+      .admin.destinations.create('t', {} as never)
+      .catch((e: unknown) => e);
+    expect(err2).toMatchObject({ status: 422, code: 'validation', fields: [{ path: 'slug' }] });
+  });
+
+  it('reads Retry-After on 429', async () => {
+    const { fetchImpl } = fakeFetch(
+      () => new Response('', { status: 429, headers: { 'retry-after': '120' } }),
+    );
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    const err = await api.auth.login({ email: 'a@b.test', password: 'x' }).catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 429, code: 'rate_limited', retryAfter: 120 });
+  });
+
+  it('maps a network failure to 503 and a bad response body to 502', async () => {
+    const { fetchImpl } = fakeFetch(() => {
+      throw new TypeError('fetch failed');
+    });
+    const err = await createHttpApi({ baseUrl, bffKey, fetchImpl })
+      .public.regions()
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(BackendError);
+    expect(err).toMatchObject({ status: 503, code: 'server' });
+
+    const { fetchImpl: f2 } = fakeFetch(() => json(200, [{ nope: true }]));
+    const err2 = await createHttpApi({ baseUrl, bffKey, fetchImpl: f2 })
+      .public.regions()
+      .catch((e: unknown) => e);
+    expect(err2).toMatchObject({ status: 502, code: 'server' });
+  });
+
+  it('rejects a public guide that carries a licence number', async () => {
+    const { fetchImpl } = fakeFetch(() =>
+      json(200, { ...guidePage, items: [{ ...guide, licenceNumber: 'L-1' }] }),
+    );
+    const err = await createHttpApi({ baseUrl, bffKey, fetchImpl })
+      .public.listGuides({})
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 502 });
+  });
+
+  it('error messages never contain the token or the response body', async () => {
+    const { fetchImpl } = fakeFetch(() => json(200, { secret: 'leak-me' }));
+    const err = await createHttpApi({ baseUrl, bffKey, fetchImpl })
+      .auth.me('tok-secret')
+      .catch((e: unknown) => e);
+    expect(String((err as Error).message)).not.toMatch(/tok-secret|leak-me/);
+  });
+
+  it('calls status actions and delete on the right paths', async () => {
+    const { calls, fetchImpl } = fakeFetch(({ init }) =>
+      init.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : problem(404, { code: 'not_found' }),
+    );
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    await api.admin.destinations.remove('t', id);
+    await api.admin.routes.transition('t', id, 'publish').catch(() => undefined);
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
+      `DELETE ${baseUrl}/admin/destinations/${id}`,
+      `POST ${baseUrl}/admin/routes/${id}/publish`,
+    ]);
+  });
+});
