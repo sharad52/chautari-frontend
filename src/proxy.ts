@@ -49,6 +49,7 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', csp);
   if (decision.admin) ADMIN_HEADERS.forEach(([k, v]) => response.headers.set(k, v));
+  if (decision.noReferrer) response.headers.set('Referrer-Policy', 'no-referrer');
   return response;
 }
 

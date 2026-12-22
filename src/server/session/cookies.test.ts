@@ -111,6 +111,37 @@ describe('sessions in the jar', () => {
     expect(readSession(jar, 'admin', prod).refresh).toBe(tokens.refreshToken);
   });
 
+  it('clears cookies by expiring them with the attributes they were set with', () => {
+    // Browsers ignore a Set-Cookie for a __Host- name without Secure and
+    // Path=/, so a plain delete would leave the session in place.
+    const calls: Array<[string, string, CookieOptions]> = [];
+    const jar: CookieJar = {
+      get: () => undefined,
+      set: (name, value, options) => calls.push([name, value, options]),
+      delete: () => {
+        throw new Error('delete must not be used');
+      },
+    };
+    clearSession(jar, 'admin', prod);
+    clearMfaPending(jar, prod);
+    expect(calls.map(([name]) => name)).toEqual([
+      '__Host-hst_a_at',
+      '__Host-hst_a_rt',
+      '__Host-hst_a_mfa',
+      '__Host-hst_a_mfa',
+    ]);
+    for (const [, value, options] of calls) {
+      expect(value).toBe('');
+      expect(options).toMatchObject({
+        maxAge: 0,
+        secure: true,
+        path: '/',
+        httpOnly: true,
+        sameSite: 'strict',
+      });
+    }
+  });
+
   it('ignores development-named cookies in production and the other way round', () => {
     const jar = memoryJar();
     writeSession(jar, 'admin', tokens, now, devHttp);

@@ -19,6 +19,9 @@
  * Check contrast after any change: npm run contrast
  */
 @theme static {
+  /* Phones narrower than 352px: the header shows the mark without the wordmark. */
+  --breakpoint-xs: 22rem;
+
   /* stone: page, surfaces, text */
   --color-stone-25: #fffdf8; /* cards and panels that sit on the page */
   --color-stone-50: #faf7f2; /* page background */

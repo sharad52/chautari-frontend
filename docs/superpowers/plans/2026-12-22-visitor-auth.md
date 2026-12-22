@@ -23,3 +23,16 @@
 4. **Pages and forms**: `/login`, `/signup`, `/signup/check-email`, `/verify-email`, `/forgot-password`, `/reset-password`, `/account`; client forms with a countdown for 429 (component test with fake timers).
 5. **Header**: `AccountMenu` (no JS: a Log in link; signed out: Log in, Create account, Staff login if `SHOW_ADMIN_LOGIN_LINK`; signed in: initials, My account, Log out).
 6. **E2E** at 375px and 1280px: log in and out, wrong password keeps the email, rate limit shows the wait, expired session goes to login with a notice, malicious `returnTo` stays on the site, signup and forgot-password answers. Then the full phase check.
+
+## Found while building (and fixed, with tests)
+
+- **`__Host-` cookies could not be deleted.** `cookies().delete(name)` sends `Max-Age=0` without `Secure`, which browsers ignore for `__Host-` names, so logout and refused refreshes left the cookies in place in production. `clearSession` and `clearMfaPending` now expire the cookie with the attributes it was set with.
+- **`instanceof BackendError` failed across bundles.** `getApi()` is shared through `globalThis`, so an error thrown by the page bundle's copy of the class was not recognised by the route-handler bundle (a refused refresh became a 500). `isBackendError` now checks a `Symbol.for` brand; never use `instanceof BackendError`.
+- Verify and reset tokens are read from the URL fragment in the browser (architecture doc §10) and the two pages send `Referrer-Policy: no-referrer` (set in Proxy).
+- Below 352px (`xs` breakpoint token) the header shows the brand mark without the wordmark, so the account and menu buttons keep 44px targets at 320px.
+
+## Not covered yet
+
+- No "Required" marker on fields (every field on these forms is required); no automated axe scan (no `@axe-core/playwright` in the project).
+- The emailed links themselves are built by the backend; the mock only records tokens in its outbox, so the verify and reset success paths are covered by unit tests, not e2e.
+- The client IP comes from `X-Forwarded-For`; production must put the app behind a proxy that overwrites that header (backend-security-requirements, next phase).

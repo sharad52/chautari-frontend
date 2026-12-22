@@ -19,8 +19,10 @@ export function memoryJar(): CookieJar & {
       const c = all.get(name);
       return c ? { value: c.value } : undefined;
     },
+    // Like a browser: a cookie set with Max-Age=0 is removed.
     set: (name, value, options) => {
-      all.set(name, { value, options });
+      if (options.maxAge === 0) all.delete(name);
+      else all.set(name, { value, options });
     },
     delete: (name) => {
       all.delete(name);

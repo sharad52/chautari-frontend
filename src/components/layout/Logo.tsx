@@ -11,7 +11,7 @@ export function Logo({ t }: { t: Dictionary }) {
       className="inline-flex min-h-11 items-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600 sm:gap-2.5"
     >
       <BrandMark className="size-10 ring-1 ring-stone-300 sm:size-11" />
-      <Wordmark t={t} className="text-[0.95rem] sm:text-xl" />
+      <Wordmark t={t} className="text-[0.95rem] max-xs:hidden sm:text-xl" />
     </Link>
   );
 }

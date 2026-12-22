@@ -1,7 +1,7 @@
 import 'server-only';
 import type { z } from 'zod';
 import { problemSchema } from '@/lib/schemas';
-import { BackendError, codeForStatus } from '../errors';
+import { BackendError, codeForStatus, isBackendError } from '../errors';
 import type { CallContext } from '../types';
 
 export type FetchImpl = (input: string, init: RequestInit) => Promise<Response>;
@@ -129,7 +129,7 @@ export function createHttpClient(options: HttpClientOptions) {
     try {
       return await call(schema, spec);
     } catch (e) {
-      if (e instanceof BackendError && e.status === 404) return null;
+      if (isBackendError(e) && e.status === 404) return null;
       throw e;
     }
   }

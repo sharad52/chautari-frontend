@@ -142,6 +142,16 @@ describe('proxyDecision', () => {
 
   it('marks /admin as private and leaves public pages alone', () => {
     expect(proxyDecision('/admin/login', '', none)).toMatchObject({ admin: true, dynamic: true });
-    expect(proxyDecision('/destinations', '', none)).toEqual({ admin: false, dynamic: false });
+    expect(proxyDecision('/destinations', '', none)).toEqual({
+      admin: false,
+      dynamic: false,
+      noReferrer: false,
+    });
+  });
+
+  it('sends no Referer from the pages whose links carry a token', () => {
+    expect(proxyDecision('/verify-email', '', none).noReferrer).toBe(true);
+    expect(proxyDecision('/reset-password', '', none).noReferrer).toBe(true);
+    expect(proxyDecision('/login', '', none).noReferrer).toBe(false);
   });
 });

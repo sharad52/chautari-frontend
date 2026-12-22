@@ -1,5 +1,6 @@
 import { PrayerFlags } from '@/components/brand/PrayerFlags';
 import type { Dictionary } from '@/i18n';
+import { AccountMenu } from './AccountMenu';
 import { Logo } from './Logo';
 import { MobileNav } from './MobileNav';
 import { getLookupItem, getSectionItems } from './navItems';
@@ -47,16 +48,19 @@ export function Header({ t, footerNavId }: HeaderProps) {
           </ul>
         </nav>
 
-        <MobileNav
-          items={[...sections, lookup]}
-          fallbackHref={`#${footerNavId}`}
-          labels={{
-            menu: t.nav.menu,
-            openMenu: t.nav.openMenu,
-            closeMenu: t.nav.closeMenu,
-            nav: t.nav.label,
-          }}
-        />
+        <div className="flex items-center gap-2 lg:ml-2">
+          <AccountMenu />
+          <MobileNav
+            items={[...sections, lookup]}
+            fallbackHref={`#${footerNavId}`}
+            labels={{
+              menu: t.nav.menu,
+              openMenu: t.nav.openMenu,
+              closeMenu: t.nav.closeMenu,
+              nav: t.nav.label,
+            }}
+          />
+        </div>
       </div>
     </header>
   );

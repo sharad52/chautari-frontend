@@ -88,15 +88,20 @@ export function readSession(
   return { ...(access ? { access } : {}), ...(refresh ? { refresh } : {}) };
 }
 
-export function clearSession(
-  jar: CookieJar,
-  kind: SessionKind,
-  env: Pick<CookieEnv, 'isProduction'>,
-): void {
+/**
+ * Removes a cookie by setting it again, empty and already expired, with the
+ * attributes it was set with. Browsers ignore a deletion of a __Host- cookie
+ * that lacks Secure and Path=/, which a plain delete would send.
+ */
+function expire(jar: CookieJar, name: string, kind: CookieKind, env: CookieEnv): void {
+  jar.set(name, '', cookieOptions(kind, 0, env));
+}
+
+export function clearSession(jar: CookieJar, kind: SessionKind, env: CookieEnv): void {
   const names = cookieNames(env.isProduction)[kind];
-  jar.delete(names.access);
-  jar.delete(names.refresh);
-  if (kind === 'admin') jar.delete(cookieNames(env.isProduction).admin.mfa);
+  expire(jar, names.access, kind, env);
+  expire(jar, names.refresh, kind, env);
+  if (kind === 'admin') expire(jar, cookieNames(env.isProduction).admin.mfa, 'mfa', env);
 }
 
 /** The token between the password step and the TOTP step of admin login. */
@@ -121,6 +126,6 @@ export function readMfaPending(
   return present(jar.get(cookieNames(env.isProduction).admin.mfa));
 }
 
-export function clearMfaPending(jar: CookieJar, env: Pick<CookieEnv, 'isProduction'>): void {
-  jar.delete(cookieNames(env.isProduction).admin.mfa);
+export function clearMfaPending(jar: CookieJar, env: CookieEnv): void {
+  expire(jar, cookieNames(env.isProduction).admin.mfa, 'mfa', env);
 }

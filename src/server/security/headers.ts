@@ -85,6 +85,8 @@ const DYNAMIC_AREAS = [
 ];
 const VISITOR_AREAS = ['/account', '/booking'];
 const ADMIN_PUBLIC = ['/admin/login', '/admin/auth'];
+/** Pages opened from emailed links whose fragment holds a token. */
+const TOKEN_PAGES = ['/verify-email', '/reset-password'];
 
 export const isDynamicArea = (pathname: string) => DYNAMIC_AREAS.some((p) => isUnder(pathname, p));
 
@@ -95,6 +97,8 @@ export interface ProxyDecision {
   dynamic: boolean;
   /** noindex and no-store. */
   admin: boolean;
+  /** Referrer-Policy: no-referrer. */
+  noReferrer: boolean;
 }
 
 /**
@@ -107,7 +111,11 @@ export function proxyDecision(
   present: { visitor: boolean; admin: boolean },
 ): ProxyDecision {
   const admin = isUnder(pathname, '/admin');
-  const decision: ProxyDecision = { admin, dynamic: isDynamicArea(pathname) };
+  const decision: ProxyDecision = {
+    admin,
+    dynamic: isDynamicArea(pathname),
+    noReferrer: TOKEN_PAGES.some((p) => isUnder(pathname, p)),
+  };
   const returnTo = encodeURIComponent(`${pathname}${search}`);
   if (admin && !ADMIN_PUBLIC.some((p) => isUnder(pathname, p)) && !present.admin) {
     decision.redirect = `/admin/login?returnTo=${returnTo}`;
