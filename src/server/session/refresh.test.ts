@@ -58,7 +58,9 @@ describe('handleRefresh', () => {
     visitorRefresh.mockRejectedValue(new BackendError(401, 'unauthorized'));
     const res = await handleRefresh(req('/auth/refresh?returnTo=%2Faccount'), 'visitor');
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('http://localhost:3000/login?returnTo=%2Faccount');
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/login?returnTo=%2Faccount&reason=expired',
+    );
     expect(jar.get('hst_v_at')).toBeUndefined();
     expect(jar.get('hst_v_rt')).toBeUndefined();
   });
@@ -85,7 +87,7 @@ describe('handleRefresh', () => {
       'admin',
     );
     expect(failed.headers.get('location')).toBe(
-      'http://localhost:3000/admin/login?returnTo=%2Fadmin%2Fmedia',
+      'http://localhost:3000/admin/login?returnTo=%2Fadmin%2Fmedia&reason=expired',
     );
     expect(jar.get('hst_a_rt')).toBeUndefined();
     expect(jar.get('hst_v_rt')?.value).toBe('visitor-refresh');

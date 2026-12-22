@@ -56,6 +56,7 @@ export async function handleRefresh(request: Request, kind: SessionKind): Promis
   } catch (e) {
     if (!isAuthRejection(e)) throw e;
     clearSession(jar, kind, env);
-    return seeOther(toLogin, env.siteUrl);
+    // There was a session and it ended: the login page says so.
+    return seeOther(`${toLogin}&reason=expired`, env.siteUrl);
   }
 }
