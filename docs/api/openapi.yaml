@@ -1,0 +1,3570 @@
+openapi: 3.1.0
+info:
+  title: chautari-backend API
+  version: 1.0.0-draft
+  summary: Contract between the himalayanstoriestrek Next.js server and chautari-backend.
+  description: |
+    Approved 2026-12-22 with docs/architecture/auth-and-admin.md.
+
+    Only the Next.js server calls this API. Browsers never do: every request
+    except provider webhooks carries the `X-BFF-Key` header, and CORS is off.
+
+    Conventions
+    - JSON in and out. Dates of travel are `YYYY-MM-DD` in Nepal time; timestamps are ISO 8601 UTC.
+    - Money is `{ amount, currency }` with `amount` in integer minor units. Never converted.
+    - Lists take `page` (from 1), `pageSize` (1-100, default 20), `q` (search) and
+      `sort` (`field` or `-field`, from the list each endpoint gives).
+    - Errors are always `application/problem+json` with the `Problem` schema.
+    - Public endpoints return `published` content only.
+    - Admin endpoints require an access token with audience `admin` and role
+      `superadmin`. A visitor token gets 403.
+    - Updates send the `version` they read. A stale version gets 409 `version_conflict`.
+    - There is no superadmin signup endpoint. Superadmins are created by a backend CLI command.
+servers:
+  - url: https://api.example.com/api/v1
+    description: Placeholder. The real host is server-side config (BACKEND_URL) and never public.
+security:
+  - bffKey: []
+tags:
+  - name: Visitor auth
+  - name: Admin auth
+  - name: Public
+  - name: Bookings
+  - name: Payments
+  - name: Admin content
+  - name: Admin sales
+  - name: Admin system
+
+paths:
+  # ---------------------------------------------------------------- visitor auth
+  /auth/signup:
+    post:
+      tags: [Visitor auth]
+      summary: Create a visitor account. Always 202, whether or not the email is known.
+      operationId: signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignupRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/verify-email:
+    post:
+      tags: [Visitor auth]
+      summary: Confirm an email address with the token from the email (sent by the page from the URL fragment).
+      operationId: verifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: Verified and signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisitorSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/resend-verification:
+    post:
+      tags: [Visitor auth]
+      summary: Send the verification email again. Always 202.
+      operationId: resendVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/login:
+    post:
+      tags: [Visitor auth]
+      summary: Log in. 401 `invalid_credentials` for any wrong email, password or unverified account.
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisitorSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/refresh:
+    post:
+      tags: [Visitor auth]
+      summary: Rotate the refresh token. Reuse outside the 30 s grace window revokes the family.
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: New token pair.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/logout:
+    post:
+      tags: [Visitor auth]
+      summary: Revoke this session family.
+      operationId: logout
+      security: [{ bffKey: [], visitorBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '204': { description: Logged out. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout-all:
+    post:
+      tags: [Visitor auth]
+      summary: Revoke every session of this visitor.
+      operationId: logoutAll
+      security: [{ bffKey: [], visitorBearer: [] }]
+      responses:
+        '204': { description: Logged out everywhere. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/forgot-password:
+    post:
+      tags: [Visitor auth]
+      summary: Email a reset link if the account exists. Always 202.
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/reset-password:
+    post:
+      tags: [Visitor auth]
+      summary: Set a new password with a reset token. Revokes all sessions.
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetPasswordRequest' }
+      responses:
+        '204': { description: Password changed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/me:
+    get:
+      tags: [Visitor auth]
+      summary: The signed-in visitor.
+      operationId: getMe
+      security: [{ bffKey: [], visitorBearer: [] }]
+      responses:
+        '200':
+          description: Visitor.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Visitor' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Visitor auth]
+      summary: Update the visitor's profile.
+      operationId: updateMe
+      security: [{ bffKey: [], visitorBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VisitorProfileUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Visitor' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Visitor auth]
+      summary: Delete the account. Anonymises the visitor and keeps bookings for accounting.
+      operationId: deleteMe
+      security: [{ bffKey: [], visitorBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordConfirm' }
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/change-password:
+    post:
+      tags: [Visitor auth]
+      summary: Change the password. Revokes the other sessions.
+      operationId: changePassword
+      security: [{ bffKey: [], visitorBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+      responses:
+        '204': { description: Changed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  # ---------------------------------------------------------------- admin auth
+  /admin/auth/login:
+    post:
+      tags: [Admin auth]
+      summary: Check the password. Returns only a pending-MFA token, never a session.
+      operationId: adminLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminLoginRequest' }
+      responses:
+        '200':
+          description: Password accepted; MFA (or first enrolment) still needed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaChallenge' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/mfa/verify:
+    post:
+      tags: [Admin auth]
+      summary: Exchange the pending-MFA token and a TOTP or recovery code for a session.
+      operationId: adminMfaVerify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MfaVerifyRequest' }
+      responses:
+        '200':
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/mfa/enrol:
+    post:
+      tags: [Admin auth]
+      summary: First login only. Start TOTP enrolment with the pending-MFA token.
+      operationId: adminMfaEnrolStart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MfaTokenRequest' }
+      responses:
+        '200':
+          description: Secret to show as a QR code and a manual key.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaEnrolment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/mfa/enrol/confirm:
+    post:
+      tags: [Admin auth]
+      summary: Confirm enrolment with a first code. Returns the session and the recovery codes, once.
+      operationId: adminMfaEnrolConfirm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MfaEnrolConfirmRequest' }
+      responses:
+        '200':
+          description: Enrolled and signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaEnrolResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/refresh:
+    post:
+      tags: [Admin auth]
+      summary: Rotate the admin refresh token. Fails after 15 min idle or 8 h in total.
+      operationId: adminRefresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: New token pair.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/logout:
+    post:
+      tags: [Admin auth]
+      summary: Revoke this admin session.
+      operationId: adminLogout
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '204': { description: Logged out. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /admin/auth/me:
+    get:
+      tags: [Admin auth]
+      summary: The signed-in superadmin, with session limits for the idle warning.
+      operationId: adminMe
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Superadmin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminMe' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/auth/reauth:
+    post:
+      tags: [Admin auth]
+      summary: Confirm password or TOTP again before a sensitive action. Valid for 5 minutes.
+      operationId: adminReauth
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReauthRequest' }
+      responses:
+        '200':
+          description: Re-authenticated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReauthResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/password:
+    post:
+      tags: [Admin auth]
+      summary: Change the admin password (re-auth required). Revokes other sessions.
+      operationId: adminChangePassword
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+      responses:
+        '204': { description: Changed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/auth/mfa/recovery-codes:
+    post:
+      tags: [Admin auth]
+      summary: Replace the recovery codes (re-auth required). Shown once.
+      operationId: adminNewRecoveryCodes
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: New codes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecoveryCodes' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/auth/sessions:
+    get:
+      tags: [Admin auth]
+      summary: Active admin sessions.
+      operationId: adminListSessions
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Sessions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SessionInfo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/auth/sessions/{id}:
+    delete:
+      tags: [Admin auth]
+      summary: Revoke one admin session.
+      operationId: adminRevokeSession
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- public (published only)
+  /public/site-settings:
+    get:
+      tags: [Public]
+      summary: Published site settings.
+      operationId: publicSiteSettings
+      responses:
+        '200':
+          description: Settings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicSiteSettings' }
+  /public/homepage:
+    get:
+      tags: [Public]
+      summary: Visible homepage sections, in order.
+      operationId: publicHomepage
+      responses:
+        '200':
+          description: Sections.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HomepageSection' }
+  /public/regions:
+    get:
+      tags: [Public]
+      operationId: publicListRegions
+      responses:
+        '200':
+          description: Regions in order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Region' }
+  /public/destinations:
+    get:
+      tags: [Public]
+      summary: 'Published destinations. Sort: popular, price-asc, price-desc, days-asc, days-desc, name.'
+      operationId: publicListDestinations
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - name: sort
+          in: query
+          schema: { type: string, enum: [popular, price-asc, price-desc, days-asc, days-desc, name], default: popular }
+        - { name: region, in: query, schema: { $ref: '#/components/schemas/Slug' } }
+        - { name: difficulty, in: query, schema: { $ref: '#/components/schemas/Difficulty' } }
+        - { name: minDays, in: query, schema: { type: integer, minimum: 1, maximum: 60 } }
+        - { name: maxDays, in: query, schema: { type: integer, minimum: 1, maximum: 60 } }
+        - { name: budgetMax, in: query, description: Major units, schema: { type: integer, minimum: 1 } }
+        - { name: currency, in: query, schema: { $ref: '#/components/schemas/Currency' } }
+      responses:
+        '200':
+          description: Destinations.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicDestinationPage' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /public/destinations/{slug}:
+    get:
+      tags: [Public]
+      operationId: publicGetDestination
+      parameters: [{ $ref: '#/components/parameters/SlugPath' }]
+      responses:
+        '200':
+          description: Destination with region, packages and guides.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicDestinationDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/packages:
+    get:
+      tags: [Public]
+      summary: 'Published packages, soonest bookable departure first. Sort: next-departure, price-asc, price-desc, days-asc, title.'
+      operationId: publicListPackages
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - name: sort
+          in: query
+          schema: { type: string, enum: [next-departure, price-asc, price-desc, days-asc, title], default: next-departure }
+        - { name: destination, in: query, schema: { $ref: '#/components/schemas/Slug' } }
+        - { name: region, in: query, schema: { $ref: '#/components/schemas/Slug' } }
+      responses:
+        '200':
+          description: Packages.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicPackagePage' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /public/packages/{slug}:
+    get:
+      tags: [Public]
+      operationId: publicGetPackage
+      parameters: [{ $ref: '#/components/parameters/SlugPath' }]
+      responses:
+        '200':
+          description: Package with destination, region, route, guides and departures.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicPackageDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/guides:
+    get:
+      tags: [Public]
+      summary: 'Published guides. Sort: name, -yearsExperience.'
+      operationId: publicListGuides
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - name: sort
+          in: query
+          schema: { type: string, enum: [name, -yearsExperience], default: name }
+        - { name: destination, in: query, schema: { $ref: '#/components/schemas/Slug' } }
+        - { name: language, in: query, schema: { $ref: '#/components/schemas/LanguageCode' } }
+      responses:
+        '200':
+          description: Guides.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicGuidePage' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /public/guides/{slug}:
+    get:
+      tags: [Public]
+      operationId: publicGetGuide
+      parameters: [{ $ref: '#/components/parameters/SlugPath' }]
+      responses:
+        '200':
+          description: Guide with destinations and packages. Never includes licence number or contact.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicGuideDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/pages/{slug}:
+    get:
+      tags: [Public]
+      operationId: publicGetPage
+      parameters: [{ $ref: '#/components/parameters/SlugPath' }]
+      responses:
+        '200':
+          description: Page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicPage' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/faqs:
+    get:
+      tags: [Public]
+      operationId: publicListFaqs
+      parameters:
+        - { name: scope, in: query, schema: { type: string, enum: [general, destination, package], default: general } }
+        - { name: slug, in: query, description: Destination or package slug when scope is not general, schema: { $ref: '#/components/schemas/Slug' } }
+      responses:
+        '200':
+          description: FAQs in order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PublicFaq' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /public/testimonials:
+    get:
+      tags: [Public]
+      operationId: publicListTestimonials
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: destination, in: query, schema: { $ref: '#/components/schemas/Slug' } }
+      responses:
+        '200':
+          description: Testimonials, newest trip first.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicTestimonialPage' }
+  /public/sitemap:
+    get:
+      tags: [Public]
+      summary: Every published slug, for the sitemap and generateStaticParams.
+      operationId: publicSitemap
+      responses:
+        '200':
+          description: Slugs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sitemap' }
+
+  # ---------------------------------------------------------------- bookings (visitor)
+  /bookings/quote:
+    post:
+      tags: [Bookings]
+      summary: Price a trip on the server. The client never sends a price.
+      operationId: createQuote
+      security: [{ bffKey: [], visitorBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuoteRequest' }
+      responses:
+        '201':
+          description: Quote, valid until expiresAt.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /bookings:
+    get:
+      tags: [Bookings]
+      summary: 'The signed-in visitor''s bookings. Sort: -createdAt, departureDate.'
+      operationId: listMyBookings
+      security: [{ bffKey: [], visitorBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          schema: { type: string, enum: [-createdAt, departureDate], default: -createdAt }
+      responses:
+        '200':
+          description: Bookings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Bookings]
+      summary: Book from a quote. Same Idempotency-Key and body return the same booking.
+      operationId: createBooking
+      security: [{ bffKey: [], visitorBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBookingRequest' }
+      responses:
+        '201':
+          description: Booking, pending payment, seats held until holdExpiresAt.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /bookings/{bookingNumber}:
+    get:
+      tags: [Bookings]
+      summary: One of the visitor's own bookings, with its payments. 404 for anyone else's.
+      operationId: getMyBooking
+      security: [{ bffKey: [], visitorBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/BookingNumber' }]
+      responses:
+        '200':
+          description: Booking.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /bookings/{bookingNumber}/cancel:
+    post:
+      tags: [Bookings]
+      summary: Cancel an unpaid booking (pending_payment). Releases the seats.
+      operationId: cancelMyBooking
+      security: [{ bffKey: [], visitorBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/BookingNumber' }]
+      responses:
+        '200':
+          description: Cancelled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /bookings/{bookingNumber}/cancellation-request:
+    post:
+      tags: [Bookings]
+      summary: Ask to cancel a paid booking. The admin decides.
+      operationId: requestCancellation
+      security: [{ bffKey: [], visitorBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/BookingNumber' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancellationRequestInput' }
+      responses:
+        '200':
+          description: Request recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  # ---------------------------------------------------------------- payments
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Start a hosted checkout for the booking's stored total.
+      operationId: createPayment
+      security: [{ bffKey: [], visitorBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePaymentRequest' }
+      responses:
+        '201':
+          description: Payment initiated. Redirect the browser to redirectUrl.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentStart' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /payments/{id}/return:
+    post:
+      tags: [Payments]
+      summary: Record the provider's return redirect. Not proof of payment; may trigger a server-to-server lookup.
+      operationId: recordPaymentReturn
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: { type: string, maxLength: 500 }
+              maxProperties: 20
+      responses:
+        '200':
+          description: Current payment status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentStatus' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /payments/webhooks/{provider}:
+    post:
+      tags: [Payments]
+      summary: Provider webhook. Called by the provider, never by Next.js. Signature-verified and idempotent.
+      operationId: paymentWebhook
+      security: []
+      parameters:
+        - { name: provider, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]{2,30}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '204': { description: Accepted (also for duplicates). }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ---------------------------------------------------------------- admin: dashboard
+  /admin/dashboard:
+    get:
+      tags: [Admin system]
+      operationId: adminDashboard
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: What needs the owner's attention.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- admin: destinations
+  /admin/destinations:
+    get:
+      tags: [Admin content]
+      summary: 'Sort: name, -updatedAt, popularity, -popularity.'
+      operationId: adminListDestinations
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - name: sort
+          in: query
+          schema: { type: string, enum: [name, -updatedAt, popularity, -popularity], default: -updatedAt }
+        - { name: regionId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: difficulty, in: query, schema: { $ref: '#/components/schemas/Difficulty' } }
+      responses:
+        '200':
+          description: Destinations.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestinationPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [Admin content]
+      summary: Create a draft.
+      operationId: adminCreateDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DestinationInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/destinations/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Destination, any status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DestinationUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      summary: Delete a never-published item with no dependants (re-auth). Otherwise 409 in_use; archive instead.
+      operationId: adminDeleteDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/destinations/{id}/publish:
+    post:
+      tags: [Admin content]
+      operationId: adminPublishDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: Published.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/destinations/{id}/unpublish:
+    post:
+      tags: [Admin content]
+      operationId: adminUnpublishDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: Back to draft.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/destinations/{id}/archive:
+    post:
+      tags: [Admin content]
+      operationId: adminArchiveDestination
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: Archived.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # Routes, guides, packages, pages, FAQs and testimonials follow the destination
+  # pattern exactly: list (GET), create (POST), get / update / delete by id, and
+  # publish, unpublish, archive. Their list filters and sorts are given here.
+  /admin/routes:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: status, destinationId. Sort: name, -updatedAt.'
+      operationId: adminListRoutes
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - { name: sort, in: query, schema: { type: string, enum: [name, -updatedAt], default: -updatedAt } }
+        - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+      responses:
+        '200':
+          description: Routes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminRoutePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreateRoute
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminRoute' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/routes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetRoute
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Route.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminRoute' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateRoute
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminRoute' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      operationId: adminDeleteRoute
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/routes/{id}/{action}:
+    post:
+      tags: [Admin content]
+      summary: Publish, unpublish or archive a route.
+      operationId: adminRouteStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/StatusAction'
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminRoute' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/guides:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: status, destinationId, language. Sort: name, -updatedAt.'
+      operationId: adminListGuides
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - { name: sort, in: query, schema: { type: string, enum: [name, -updatedAt], default: -updatedAt } }
+        - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: language, in: query, schema: { $ref: '#/components/schemas/LanguageCode' } }
+      responses:
+        '200':
+          description: Guides.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGuidePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreateGuide
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuideInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGuide' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/guides/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetGuide
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Guide, including admin-only fields.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGuide' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateGuide
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuideUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGuide' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      operationId: adminDeleteGuide
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/guides/{id}/{action}:
+    post:
+      tags: [Admin content]
+      operationId: adminGuideStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/StatusAction'
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGuide' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/packages:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: status, destinationId, guideId. Sort: title, -updatedAt, price.'
+      operationId: adminListPackages
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - { name: sort, in: query, schema: { type: string, enum: [title, -updatedAt, price], default: -updatedAt } }
+        - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: guideId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+      responses:
+        '200':
+          description: Packages.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPackagePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreatePackage
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PackageInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPackage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/packages/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetPackage
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Package.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPackage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdatePackage
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PackageUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPackage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      operationId: adminDeletePackage
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/packages/{id}/{action}:
+    post:
+      tags: [Admin content]
+      operationId: adminPackageStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/StatusAction'
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPackage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/packages/{id}/departures:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminListDepartures
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Every departure of the package, by date.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminDeparture' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreateDeparture
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DepartureInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDeparture' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/departures/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateDeparture
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DepartureUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDeparture' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      summary: Delete a departure without bookings. Otherwise 409 in_use; cancel it instead.
+      operationId: adminDeleteDeparture
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/pages:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: status. Sort: title, -updatedAt.'
+      operationId: adminListPages
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - { name: sort, in: query, schema: { type: string, enum: [title, -updatedAt], default: -updatedAt } }
+      responses:
+        '200':
+          description: Pages.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPagePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreatePage
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PageInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/pages/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetPage
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdatePage
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PageUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      operationId: adminDeletePage
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/pages/{id}/{action}:
+    post:
+      tags: [Admin content]
+      operationId: adminPageStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/StatusAction'
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/faqs:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: status, category, scope. Sort: position, -updatedAt.'
+      operationId: adminListFaqs
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - { name: sort, in: query, schema: { type: string, enum: [position, -updatedAt], default: position } }
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/FaqCategory' } }
+        - { name: scope, in: query, schema: { type: string, enum: [general, destination, package] } }
+      responses:
+        '200':
+          description: FAQs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFaqPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreateFaq
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FaqInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFaq' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/faqs/order:
+    put:
+      tags: [Admin content]
+      operationId: adminReorderFaqs
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderRequest' }
+      responses:
+        '204': { description: Reordered. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/faqs/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetFaq
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: FAQ.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFaq' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateFaq
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FaqUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFaq' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      operationId: adminDeleteFaq
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/faqs/{id}/{action}:
+    post:
+      tags: [Admin content]
+      operationId: adminFaqStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/StatusAction'
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFaq' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/testimonials:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: status, destinationId. Sort: -tripMonth, -updatedAt.'
+      operationId: adminListTestimonials
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/StatusFilter'
+        - { name: sort, in: query, schema: { type: string, enum: [-tripMonth, -updatedAt], default: -updatedAt } }
+        - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+      responses:
+        '200':
+          description: Testimonials.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTestimonialPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      operationId: adminCreateTestimonial
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TestimonialInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTestimonial' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/testimonials/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetTestimonial
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Testimonial.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTestimonial' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateTestimonial
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TestimonialUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTestimonial' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      operationId: adminDeleteTestimonial
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/testimonials/{id}/{action}:
+    post:
+      tags: [Admin content]
+      operationId: adminTestimonialStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/StatusAction'
+      requestBody: { $ref: '#/components/requestBodies/VersionBody' }
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTestimonial' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  # ---------------------------------------------------------------- admin: homepage, media, settings
+  /admin/homepage:
+    get:
+      tags: [Admin content]
+      summary: Every homepage section (the fixed set), visible or not.
+      operationId: adminGetHomepage
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Sections in order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminHomepageSection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/homepage/sections/{type}:
+    patch:
+      tags: [Admin content]
+      summary: Edit one section's data. Sections cannot be added or deleted.
+      operationId: adminUpdateHomepageSection
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - { name: type, in: path, required: true, schema: { $ref: '#/components/schemas/HomepageSectionType' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HomepageSectionUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminHomepageSection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/homepage/order:
+    put:
+      tags: [Admin content]
+      summary: Set the order and visibility of every section. The hero stays first and visible.
+      operationId: adminOrderHomepage
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HomepageOrderRequest' }
+      responses:
+        '204': { description: Saved. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/media:
+    get:
+      tags: [Admin content]
+      summary: 'Filters: unused. Sort: -createdAt, filename.'
+      operationId: adminListMedia
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - { name: sort, in: query, schema: { type: string, enum: [-createdAt, filename], default: -createdAt } }
+        - { name: unused, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Media.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin content]
+      summary: Upload an image. The backend checks the real content and re-encodes it.
+      operationId: adminUploadMedia
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/MediaUpload' }
+      responses:
+        '201':
+          description: Stored (or the existing item for a duplicate).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Media' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /admin/media/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Admin content]
+      operationId: adminGetMedia
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Media with where it is used.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Media' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin content]
+      operationId: adminUpdateMedia
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MediaUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Media' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Admin content]
+      summary: Delete unused media (re-auth). 409 in_use otherwise.
+      operationId: adminDeleteMedia
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/site-settings:
+    get:
+      tags: [Admin system]
+      operationId: adminGetSiteSettings
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: Settings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSiteSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Admin system]
+      summary: Replace the settings. Live at once.
+      operationId: adminPutSiteSettings
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteSettingsUpdate' }
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSiteSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  # ---------------------------------------------------------------- admin: sales
+  /admin/bookings:
+    get:
+      tags: [Admin sales]
+      summary: 'Search: booking number, lead traveller name or email. Sort: -createdAt, departureDate.'
+      operationId: adminListBookings
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - { name: sort, in: query, schema: { type: string, enum: [-createdAt, departureDate], default: -createdAt } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/BookingStatus' } }
+        - { name: packageId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: departureFrom, in: query, schema: { $ref: '#/components/schemas/DateOnly' } }
+        - { name: departureTo, in: query, schema: { $ref: '#/components/schemas/DateOnly' } }
+      responses:
+        '200':
+          description: Bookings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminBookingPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/bookings/{id}:
+    get:
+      tags: [Admin sales]
+      operationId: adminGetBooking
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Booking with payments and allowed status changes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminBooking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/bookings/{id}/status:
+    post:
+      tags: [Admin sales]
+      summary: Move the booking along an allowed transition. Cancelling a confirmed booking needs re-auth.
+      operationId: adminChangeBookingStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingStatusChange' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminBooking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/payments:
+    get:
+      tags: [Admin sales]
+      summary: 'Read only. Sort: -createdAt.'
+      operationId: adminListPayments
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - { name: sort, in: query, schema: { type: string, enum: [-createdAt], default: -createdAt } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PaymentStatusValue' } }
+      responses:
+        '200':
+          description: Payments.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/payments/{id}:
+    get:
+      tags: [Admin sales]
+      operationId: adminGetPayment
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Payment.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/visitors:
+    get:
+      tags: [Admin sales]
+      summary: 'Minimal personal data. Search: name, email. Sort: -createdAt, fullName.'
+      operationId: adminListVisitors
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - { name: sort, in: query, schema: { type: string, enum: [-createdAt, fullName], default: -createdAt } }
+        - { name: status, in: query, schema: { type: string, enum: [active, disabled] } }
+      responses:
+        '200':
+          description: Visitors.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVisitorPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/visitors/{id}:
+    get:
+      tags: [Admin sales]
+      operationId: adminGetVisitor
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Visitor with booking numbers.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVisitorDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/visitors/{id}/{action}:
+    post:
+      tags: [Admin sales]
+      summary: Disable (re-auth; revokes sessions) or enable a visitor.
+      operationId: adminVisitorStatus
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - { name: action, in: path, required: true, schema: { type: string, enum: [disable, enable] } }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVisitorSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/audit-logs:
+    get:
+      tags: [Admin system]
+      summary: 'Filters: actorType, action, entityType, from, to. Sort: -at.'
+      operationId: adminListAuditLogs
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - { name: sort, in: query, schema: { type: string, enum: [-at], default: -at } }
+        - { name: actorType, in: query, schema: { type: string, enum: [admin, visitor, system] } }
+        - { name: action, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: entityType, in: query, schema: { type: string, maxLength: 40 } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Entries.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditLogPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/audit-logs/{id}:
+    get:
+      tags: [Admin system]
+      operationId: adminGetAuditLog
+      security: [{ bffKey: [], adminBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Entry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditLog' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bffKey:
+      type: apiKey
+      in: header
+      name: X-BFF-Key
+      description: Shared secret known only to the Next.js server. Requests without it get 401.
+    visitorBearer:
+      type: http
+      scheme: bearer
+      description: Opaque access token with audience `visitor`.
+    adminBearer:
+      type: http
+      scheme: bearer
+      description: Opaque access token with audience `admin` and role `superadmin`. Visitor tokens get 403.
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string, minLength: 1, maxLength: 100 }
+    StatusFilter:
+      name: status
+      in: query
+      schema: { $ref: '#/components/schemas/ContentStatus' }
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Uuid' }
+    SlugPath:
+      name: slug
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Slug' }
+    BookingNumber:
+      name: bookingNumber
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/BookingNumber' }
+    StatusAction:
+      name: action
+      in: path
+      required: true
+      schema: { type: string, enum: [publish, unpublish, archive] }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+
+  requestBodies:
+    VersionBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [version]
+            properties:
+              version: { $ref: '#/components/schemas/Version' }
+
+  headers:
+    RetryAfter:
+      description: Seconds to wait.
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    Accepted:
+      description: Accepted. The same answer whether or not the account exists.
+    Unauthorized:
+      description: Not signed in, token expired or invalid, wrong credentials, or missing BFF key.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Signed in but not allowed (wrong audience or role, or re-auth needed).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Not found, or not yours.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: version_conflict, in_use, slug_taken, sold_out, not_enough_seats, quote_expired, departure_cancelled or invalid_state.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ValidationFailed:
+      description: Input failed validation. `fields` lists each problem.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooLarge:
+      description: Upload too large.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: Too many requests. Wait `Retry-After` seconds.
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    # ------------------------------------------------------------ primitives
+    Uuid: { type: string, format: uuid }
+    Slug:
+      type: string
+      minLength: 3
+      maxLength: 80
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+    Version: { type: integer, minimum: 1 }
+    DateOnly:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+      description: YYYY-MM-DD in Nepal time.
+    YearMonth: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+    Timestamp: { type: string, format: date-time }
+    Currency: { type: string, enum: [NPR, USD] }
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: integer, minimum: 0, description: Minor units (paisa, cents). }
+        currency: { $ref: '#/components/schemas/Currency' }
+    ContentStatus: { type: string, enum: [draft, published, archived] }
+    Difficulty: { type: string, enum: [easy, moderate, challenging, strenuous] }
+    Season: { type: string, enum: [spring, summer, autumn, winter] }
+    LanguageCode: { type: string, pattern: '^[a-z]{2}$', description: ISO 639-1 }
+    CountryCode: { type: string, pattern: '^[A-Z]{2}$', description: ISO 3166-1 alpha-2 }
+    Email: { type: string, format: email, maxLength: 254 }
+    Phone: { type: string, pattern: '^\+[1-9]\d{6,14}$', description: E.164 }
+    SafeUrl:
+      type: string
+      maxLength: 500
+      description: https URL or internal path (starts with `/`, not `//` or `/\`). Any other scheme is rejected.
+    HttpsUrl: { type: string, maxLength: 500, pattern: '^https://' }
+    InternalPath: { type: string, maxLength: 300, pattern: '^/(?![/\\])' }
+    RichText:
+      type: string
+      description: Restricted Markdown (paragraphs, ## and ###, bold, italic, lists, links). No raw HTML.
+    Password: { type: string, minLength: 12, maxLength: 128 }
+    BookingNumber: { type: string, pattern: '^HST-[A-HJ-NP-Z2-9]{6}$' }
+    ImageRef:
+      type: object
+      required: [mediaId, alt]
+      properties:
+        mediaId: { $ref: '#/components/schemas/Uuid' }
+        alt: { type: string, minLength: 5, maxLength: 200 }
+    PublicImage:
+      type: object
+      required: [url, alt, width, height]
+      properties:
+        url: { type: string }
+        alt: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        blurDataUrl: { type: [string, 'null'] }
+        credit: { oneOf: [{ $ref: '#/components/schemas/Credit' }, { type: 'null' }] }
+    Credit:
+      type: object
+      required: [author, license]
+      properties:
+        author: { type: string, maxLength: 100 }
+        license: { type: string, maxLength: 60 }
+        licenseUrl: { $ref: '#/components/schemas/HttpsUrl' }
+        sourceUrl: { $ref: '#/components/schemas/HttpsUrl' }
+    Seo:
+      type: object
+      properties:
+        title: { type: string, maxLength: 60 }
+        description: { type: string, maxLength: 160 }
+        ogImageId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+    Link:
+      type: object
+      required: [label, href]
+      properties:
+        label: { type: string, minLength: 2, maxLength: 30 }
+        href: { $ref: '#/components/schemas/SafeUrl' }
+
+    # ------------------------------------------------------------ errors, pages
+    Problem:
+      type: object
+      required: [type, title, status, code, requestId]
+      properties:
+        type: { type: string, description: 'URI, e.g. https://errors.himalayanstoriestrek/version_conflict' }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          enum:
+            - unauthorized
+            - invalid_credentials
+            - invalid_mfa_code
+            - session_expired
+            - reauth_required
+            - forbidden
+            - not_found
+            - validation
+            - unpublished_dependency
+            - version_conflict
+            - in_use
+            - slug_taken
+            - sold_out
+            - not_enough_seats
+            - quote_expired
+            - departure_cancelled
+            - invalid_state
+            - rate_limited
+            - payload_too_large
+            - server
+        detail: { type: string }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+        requestId: { type: string }
+        retryAfter: { type: integer, minimum: 1 }
+        captchaRequired: { type: boolean }
+        current:
+          description: On version_conflict, the item as it is now, so the form can keep the user's input and show what changed.
+    FieldError:
+      type: object
+      required: [path, code, message]
+      properties:
+        path: { type: string, description: 'Dot path, e.g. days.2.altitudeM' }
+        code: { type: string }
+        message: { type: string }
+    PageMeta:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+    AdminMeta:
+      type: object
+      required: [id, status, version, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/ContentStatus' }
+        version: { $ref: '#/components/schemas/Version' }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        updatedAt: { $ref: '#/components/schemas/Timestamp' }
+        publishedAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        createdBy: { type: [string, 'null'] }
+        updatedBy: { type: [string, 'null'] }
+    OrderRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/Uuid' }
+
+    # ------------------------------------------------------------ catalog
+    Region:
+      type: object
+      required: [id, slug, name, summary, position]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string, minLength: 2, maxLength: 60 }
+        summary: { type: string, maxLength: 300 }
+        position: { type: integer, minimum: 0, maximum: 999 }
+    RouteDay:
+      type: object
+      required: [day, title, description, from, to, altitudeM, stay, meals, coords]
+      properties:
+        day: { type: integer, minimum: 1, maximum: 60 }
+        title: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: string, maxLength: 2000 }
+        from: { type: string, minLength: 2, maxLength: 80 }
+        to: { type: string, minLength: 2, maxLength: 80 }
+        altitudeM: { type: integer, minimum: 0, maximum: 8849 }
+        walkingHours: { type: [number, 'null'], minimum: 0, maximum: 14, multipleOf: 0.5 }
+        distanceKm: { type: [number, 'null'], minimum: 0, maximum: 60 }
+        stay: { type: string, enum: [teahouse, lodge, hotel, camp, none] }
+        meals:
+          type: array
+          uniqueItems: true
+          items: { type: string, enum: [breakfast, lunch, dinner] }
+        coords:
+          type: array
+          prefixItems:
+            - { type: number, minimum: 26.3, maximum: 30.5 }
+            - { type: number, minimum: 80.0, maximum: 88.3 }
+          minItems: 2
+          maxItems: 2
+    RouteInput:
+      type: object
+      required: [slug, name, destinationId, days]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string, minLength: 2, maxLength: 80 }
+        destinationId: { $ref: '#/components/schemas/Uuid' }
+        summary: { type: string, maxLength: 300 }
+        distanceKm: { type: [number, 'null'], minimum: 0, maximum: 500 }
+        days:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items: { $ref: '#/components/schemas/RouteDay' }
+    RouteUpdate:
+      allOf:
+        - $ref: '#/components/schemas/RouteInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminRoute:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/RouteInput'
+        - type: object
+          required: [durationDays]
+          properties:
+            durationDays: { type: integer }
+    AdminRoutePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminRoute' } }
+
+    DestinationInput:
+      type: object
+      required: [slug, name, regionId, summary, difficulty, typicalDays, maxAltitudeM, bestSeasons, startPoint, endPoint]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string, minLength: 2, maxLength: 80 }
+        regionId: { $ref: '#/components/schemas/Uuid' }
+        summary: { type: string, minLength: 20, maxLength: 300 }
+        description: { $ref: '#/components/schemas/RichText', maxLength: 10000 }
+        difficulty: { $ref: '#/components/schemas/Difficulty' }
+        typicalDays:
+          type: object
+          required: [min, max]
+          properties:
+            min: { type: integer, minimum: 1, maximum: 60 }
+            max: { type: integer, minimum: 1, maximum: 60 }
+        maxAltitudeM: { type: integer, minimum: 0, maximum: 8849 }
+        bestSeasons:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Season' }
+        permits:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 2, maxLength: 80 }
+        startPoint: { type: string, minLength: 2, maxLength: 80 }
+        endPoint: { type: string, minLength: 2, maxLength: 80 }
+        referenceRouteId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+        coverImage: { oneOf: [{ $ref: '#/components/schemas/ImageRef' }, { type: 'null' }] }
+        gallery:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/ImageRef' }
+        popularity: { type: integer, minimum: 0, maximum: 1000 }
+        seo: { $ref: '#/components/schemas/Seo' }
+    DestinationUpdate:
+      allOf:
+        - $ref: '#/components/schemas/DestinationInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminDestination:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/DestinationInput'
+        - type: object
+          properties:
+            fromPrice: { oneOf: [{ $ref: '#/components/schemas/Money' }, { type: 'null' }] }
+            packageCount: { type: integer }
+            bookingCount: { type: integer }
+    AdminDestinationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminDestination' } }
+    PublicDestination:
+      type: object
+      required: [id, slug, name, regionId, summary, description, difficulty, typicalDays, maxAltitudeM, bestSeasons, permits, startPoint, endPoint, route, fromPrice, popularity]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string }
+        regionId: { $ref: '#/components/schemas/Uuid' }
+        summary: { type: string }
+        description: { $ref: '#/components/schemas/RichText' }
+        difficulty: { $ref: '#/components/schemas/Difficulty' }
+        typicalDays:
+          type: object
+          required: [min, max]
+          properties:
+            min: { type: integer }
+            max: { type: integer }
+        maxAltitudeM: { type: integer }
+        bestSeasons: { type: array, items: { $ref: '#/components/schemas/Season' } }
+        permits: { type: array, items: { type: string } }
+        startPoint: { type: string }
+        endPoint: { type: string }
+        route:
+          type: array
+          description: Days of the reference route.
+          items: { $ref: '#/components/schemas/RouteDay' }
+        coverImage: { oneOf: [{ $ref: '#/components/schemas/PublicImage' }, { type: 'null' }] }
+        gallery: { type: array, items: { $ref: '#/components/schemas/PublicImage' } }
+        fromPrice: { oneOf: [{ $ref: '#/components/schemas/Money' }, { type: 'null' }] }
+        popularity: { type: integer }
+        seo: { $ref: '#/components/schemas/Seo' }
+    PublicDestinationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/PublicDestination' } }
+    PublicDestinationDetail:
+      allOf:
+        - $ref: '#/components/schemas/PublicDestination'
+        - type: object
+          required: [region, packages, guides]
+          properties:
+            region: { $ref: '#/components/schemas/Region' }
+            packages: { type: array, items: { $ref: '#/components/schemas/PublicPackageSummary' } }
+            guides: { type: array, items: { $ref: '#/components/schemas/PublicGuide' } }
+
+    GuideInput:
+      type: object
+      required: [slug, name, languages, yearsExperience, availability]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string, minLength: 2, maxLength: 80 }
+        photo: { oneOf: [{ $ref: '#/components/schemas/ImageRef' }, { type: 'null' }] }
+        bio: { type: string, maxLength: 2000 }
+        languages:
+          type: array
+          minItems: 1
+          maxItems: 10
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/LanguageCode' }
+        yearsExperience: { type: integer, minimum: 0, maximum: 60 }
+        destinationIds:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Uuid' }
+        availability: { type: string, enum: [available, limited, unavailable] }
+        availabilityNote: { type: string, maxLength: 200 }
+        licenceNumber: { type: [string, 'null'], minLength: 3, maxLength: 40, description: Admin only. }
+        contact:
+          type: object
+          description: Admin only.
+          properties:
+            phone: { $ref: '#/components/schemas/Phone' }
+            email: { $ref: '#/components/schemas/Email' }
+    GuideUpdate:
+      allOf:
+        - $ref: '#/components/schemas/GuideInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminGuide:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/GuideInput'
+    AdminGuidePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminGuide' } }
+    PublicGuide:
+      type: object
+      description: Never contains licenceNumber or contact.
+      additionalProperties: false
+      required: [id, slug, name, bio, languages, yearsExperience, destinationIds, availability]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string }
+        photo: { oneOf: [{ $ref: '#/components/schemas/PublicImage' }, { type: 'null' }] }
+        bio: { type: string }
+        languages: { type: array, items: { $ref: '#/components/schemas/LanguageCode' } }
+        yearsExperience: { type: integer }
+        destinationIds: { type: array, items: { $ref: '#/components/schemas/Uuid' } }
+        availability: { type: string, enum: [available, limited, unavailable] }
+        availabilityNote: { type: string }
+    PublicGuidePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/PublicGuide' } }
+    PublicGuideDetail:
+      allOf:
+        - $ref: '#/components/schemas/PublicGuide'
+        - type: object
+          required: [destinations, packages]
+          properties:
+            destinations: { type: array, items: { $ref: '#/components/schemas/PublicDestination' } }
+            packages: { type: array, items: { $ref: '#/components/schemas/PublicPackageSummary' } }
+
+    PackageInput:
+      type: object
+      required: [slug, title, destinationId, routeId, durationDays, pricePerPerson, groupSize]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        title: { type: string, minLength: 5, maxLength: 120 }
+        destinationId: { $ref: '#/components/schemas/Uuid' }
+        routeId: { $ref: '#/components/schemas/Uuid' }
+        guideIds:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          description: The first is the lead guide.
+          items: { $ref: '#/components/schemas/Uuid' }
+        durationDays: { type: integer, minimum: 1, maximum: 60 }
+        pricePerPerson:
+          allOf:
+            - $ref: '#/components/schemas/Money'
+            - type: object
+              properties:
+                amount: { type: integer, minimum: 1, maximum: 100000000 }
+        groupSize:
+          type: object
+          required: [min, max]
+          properties:
+            min: { type: integer, minimum: 1, maximum: 30 }
+            max: { type: integer, minimum: 1, maximum: 30 }
+        included: { type: array, maxItems: 30, items: { type: string, minLength: 2, maxLength: 200 } }
+        notIncluded: { type: array, maxItems: 30, items: { type: string, minLength: 2, maxLength: 200 } }
+        cancellationPolicy: { $ref: '#/components/schemas/RichText', maxLength: 3000 }
+        coverImage: { oneOf: [{ $ref: '#/components/schemas/ImageRef' }, { type: 'null' }] }
+        seo: { $ref: '#/components/schemas/Seo' }
+    PackageUpdate:
+      allOf:
+        - $ref: '#/components/schemas/PackageInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminPackage:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/PackageInput'
+        - type: object
+          properties:
+            nextDepartureDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
+            bookingCount: { type: integer }
+    AdminPackagePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminPackage' } }
+    PublicDeparture:
+      type: object
+      required: [id, packageId, startDate, seatsTotal, seatsLeft, status]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        packageId: { $ref: '#/components/schemas/Uuid' }
+        startDate: { $ref: '#/components/schemas/DateOnly' }
+        seatsTotal: { type: integer }
+        seatsLeft: { type: integer }
+        status:
+          type: string
+          enum: [open, sold_out, cancelled]
+          description: closed departures and departures with no seats left show as sold_out.
+    PublicPackage:
+      type: object
+      required: [id, slug, title, destinationId, routeId, guideIds, durationDays, pricePerPerson, groupSize, included, notIncluded, itinerary]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        title: { type: string }
+        destinationId: { $ref: '#/components/schemas/Uuid' }
+        routeId: { $ref: '#/components/schemas/Uuid' }
+        guideIds: { type: array, items: { $ref: '#/components/schemas/Uuid' } }
+        durationDays: { type: integer }
+        pricePerPerson: { $ref: '#/components/schemas/Money' }
+        groupSize:
+          type: object
+          required: [min, max]
+          properties:
+            min: { type: integer }
+            max: { type: integer }
+        included: { type: array, items: { type: string } }
+        notIncluded: { type: array, items: { type: string } }
+        cancellationPolicy: { $ref: '#/components/schemas/RichText' }
+        itinerary:
+          type: array
+          description: Days of the package's route.
+          items: { $ref: '#/components/schemas/RouteDay' }
+        coverImage: { oneOf: [{ $ref: '#/components/schemas/PublicImage' }, { type: 'null' }] }
+        seo: { $ref: '#/components/schemas/Seo' }
+    PublicPackageSummary:
+      allOf:
+        - $ref: '#/components/schemas/PublicPackage'
+        - type: object
+          required: [guides, nextDeparture]
+          properties:
+            guides: { type: array, items: { $ref: '#/components/schemas/PublicGuide' } }
+            nextDeparture: { oneOf: [{ $ref: '#/components/schemas/PublicDeparture' }, { type: 'null' }] }
+    PublicPackagePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/PublicPackageSummary' } }
+    PublicPackageDetail:
+      allOf:
+        - $ref: '#/components/schemas/PublicPackage'
+        - type: object
+          required: [guides, destination, region, departures]
+          properties:
+            guides: { type: array, items: { $ref: '#/components/schemas/PublicGuide' } }
+            destination: { $ref: '#/components/schemas/PublicDestination' }
+            region: { $ref: '#/components/schemas/Region' }
+            departures: { type: array, items: { $ref: '#/components/schemas/PublicDeparture' } }
+
+    DepartureInput:
+      type: object
+      required: [startDate, seatsTotal]
+      properties:
+        startDate: { $ref: '#/components/schemas/DateOnly' }
+        seatsTotal: { type: integer, minimum: 1, maximum: 30 }
+        status: { type: string, enum: [open, closed, cancelled], default: open }
+    DepartureUpdate:
+      allOf:
+        - $ref: '#/components/schemas/DepartureInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminDeparture:
+      type: object
+      required: [id, packageId, startDate, seatsTotal, seatsHeld, seatsBooked, seatsLeft, status, version]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        packageId: { $ref: '#/components/schemas/Uuid' }
+        startDate: { $ref: '#/components/schemas/DateOnly' }
+        seatsTotal: { type: integer }
+        seatsHeld: { type: integer }
+        seatsBooked: { type: integer }
+        seatsLeft: { type: integer }
+        status: { type: string, enum: [open, closed, cancelled] }
+        version: { $ref: '#/components/schemas/Version' }
+
+    # ------------------------------------------------------------ media
+    Media:
+      type: object
+      required: [id, filename, mimeType, bytes, width, height, url, defaultAlt, usedBy, createdAt, version]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        filename: { type: string, maxLength: 120 }
+        mimeType: { type: string, enum: [image/jpeg, image/png, image/webp, image/avif] }
+        bytes: { type: integer, minimum: 1, maximum: 10485760 }
+        width: { type: integer, minimum: 400, maximum: 8000 }
+        height: { type: integer, minimum: 400, maximum: 8000 }
+        url: { type: string }
+        blurDataUrl: { type: [string, 'null'], maxLength: 1400 }
+        defaultAlt: { type: string, maxLength: 200 }
+        credit: { oneOf: [{ $ref: '#/components/schemas/Credit' }, { type: 'null' }] }
+        usedBy:
+          type: array
+          items:
+            type: object
+            required: [type, id, title]
+            properties:
+              type: { type: string }
+              id: { type: string }
+              title: { type: string }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        version: { $ref: '#/components/schemas/Version' }
+    MediaUpload:
+      type: object
+      required: [file]
+      properties:
+        file: { type: string, format: binary, description: 'JPEG, PNG, WebP or AVIF, at most 10 MB. No SVG.' }
+        defaultAlt: { type: string, maxLength: 200 }
+    MediaUpdate:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: '#/components/schemas/Version' }
+        defaultAlt: { type: string, maxLength: 200 }
+        credit: { oneOf: [{ $ref: '#/components/schemas/Credit' }, { type: 'null' }] }
+    MediaPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Media' } }
+
+    # ------------------------------------------------------------ site
+    SiteSettingsUpdate:
+      type: object
+      required: [version, siteName, defaultSeo, contact, social, navLinks, footerLinks, emergencyNumbers, regions]
+      properties:
+        version: { $ref: '#/components/schemas/Version' }
+        siteName: { type: string, minLength: 2, maxLength: 60 }
+        tagline: { type: string, maxLength: 120 }
+        logo: { oneOf: [{ $ref: '#/components/schemas/ImageRef' }, { type: 'null' }] }
+        defaultSeo:
+          type: object
+          required: [title, description]
+          properties:
+            title: { type: string, minLength: 2, maxLength: 60 }
+            description: { type: string, minLength: 50, maxLength: 160 }
+            ogImageId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+        contact:
+          type: object
+          properties:
+            email: { $ref: '#/components/schemas/Email' }
+            phone: { $ref: '#/components/schemas/Phone' }
+            whatsapp: { $ref: '#/components/schemas/Phone' }
+            address: { type: string, maxLength: 200 }
+            hours: { type: string, maxLength: 120 }
+        social:
+          type: object
+          properties:
+            facebook: { $ref: '#/components/schemas/HttpsUrl' }
+            instagram: { $ref: '#/components/schemas/HttpsUrl' }
+            youtube: { $ref: '#/components/schemas/HttpsUrl' }
+            tiktok: { $ref: '#/components/schemas/HttpsUrl' }
+            x: { $ref: '#/components/schemas/HttpsUrl' }
+            tripadvisor: { $ref: '#/components/schemas/HttpsUrl' }
+        navLinks: { type: array, maxItems: 8, items: { $ref: '#/components/schemas/Link' } }
+        footerLinks: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Link' } }
+        footerAbout: { type: string, maxLength: 300 }
+        emergencyNumbers:
+          type: array
+          maxItems: 6
+          items:
+            type: object
+            required: [label, number]
+            properties:
+              label: { type: string, minLength: 2, maxLength: 40 }
+              number: { type: string, pattern: '^\d{2,15}$' }
+        regions:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/Region' }
+        notice: { type: [string, 'null'], maxLength: 200 }
+    AdminSiteSettings:
+      allOf:
+        - $ref: '#/components/schemas/SiteSettingsUpdate'
+        - type: object
+          required: [updatedAt]
+          properties:
+            updatedAt: { $ref: '#/components/schemas/Timestamp' }
+            updatedBy: { type: [string, 'null'] }
+    PublicSiteSettings:
+      type: object
+      description: SiteSettings with images resolved. Regions come from /public/regions.
+      required: [siteName, tagline, defaultSeo, contact, social, navLinks, footerLinks, footerAbout, emergencyNumbers]
+      properties:
+        siteName: { type: string }
+        tagline: { type: string }
+        logo: { oneOf: [{ $ref: '#/components/schemas/PublicImage' }, { type: 'null' }] }
+        defaultSeo:
+          type: object
+          properties:
+            title: { type: string }
+            description: { type: string }
+            ogImage: { oneOf: [{ $ref: '#/components/schemas/PublicImage' }, { type: 'null' }] }
+        contact: { type: object }
+        social: { type: object }
+        navLinks: { type: array, items: { $ref: '#/components/schemas/Link' } }
+        footerLinks: { type: array, items: { $ref: '#/components/schemas/Link' } }
+        footerAbout: { type: string }
+        emergencyNumbers: { type: array, items: { type: object } }
+        notice: { type: [string, 'null'] }
+
+    HomepageSectionType:
+      type: string
+      enum: [hero, nextDepartures, valueProps, popularDestinations, regions, howItWorks, guidesCta, testimonials, faq]
+    TitleBody:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 60 }
+        body: { type: string, maxLength: 300 }
+    HomepageSection:
+      type: object
+      required: [type, position, data]
+      properties:
+        type: { $ref: '#/components/schemas/HomepageSectionType' }
+        position: { type: integer, minimum: 0, maximum: 20 }
+        data:
+          description: Shape depends on type.
+          oneOf:
+            - title: hero
+              type: object
+              required: [title, image, popularSearches]
+              properties:
+                eyebrow: { type: string, maxLength: 40 }
+                title: { type: string, minLength: 5, maxLength: 80 }
+                lead: { type: string, maxLength: 200 }
+                image: { description: 'ImageRef in admin, PublicImage in public' }
+                searchPlaceholder: { type: string, maxLength: 60 }
+                popularSearches:
+                  type: array
+                  maxItems: 6
+                  items:
+                    type: object
+                    required: [label, href]
+                    properties:
+                      label: { type: string, minLength: 2, maxLength: 30 }
+                      href: { $ref: '#/components/schemas/InternalPath' }
+            - title: nextDepartures
+              type: object
+              required: [title, limit]
+              properties:
+                title: { type: string, maxLength: 80 }
+                lead: { type: string, maxLength: 200 }
+                limit: { type: integer, minimum: 1, maximum: 12 }
+            - title: valueProps
+              type: object
+              required: [title, items]
+              properties:
+                title: { type: string, maxLength: 80 }
+                items: { type: array, minItems: 1, maxItems: 6, items: { $ref: '#/components/schemas/TitleBody' } }
+            - title: popularDestinations
+              type: object
+              required: [title, destinationIds]
+              properties:
+                title: { type: string, maxLength: 80 }
+                lead: { type: string, maxLength: 200 }
+                destinationIds: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Uuid' } }
+            - title: regions or howItWorks or guidesCta or testimonials or faq
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, maxLength: 80 }
+                lead: { type: string, maxLength: 200 }
+                body: { type: string, maxLength: 300 }
+                steps: { type: array, minItems: 2, maxItems: 6, items: { $ref: '#/components/schemas/TitleBody' } }
+                points: { type: array, maxItems: 5, items: { type: string, maxLength: 60 } }
+                ctaLabel: { type: string, maxLength: 30 }
+                testimonialIds: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Uuid' } }
+                faqIds: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Uuid' } }
+    AdminHomepageSection:
+      allOf:
+        - $ref: '#/components/schemas/HomepageSection'
+        - type: object
+          required: [visible, version, updatedAt]
+          properties:
+            visible: { type: boolean }
+            version: { $ref: '#/components/schemas/Version' }
+            updatedAt: { $ref: '#/components/schemas/Timestamp' }
+            updatedBy: { type: [string, 'null'] }
+    HomepageSectionUpdate:
+      type: object
+      required: [version, data]
+      properties:
+        version: { $ref: '#/components/schemas/Version' }
+        data: { description: As HomepageSection.data for this type. }
+    HomepageOrderRequest:
+      type: object
+      required: [sections]
+      properties:
+        sections:
+          type: array
+          minItems: 9
+          maxItems: 9
+          items:
+            type: object
+            required: [type, visible]
+            properties:
+              type: { $ref: '#/components/schemas/HomepageSectionType' }
+              visible: { type: boolean }
+
+    PageInput:
+      type: object
+      required: [slug, title, body]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        title: { type: string, minLength: 2, maxLength: 120 }
+        summary: { type: string, maxLength: 300 }
+        body: { $ref: '#/components/schemas/RichText', minLength: 1, maxLength: 20000 }
+        seo: { $ref: '#/components/schemas/Seo' }
+    PageUpdate:
+      allOf:
+        - $ref: '#/components/schemas/PageInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminPage:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/PageInput'
+    AdminPagePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminPage' } }
+    PublicPage:
+      type: object
+      required: [slug, title, summary, body]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        title: { type: string }
+        summary: { type: string }
+        body: { $ref: '#/components/schemas/RichText' }
+        seo: { $ref: '#/components/schemas/Seo' }
+        updatedAt: { $ref: '#/components/schemas/Timestamp' }
+
+    FaqCategory: { type: string, enum: [booking, payment, trekking, safety, other] }
+    FaqScope:
+      oneOf:
+        - type: object
+          required: [type]
+          properties:
+            type: { const: general }
+        - type: object
+          required: [type, destinationId]
+          properties:
+            type: { const: destination }
+            destinationId: { $ref: '#/components/schemas/Uuid' }
+        - type: object
+          required: [type, packageId]
+          properties:
+            type: { const: package }
+            packageId: { $ref: '#/components/schemas/Uuid' }
+    FaqInput:
+      type: object
+      required: [question, answer, scope, category]
+      properties:
+        question: { type: string, minLength: 5, maxLength: 200 }
+        answer: { $ref: '#/components/schemas/RichText', minLength: 5, maxLength: 3000 }
+        scope: { $ref: '#/components/schemas/FaqScope' }
+        category: { $ref: '#/components/schemas/FaqCategory' }
+        position: { type: integer, minimum: 0, maximum: 999 }
+    FaqUpdate:
+      allOf:
+        - $ref: '#/components/schemas/FaqInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminFaq:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/FaqInput'
+    AdminFaqPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminFaq' } }
+    PublicFaq:
+      type: object
+      required: [id, question, answer, category]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        question: { type: string }
+        answer: { $ref: '#/components/schemas/RichText' }
+        category: { $ref: '#/components/schemas/FaqCategory' }
+
+    TestimonialInput:
+      type: object
+      required: [authorName, authorCountry, quote, tripMonth]
+      properties:
+        authorName: { type: string, minLength: 2, maxLength: 60 }
+        authorCountry: { $ref: '#/components/schemas/CountryCode' }
+        quote: { type: string, minLength: 20, maxLength: 1000 }
+        rating: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+        tripMonth: { $ref: '#/components/schemas/YearMonth' }
+        destinationId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+        packageId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+        photo: { oneOf: [{ $ref: '#/components/schemas/ImageRef' }, { type: 'null' }] }
+        consent:
+          description: Required to publish.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [givenAt, method]
+              properties:
+                givenAt: { $ref: '#/components/schemas/DateOnly' }
+                method: { type: string, enum: [email, form, written] }
+    TestimonialUpdate:
+      allOf:
+        - $ref: '#/components/schemas/TestimonialInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+    AdminTestimonial:
+      allOf:
+        - $ref: '#/components/schemas/AdminMeta'
+        - $ref: '#/components/schemas/TestimonialInput'
+    AdminTestimonialPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminTestimonial' } }
+    PublicTestimonial:
+      type: object
+      required: [id, authorName, authorCountry, quote, tripMonth]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        authorName: { type: string }
+        authorCountry: { $ref: '#/components/schemas/CountryCode' }
+        quote: { type: string }
+        rating: { type: [integer, 'null'] }
+        tripMonth: { $ref: '#/components/schemas/YearMonth' }
+        destinationSlug: { type: [string, 'null'] }
+        photo: { oneOf: [{ $ref: '#/components/schemas/PublicImage' }, { type: 'null' }] }
+    PublicTestimonialPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/PublicTestimonial' } }
+
+    Sitemap:
+      type: object
+      required: [destinations, packages, guides, pages]
+      properties:
+        destinations: { $ref: '#/components/schemas/SitemapEntries' }
+        packages: { $ref: '#/components/schemas/SitemapEntries' }
+        guides: { $ref: '#/components/schemas/SitemapEntries' }
+        pages: { $ref: '#/components/schemas/SitemapEntries' }
+    SitemapEntries:
+      type: array
+      items:
+        type: object
+        required: [slug, updatedAt]
+        properties:
+          slug: { $ref: '#/components/schemas/Slug' }
+          updatedAt: { $ref: '#/components/schemas/Timestamp' }
+
+    # ------------------------------------------------------------ people and auth
+    Visitor:
+      type: object
+      required: [id, email, fullName, phone, country, emailVerifiedAt, status, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        email: { $ref: '#/components/schemas/Email' }
+        fullName: { type: string, minLength: 2, maxLength: 80 }
+        phone: { $ref: '#/components/schemas/Phone' }
+        country: { $ref: '#/components/schemas/CountryCode' }
+        emailVerifiedAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        status: { type: string, enum: [active, disabled] }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        lastLoginAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+    VisitorProfileUpdate:
+      type: object
+      required: [fullName, phone, country]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 80 }
+        phone: { $ref: '#/components/schemas/Phone' }
+        country: { $ref: '#/components/schemas/CountryCode' }
+    AdminVisitorSummary:
+      type: object
+      description: Minimal personal data for lists.
+      required: [id, fullName, email, country, status, bookingCount, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        fullName: { type: string }
+        email: { $ref: '#/components/schemas/Email' }
+        country: { $ref: '#/components/schemas/CountryCode' }
+        status: { type: string, enum: [active, disabled] }
+        bookingCount: { type: integer }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        lastLoginAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+    AdminVisitorDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminVisitorSummary'
+        - type: object
+          required: [phone, bookingNumbers]
+          properties:
+            phone: { $ref: '#/components/schemas/Phone' }
+            bookingNumbers: { type: array, items: { $ref: '#/components/schemas/BookingNumber' } }
+    AdminVisitorPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminVisitorSummary' } }
+    AdminUser:
+      type: object
+      required: [id, email, name, role, status, mfaEnrolled]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        email: { $ref: '#/components/schemas/Email' }
+        name: { type: string }
+        role: { const: superadmin }
+        status: { type: string, enum: [active, disabled] }
+        mfaEnrolled: { type: boolean }
+        lastLoginAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+    AdminMe:
+      allOf:
+        - $ref: '#/components/schemas/AdminUser'
+        - type: object
+          required: [idleExpiresAt, absoluteExpiresAt]
+          properties:
+            idleExpiresAt: { $ref: '#/components/schemas/Timestamp' }
+            absoluteExpiresAt: { $ref: '#/components/schemas/Timestamp' }
+            reauthUntil: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+    TokenPair:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        accessToken: { type: string, minLength: 32, maxLength: 512 }
+        accessTokenExpiresAt: { $ref: '#/components/schemas/Timestamp' }
+        refreshToken: { type: string, minLength: 32, maxLength: 512 }
+        refreshTokenExpiresAt: { $ref: '#/components/schemas/Timestamp' }
+    VisitorSession:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [visitor]
+          properties:
+            visitor: { $ref: '#/components/schemas/Visitor' }
+    AdminSession:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [admin]
+          properties:
+            admin: { $ref: '#/components/schemas/AdminUser' }
+    SignupRequest:
+      type: object
+      required: [fullName, email, phone, country, password, acceptTerms, termsVersion]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 80 }
+        email: { $ref: '#/components/schemas/Email' }
+        phone: { $ref: '#/components/schemas/Phone' }
+        country: { $ref: '#/components/schemas/CountryCode' }
+        password: { $ref: '#/components/schemas/Password' }
+        acceptTerms: { const: true }
+        termsVersion: { type: string, maxLength: 20 }
+        captchaToken: { type: string, maxLength: 2048 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        password: { type: string, minLength: 1, maxLength: 128 }
+        captchaToken: { type: string, maxLength: 2048 }
+    AdminLoginRequest:
+      allOf:
+        - $ref: '#/components/schemas/LoginRequest'
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        captchaToken: { type: string, maxLength: 2048 }
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, minLength: 32, maxLength: 512 }
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 32, maxLength: 512 }
+        password: { $ref: '#/components/schemas/Password' }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 128 }
+        newPassword: { $ref: '#/components/schemas/Password' }
+    PasswordConfirm:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, minLength: 1, maxLength: 128 }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, minLength: 32, maxLength: 512 }
+    MfaChallenge:
+      type: object
+      required: [mfaToken, expiresAt, enrolmentRequired]
+      properties:
+        mfaToken: { type: string, minLength: 32, maxLength: 512 }
+        expiresAt: { $ref: '#/components/schemas/Timestamp' }
+        enrolmentRequired: { type: boolean }
+    MfaTokenRequest:
+      type: object
+      required: [mfaToken]
+      properties:
+        mfaToken: { type: string, minLength: 32, maxLength: 512 }
+    MfaVerifyRequest:
+      type: object
+      required: [mfaToken]
+      description: Exactly one of code and recoveryCode.
+      properties:
+        mfaToken: { type: string, minLength: 32, maxLength: 512 }
+        code: { type: string, pattern: '^\d{6}$' }
+        recoveryCode: { type: string, pattern: '^[A-Z2-9]{5}-[A-Z2-9]{5}$' }
+    MfaEnrolment:
+      type: object
+      required: [otpauthUri, secret]
+      properties:
+        otpauthUri: { type: string, description: 'otpauth://totp/... for the QR code' }
+        secret: { type: string, pattern: '^[A-Z2-7]{16,64}$', description: Base32, for manual entry. }
+    MfaEnrolConfirmRequest:
+      type: object
+      required: [mfaToken, code]
+      properties:
+        mfaToken: { type: string, minLength: 32, maxLength: 512 }
+        code: { type: string, pattern: '^\d{6}$' }
+    MfaEnrolResult:
+      allOf:
+        - $ref: '#/components/schemas/AdminSession'
+        - $ref: '#/components/schemas/RecoveryCodes'
+    RecoveryCodes:
+      type: object
+      required: [recoveryCodes]
+      properties:
+        recoveryCodes:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items: { type: string }
+    ReauthRequest:
+      type: object
+      description: Exactly one of password and code.
+      properties:
+        password: { type: string, minLength: 1, maxLength: 128 }
+        code: { type: string, pattern: '^\d{6}$' }
+    ReauthResult:
+      type: object
+      required: [reauthUntil]
+      properties:
+        reauthUntil: { $ref: '#/components/schemas/Timestamp' }
+    SessionInfo:
+      type: object
+      required: [id, createdAt, lastSeenAt, current]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        lastSeenAt: { $ref: '#/components/schemas/Timestamp' }
+        userAgent: { type: string, maxLength: 200 }
+        ipPrefix: { type: string, maxLength: 50 }
+        current: { type: boolean }
+
+    # ------------------------------------------------------------ bookings, payments
+    QuoteRequest:
+      type: object
+      required: [packageId, departureId, people]
+      additionalProperties: false
+      properties:
+        packageId: { $ref: '#/components/schemas/Uuid' }
+        departureId: { $ref: '#/components/schemas/Uuid' }
+        people: { type: integer, minimum: 1, maximum: 30 }
+    Quote:
+      type: object
+      required: [id, packageId, departureId, people, pricePerPerson, total, expiresAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        packageId: { $ref: '#/components/schemas/Uuid' }
+        departureId: { $ref: '#/components/schemas/Uuid' }
+        people: { type: integer }
+        pricePerPerson: { $ref: '#/components/schemas/Money' }
+        total: { $ref: '#/components/schemas/Money' }
+        expiresAt: { $ref: '#/components/schemas/Timestamp' }
+    LeadTraveller:
+      type: object
+      required: [fullName, email, phone, country]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 80 }
+        email: { $ref: '#/components/schemas/Email' }
+        phone: { $ref: '#/components/schemas/Phone' }
+        country: { $ref: '#/components/schemas/CountryCode' }
+    CreateBookingRequest:
+      type: object
+      required: [quoteId, leadTraveller]
+      additionalProperties: false
+      description: No price fields. The price comes from the stored quote.
+      properties:
+        quoteId: { $ref: '#/components/schemas/Uuid' }
+        leadTraveller: { $ref: '#/components/schemas/LeadTraveller' }
+        note: { type: string, maxLength: 1000 }
+    BookingStatus:
+      type: string
+      enum: [pending_payment, pending_confirmation, confirmed, cancellation_requested, cancelled, declined, expired]
+    Booking:
+      type: object
+      required: [id, bookingNumber, packageId, departureId, snapshot, people, leadTraveller, total, amountPaid, status, createdAt, updatedAt, version, payments]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        bookingNumber: { $ref: '#/components/schemas/BookingNumber' }
+        packageId: { $ref: '#/components/schemas/Uuid' }
+        departureId: { $ref: '#/components/schemas/Uuid' }
+        snapshot:
+          type: object
+          required: [packageSlug, packageTitle, departureDate, pricePerPerson]
+          properties:
+            packageSlug: { $ref: '#/components/schemas/Slug' }
+            packageTitle: { type: string }
+            departureDate: { $ref: '#/components/schemas/DateOnly' }
+            pricePerPerson: { $ref: '#/components/schemas/Money' }
+        people: { type: integer }
+        leadTraveller: { $ref: '#/components/schemas/LeadTraveller' }
+        note: { type: string }
+        total: { $ref: '#/components/schemas/Money' }
+        amountPaid: { $ref: '#/components/schemas/Money' }
+        status: { $ref: '#/components/schemas/BookingStatus' }
+        holdExpiresAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        cancellationRequest:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [reason, requestedAt]
+              properties:
+                reason: { type: string }
+                requestedAt: { $ref: '#/components/schemas/Timestamp' }
+        payments: { type: array, items: { $ref: '#/components/schemas/PaymentStatus' } }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        updatedAt: { $ref: '#/components/schemas/Timestamp' }
+        version: { $ref: '#/components/schemas/Version' }
+    BookingPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+    CancellationRequestInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, maxLength: 500 }
+    AdminBooking:
+      allOf:
+        - $ref: '#/components/schemas/Booking'
+        - type: object
+          required: [visitorId, allowedTransitions]
+          properties:
+            visitorId: { $ref: '#/components/schemas/Uuid' }
+            allowedTransitions:
+              type: array
+              items: { $ref: '#/components/schemas/BookingStatus' }
+    AdminBookingPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AdminBooking' } }
+    BookingStatusChange:
+      type: object
+      required: [to, version]
+      properties:
+        to: { $ref: '#/components/schemas/BookingStatus' }
+        reason: { type: string, maxLength: 500 }
+        version: { $ref: '#/components/schemas/Version' }
+    CreatePaymentRequest:
+      type: object
+      required: [bookingNumber]
+      additionalProperties: false
+      description: No amount. The backend charges the booking's stored total.
+      properties:
+        bookingNumber: { $ref: '#/components/schemas/BookingNumber' }
+    PaymentStart:
+      type: object
+      required: [paymentId, redirectUrl, expiresAt]
+      properties:
+        paymentId: { $ref: '#/components/schemas/Uuid' }
+        redirectUrl: { type: string, description: Hosted checkout on an allowlisted provider host. }
+        expiresAt: { $ref: '#/components/schemas/Timestamp' }
+    PaymentStatusValue:
+      type: string
+      enum: [initiated, pending, succeeded, failed, cancelled, refunded]
+    PaymentStatus:
+      type: object
+      required: [id, status, amount]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/PaymentStatusValue' }
+        amount: { $ref: '#/components/schemas/Money' }
+        verifiedAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        failureCode: { type: [string, 'null'] }
+    Payment:
+      allOf:
+        - $ref: '#/components/schemas/PaymentStatus'
+        - type: object
+          required: [bookingId, bookingNumber, provider, createdAt]
+          properties:
+            bookingId: { $ref: '#/components/schemas/Uuid' }
+            bookingNumber: { $ref: '#/components/schemas/BookingNumber' }
+            provider: { type: string }
+            providerReference: { type: [string, 'null'] }
+            createdAt: { $ref: '#/components/schemas/Timestamp' }
+    PaymentPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Payment' } }
+
+    # ------------------------------------------------------------ system
+    Dashboard:
+      type: object
+      required: [awaitingAction, recentBookings, drafts]
+      properties:
+        awaitingAction:
+          type: object
+          required: [pendingConfirmation, cancellationRequests, failedPayments]
+          properties:
+            pendingConfirmation: { type: integer }
+            cancellationRequests: { type: integer }
+            failedPayments: { type: integer }
+        recentBookings:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/AdminBooking' }
+        drafts:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [type, id, title, updatedAt]
+            properties:
+              type: { type: string }
+              id: { $ref: '#/components/schemas/Uuid' }
+              title: { type: string }
+              updatedAt: { $ref: '#/components/schemas/Timestamp' }
+    AuditLog:
+      type: object
+      required: [id, at, actor, action, outcome, requestId]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        at: { $ref: '#/components/schemas/Timestamp' }
+        actor:
+          type: object
+          required: [type]
+          properties:
+            type: { type: string, enum: [admin, visitor, system] }
+            id: { type: [string, 'null'] }
+        action: { type: string }
+        entityType: { type: [string, 'null'] }
+        entityId: { type: [string, 'null'] }
+        changes:
+          type: array
+          items:
+            type: object
+            required: [path]
+            properties:
+              path: { type: string }
+              from: {}
+              to: {}
+        ipPrefix: { type: [string, 'null'] }
+        userAgent: { type: [string, 'null'], maxLength: 200 }
+        requestId: { type: string }
+        outcome: { type: string, enum: [success, failure] }
+    AuditLogPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AuditLog' } }
