@@ -1,0 +1,190 @@
+# Backend security requirements
+
+What chautari-backend must enforce. The Next.js server (the BFF) checks
+sessions, roles, Origin and input on every request, but it is **not** a
+security boundary on its own: anything below is the backend's job, and the
+frontend's mock only imitates it for development and tests.
+
+Each item says **Must** (required before `API_MODE=http` goes live) or
+**Should**. "Mock" notes what the in-memory mock does today, so nobody
+mistakes it for the real control.
+
+Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
+(contract).
+
+## 1. Trust between the BFF and the backend
+
+- **Must** accept requests only from the BFF: `X-BFF-Key` (a shared secret of
+  at least 32 bytes, compared in constant time) plus network rules (private
+  network or allowlisted IPs). No CORS: browsers never call the backend.
+- **Must** treat `X-Client-IP` as the visitor's address **only** on requests
+  that carry a valid `X-BFF-Key`. The BFF takes it from the first
+  `X-Forwarded-For` hop, so the reverse proxy in front of Next.js **must**
+  overwrite `X-Forwarded-For` (not append to a client-supplied one).
+- **Should** log `X-Request-Id` with every entry, and never log tokens,
+  passwords, emails, phone numbers or URLs with tokens.
+
+## 2. Superadmin accounts
+
+- **Must** have no HTTP endpoint that creates a superadmin, and no admin
+  self-service password reset. Superadmins are created only by a CLI command
+  (for example `admin:create`) run on the server.
+- **Must** read the password at a hidden prompt (no echo), never from a
+  command-line argument or an environment variable (both end up in shell
+  history and process lists). Ask twice and compare.
+- **Must** apply the same password rules as the API (12–128 characters) and
+  reject passwords found in a breached-password list.
+- **Must** provide CLI commands to reset a password (`admin:reset-password`),
+  reset MFA (`admin:reset-mfa`) and disable an account. Each writes an audit
+  log entry and revokes all the account's sessions.
+- **Must** allow browser MFA enrolment only for an account the CLI created or
+  reset less than **24 hours** ago that has not enrolled yet (decision Q2).
+  After that, `POST /admin/auth/mfa/enrol/start` answers 403.
+  _Mock:_ the window is counted from server start.
+
+## 3. Passwords
+
+- **Must** hash with **Argon2id** (at least the OWASP minimum: m=19 MiB, t=2,
+  p=1; tune upward to about 0.5 s on the production server), with a unique
+  salt per password. Rehash on login when the parameters change.
+- **Must** run the same hash work for unknown emails (a dummy hash), so
+  response time does not reveal which emails have accounts.
+- **Must** revoke all of an account's sessions when its password changes or
+  is reset. _Mock:_ scrypt, with a dummy hash for unknown emails.
+
+## 4. Login, rate limits and lockout
+
+- **Must** answer `401 invalid_credentials` for a wrong password, an unknown
+  email, a disabled account and a visitor account used at the admin login,
+  with the same body and similar timing.
+- **Must** limit failed attempts **per account and per IP**: suggested 5 per
+  account and 20 per IP in 15 minutes, answering `429 rate_limited` with
+  `Retry-After` (seconds). The frontend shows a countdown from it; it does
+  not count attempts itself.
+- **Must** use **progressive delays, not a hard lockout** that an attacker
+  could trigger to keep the owner out: per-account delays grow with failures,
+  but a login from an IP and device that recently succeeded is not blocked by
+  failures from elsewhere (for example, keep separate counters for "known
+  device" and "unknown" sources, or require a CAPTCHA instead of refusing).
+- **Must** set `captchaRequired: true` in the error after 3 failures for an
+  account (and on 429), and verify the CAPTCHA token server-side with the
+  provider when it is required. The frontend only shows a slot for the widget;
+  no provider is chosen yet. _Mock:_ sets the flag, never checks a token.
+- **Should** email the account owner on a login from a new device
+  (decision Q5), and on every MFA or password change.
+
+## 5. TOTP and recovery codes
+
+- **Must** make the password step return only a short-lived MFA challenge
+  token (5 minutes, single use, stored hashed) that opens nothing but the MFA
+  endpoints.
+- **Must** verify TOTP per RFC 6238 (SHA-1, 6 digits, 30 s) with at most
+  ±1 step of drift, and **reject a code whose time step is not newer than the
+  last accepted step for that account** (replay protection, also across
+  sessions and for re-auth).
+- **Must** limit MFA attempts: at most 5 per challenge, then the challenge is
+  void (`401`), plus the per-account and per-IP limits of §4.
+- **Must** store the TOTP secret encrypted at rest (a key outside the
+  database), and show it only during enrolment.
+- **Must** create 10 single-use recovery codes at enrolment, store only their
+  hashes, compare case-insensitively, and delete a code when used. Show them
+  once (the frontend never stores them). Using one writes an audit entry and
+  emails the owner.
+
+## 6. Sessions and tokens
+
+- **Must** keep visitor and admin sessions completely separate: different
+  token audiences, tables or a `kind` column, and endpoints. An admin endpoint
+  given a visitor token answers **403**; a visitor endpoint given an admin
+  token answers 403.
+- **Must** issue opaque random tokens (at least 256 bits) and store only their
+  hashes, so a database leak does not leak sessions. Each session is
+  revocable on its own.
+- **Must** create a **new session at every login** (never reuse or extend a
+  session id from before authentication).
+- **Must** rotate the refresh token on every use. Reuse of an already-rotated
+  token outside a 30-second grace window revokes the whole session (token
+  family). Within the window, return the same new pair (two tabs refreshing
+  at once).
+- **Must** enforce, for admins, a **15-minute idle timeout** and an
+  **8-hour absolute limit** on the server (`401 session_expired`), and report
+  both in `GET /admin/auth/me` (`idleExpiresAt`, `absoluteExpiresAt`). Any
+  authenticated admin request resets the idle timer. The frontend's warning
+  dialog only follows these values.
+- **Must** keep access tokens short: 15 minutes for visitors, 5 minutes for
+  admins. Refresh: visitors 30 days sliding and 90 days absolute.
+- **Must** make logout revoke the session server-side, and offer "log out
+  everywhere" (`POST /auth/logout-all`, admin sessions list with revoke).
+
+## 7. Re-authentication for sensitive actions
+
+- **Must** require a fresh `reauthUntil` (5 minutes after
+  `POST /admin/auth/reauth` with the password or a new TOTP code) before:
+  deleting published content or media, changing site settings that affect
+  payments or contact details, changing the password or MFA, revoking other
+  sessions, refunds and exports of personal data. Without it answer
+  `403 reauth_required`. The frontend shows the re-auth dialog on that answer,
+  but the check is the backend's.
+
+## 8. Authorization on every endpoint
+
+- **Must** check the token audience and the role `superadmin` on **every**
+  `/api/v1/admin/*` endpoint, including uploads, exports and previews.
+- **Must** scope every visitor endpoint to the token's own visitor: another
+  visitor's booking answers **404** (not 403, so ids cannot be probed).
+- **Must** never return admin-only fields from public endpoints (guide licence
+  documents and private contact details, drafts, audit data).
+
+## 9. Audit log
+
+- **Must** append an entry (never update or delete through the API) for:
+  every admin login, failed login, MFA failure, recovery code use, enrolment,
+  re-auth, logout, session revoke, and every create, update, publish,
+  unpublish and delete of content, settings, media, bookings and payments.
+- Each entry: time, actor id, action, target type and id, request id, IP
+  prefix (not the full IP), and a summary of changed fields (no secrets, no
+  full personal data). Keep for one year (decision Q7).
+
+## 10. Uploads
+
+- **Must** check type by content (magic bytes), not by extension or the
+  client's `Content-Type`; allow JPEG, PNG, WebP and AVIF only (no SVG).
+- **Must** re-encode images (drops scripts, polyglots and EXIF/GPS), cap size
+  and pixel count, store under random keys, and serve from a separate
+  cookieless host with `X-Content-Type-Options: nosniff`.
+
+## 11. Bookings, prices and payments
+
+- **Must** compute every price and total from the package and departure at
+  quote time; ignore any amount sent by a client. Bookings use the stored
+  quote; quotes expire.
+- **Must** take an `Idempotency-Key` on booking and payment creation and
+  return the first result for a repeated key.
+- **Must** treat only a **verified provider webhook** (signature checked,
+  amount and currency checked against the stored payment) or a
+  server-to-server status lookup as proof of payment. The browser's return
+  from the provider proves nothing.
+- **Must** make webhook handling idempotent (the same event twice changes
+  nothing) and record every event.
+- **Must** never receive or store card details: payment happens on the
+  provider's hosted page.
+
+## 12. Responses and errors
+
+- **Must** answer errors as `application/problem+json` with a stable `code`,
+  never stack traces or internal messages; add `Retry-After` on 429.
+- **Must** send `Cache-Control: no-store` on every authenticated response.
+
+## What the frontend does today (for contrast)
+
+| Control                                                  | Frontend                                             | Backend                        |
+| -------------------------------------------------------- | ---------------------------------------------------- | ------------------------------ |
+| Session and role check on every page, action and handler | Yes (`requireSuperadmin`, `currentAdmin`)            | Must, on every endpoint        |
+| Origin check on Server Actions (CSRF)                    | Yes, missing Origin refused                          | Not applicable (BFF key)       |
+| Input validation                                         | Zod on every action                                  | Must validate again            |
+| Generic login errors                                     | Yes                                                  | Must return identical errors   |
+| Rate limits, lockout, CAPTCHA                            | Shows countdown and CAPTCHA slot only                | Must enforce                   |
+| TOTP check, replay, attempt limits                       | None (passes the code on)                            | Must enforce                   |
+| Idle and absolute timeouts                               | Warning dialog that follows the server               | Must enforce                   |
+| Re-auth                                                  | Dialog and `hasRecentReauth` check                   | Must enforce `reauth_required` |
+| Cookies                                                  | httpOnly, Secure, SameSite Strict (admin), `__Host-` | Hashed, revocable sessions     |

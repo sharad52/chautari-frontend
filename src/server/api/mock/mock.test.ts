@@ -80,6 +80,33 @@ describe('mock admin accounts', () => {
   });
 });
 
+describe('fixed mock MFA code (development review only)', () => {
+  it('accepts the fixed code every time, for login and re-auth, and still accepts real codes', async () => {
+    const { api, clock } = setup({
+      admin: { ...adminCreds, totpSecret: SECRET, mfaEnrolled: true, fixedCode: '123456' },
+    });
+    for (let i = 0; i < 2; i++) {
+      const { mfaToken } = await api.adminAuth.login(adminCreds);
+      const session = await api.adminAuth.mfaVerify({ mfaToken, code: '123456' });
+      await expect(
+        api.adminAuth.reauth(session.accessToken, { code: '123456' }),
+      ).resolves.toHaveProperty('reauthUntil');
+    }
+    const { mfaToken } = await api.adminAuth.login(adminCreds);
+    await expect(
+      api.adminAuth.mfaVerify({ mfaToken, code: totp(SECRET, clock.now()) }),
+    ).resolves.toHaveProperty('admin');
+  });
+
+  it('is refused when not configured', async () => {
+    const { api } = setup({ admin: { ...adminCreds, totpSecret: SECRET, mfaEnrolled: true } });
+    const { mfaToken } = await api.adminAuth.login(adminCreds);
+    await expect(api.adminAuth.mfaVerify({ mfaToken, code: '123456' })).rejects.toMatchObject({
+      status: 401,
+    });
+  });
+});
+
 describe('mock seed', () => {
   it('holds the current catalog, published, in valid admin shapes', async () => {
     const { api, clock } = setup();

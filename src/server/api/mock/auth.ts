@@ -50,6 +50,8 @@ export interface AuthDeps {
   store: AuthStore;
   now: () => Date;
   random: Random;
+  /** Development review only (see MOCK_ADMIN_FIXED_CODE): the main admin may use this code. */
+  fixedCode?: { adminId: string; code: string };
 }
 
 const unauthorized = () => new BackendError(401, 'unauthorized');
@@ -57,9 +59,12 @@ const expired = () => new BackendError(401, 'session_expired');
 const invalidCredentials = (captchaRequired: boolean) =>
   new BackendError(401, 'invalid_credentials', captchaRequired ? { captchaRequired } : {});
 
-export function createAuth({ store, now, random }: AuthDeps) {
+export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
   const ms = () => now().getTime();
   const iso = (t: number) => new Date(t).toISOString();
+
+  const isFixedCode = (adminId: string, code: string | undefined) =>
+    fixedCode !== undefined && fixedCode.adminId === adminId && code === fixedCode.code;
 
   // ------------------------------------------------------------ rate limits
 
@@ -408,7 +413,7 @@ export function createAuth({ store, now, random }: AuthDeps) {
         const i = admin.recoveryCodeDigests.indexOf(digest(data.recoveryCode.toUpperCase()));
         if (i < 0) failMfa(key, challenge.attempts);
         admin.recoveryCodeDigests.splice(i, 1);
-      } else {
+      } else if (!isFixedCode(admin.id, data.code)) {
         const step = verifyTotp(admin.totpSecret, data.code ?? '', now());
         if (step === null || step <= admin.lastTotpStep) failMfa(key, challenge.attempts);
         admin.lastTotpStep = step;
@@ -472,7 +477,7 @@ export function createAuth({ store, now, random }: AuthDeps) {
       const { session, admin } = requireAdmin(accessToken);
       if (data.password !== undefined) {
         if (!verifyPassword(data.password, admin.passwordHash)) throw invalidCredentials(false);
-      } else {
+      } else if (!isFixedCode(admin.id, data.code)) {
         const step = admin.totpSecret ? verifyTotp(admin.totpSecret, data.code ?? '', now()) : null;
         if (step === null || step <= admin.lastTotpStep)
           throw new BackendError(401, 'invalid_mfa_code');

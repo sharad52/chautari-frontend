@@ -27,3 +27,11 @@
 5. **Client pieces:** `SessionTimer` (warning dialog, countdown, stay signed in, sign out at the deadline) and `ReauthDialog`, with fake-timer tests.
 6. **E2E** at 375px and 1280px: full login with TOTP, wrong password and wrong code, rate limit countdown, enrolment, recovery code, a visitor session on `/admin`, skipped MFA, expired session, noindex and no-store headers, no admin path in `robots.txt`.
 7. **Docs:** `docs/api/backend-security-requirements.md`. Then the full phase check.
+
+## Findings during the build
+
+- At the deadline the client timer asks the server (`keepAlive`) a few seconds after the time runs out, instead of logging out on its own: activity in another tab, or a clock that is wrong, would otherwise end a live session. The countdown corrects for the device clock using the server's `checkedAt`.
+- TOTP replay protection is per account, so e2e tests each use their own admin (`MOCK_ADMIN_EXTRA_EMAILS`); a retried test waits for the next 30-second code instead of reusing one.
+- A freshly started production server takes seconds for the first request to each route. `e2e/global-setup.ts` loads the routes once before the tests, which removed three visitor-login timeouts that only `retries: 1` had been hiding.
+- Unit tests that pass alone timed out at 5 s when the whole suite ran under WSL; `testTimeout` is now 15 s.
+- CAPTCHA: only the slot and the `captchaRequired` flag exist. No provider is chosen; the slot says so, and the backend must verify tokens (see the requirements doc).

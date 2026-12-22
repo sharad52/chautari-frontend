@@ -103,6 +103,45 @@ describe('parseServerEnv', () => {
     );
   });
 
+  it('allows a fixed mock MFA code only in development with the mock backend', () => {
+    const admin = {
+      MOCK_ADMIN_EMAIL: 'owner@example.test',
+      MOCK_ADMIN_PASSWORD: 'a password',
+      MOCK_ADMIN_TOTP_SECRET: 'GEZDGNBVGY3TQOJQ',
+      MOCK_ADMIN_FIXED_CODE: '123456',
+    };
+    expect(
+      parseServerEnv({ ...base, ...admin, NODE_ENV: 'development' }).mock.admin?.fixedCode,
+    ).toBe('123456');
+    const prod = {
+      ...base,
+      ...admin,
+      NODE_ENV: 'production',
+      API_MODE: 'mock',
+      ALLOW_MOCK_API: 'true',
+      CSRF_SECRET: secret,
+    };
+    expect(() => parseServerEnv(prod)).toThrow(/MOCK_ADMIN_FIXED_CODE/);
+    expect(() =>
+      parseServerEnv({
+        ...base,
+        ...admin,
+        NODE_ENV: 'development',
+        API_MODE: 'http',
+        BACKEND_URL: 'http://localhost:8000',
+        BFF_API_KEY: 'k'.repeat(40),
+      }),
+    ).toThrow(/MOCK_ADMIN_FIXED_CODE/);
+    expect(() =>
+      parseServerEnv({
+        ...base,
+        ...admin,
+        NODE_ENV: 'development',
+        MOCK_ADMIN_FIXED_CODE: '12345',
+      }),
+    ).toThrow();
+  });
+
   it('rejects a TOTP secret that is not base32', () => {
     expect(() =>
       parseServerEnv({

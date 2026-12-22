@@ -104,7 +104,7 @@ export async function currentAdmin(): Promise<AdminSessionInfo | null> {
   const { access, refresh } = readSession(jar, 'admin', env);
   const check = async (token: string): Promise<AdminSessionInfo | null> => {
     const admin = await api.adminAuth.me(token, ctx);
-    return isFullAdmin(admin) ? { admin, accessToken: token } : null;
+    return isFullAdmin(admin) ? { admin, accessToken: token, checkedAt: Date.now() } : null;
   };
   try {
     if (access) {
@@ -262,7 +262,7 @@ export async function confirmEnrolment(form: FormData): Promise<FormState> {
 // ---------------------------------------------------------------- signed-in actions
 
 export type KeepAliveResult =
-  | { ok: true; idleExpiresAt: string; absoluteExpiresAt: string }
+  | { ok: true; idleExpiresAt: string; absoluteExpiresAt: string; checkedAt: number }
   | { ok: false; code: 'unauthorized' | 'forbidden' };
 
 /** "Stay signed in": any authenticated request resets the backend's idle timer. */
@@ -274,6 +274,7 @@ export async function keepAlive(): Promise<KeepAliveResult> {
     ok: true,
     idleExpiresAt: session.admin.idleExpiresAt,
     absoluteExpiresAt: session.admin.absoluteExpiresAt,
+    checkedAt: session.checkedAt,
   };
 }
 

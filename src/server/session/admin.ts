@@ -14,6 +14,8 @@ export interface AdminSessionInfo {
   admin: AdminMe;
   /** Server-only: never pass it to a client component. */
   accessToken: string;
+  /** When the backend confirmed the session (ms), so the client can correct for clock skew. */
+  checkedAt: number;
 }
 
 /** A session counts only for an active superadmin who has finished MFA enrolment. */
@@ -31,7 +33,7 @@ export const getAdminSession = cache(async (): Promise<AdminSessionInfo | null> 
   try {
     const admin = await getApi().adminAuth.me(access, await callContext());
     if (!isFullAdmin(admin)) return null;
-    return { admin, accessToken: access };
+    return { admin, accessToken: access, checkedAt: Date.now() };
   } catch (e) {
     if (isAuthRejection(e)) return null;
     throw e;

@@ -10,6 +10,7 @@ const baseURL = `http://localhost:${port}`;
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  globalSetup: './e2e/global-setup.ts',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -39,6 +40,15 @@ export default defineConfig({
       MOCK_ADMIN_EMAIL: 'owner@e2e.test',
       MOCK_ADMIN_PASSWORD: 'e2e owner password',
       MOCK_ADMIN_TOTP_SECRET: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
+      // Overrides a local review code from .env.local: a production build refuses it.
+      MOCK_ADMIN_FIXED_CODE: '',
+      // One admin per e2e test and project: TOTP replay protection is per account.
+      MOCK_ADMIN_EXTRA_EMAILS: Array.from({ length: 10 }, (_, i) =>
+        ['desktop', 'mobile'].map((p) => `owner-${i}-${p}@e2e.test`),
+      )
+        .flat()
+        .join(','),
+      MOCK_ADMIN_ENROL_EMAILS: 'enrol-desktop@e2e.test,enrol-mobile@e2e.test',
     },
   },
 });

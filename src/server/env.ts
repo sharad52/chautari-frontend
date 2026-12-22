@@ -38,6 +38,8 @@ const schema = z.object({
     emptyToUndefined,
     z.enum(['true', 'false']).default('true'),
   ),
+  // Development review only: a 6-digit code the mock accepts instead of the app's code.
+  MOCK_ADMIN_FIXED_CODE: optional(z.string().regex(/^\d{6}$/, 'must be 6 digits')),
   MOCK_ADMIN_EXTRA_EMAILS: emailList,
   MOCK_ADMIN_ENROL_EMAILS: emailList,
   MOCK_FAULTS: z.preprocess(emptyToUndefined, z.string().max(500).default('')),
@@ -50,6 +52,8 @@ export interface MockCredentials {
     password: string;
     totpSecret: string;
     mfaEnrolled: boolean;
+    /** Development review only: accepted as a code for the main admin, with no replay check. */
+    fixedCode?: string;
     /** More enrolled admins with the same password and secret (separate e2e tests). */
     extraEmails?: string[];
     /** Admins who still have to enrol MFA, with the same password. */
@@ -94,6 +98,11 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
     if (!e.BFF_API_KEY) problems.push('BFF_API_KEY is required when API_MODE=http');
   }
   if (isProduction && !e.CSRF_SECRET) problems.push('CSRF_SECRET is required in production');
+  if (e.MOCK_ADMIN_FIXED_CODE && (isProduction || apiMode !== 'mock')) {
+    problems.push(
+      'MOCK_ADMIN_FIXED_CODE skips real two-step login: it works only with `next dev` and the mock backend',
+    );
+  }
   if (problems.length > 0) {
     throw new Error(`Invalid server environment:\n- ${problems.join('\n- ')}`);
   }
@@ -109,6 +118,7 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
           password: e.MOCK_ADMIN_PASSWORD,
           totpSecret: e.MOCK_ADMIN_TOTP_SECRET,
           mfaEnrolled: e.MOCK_ADMIN_MFA_ENROLLED === 'true',
+          fixedCode: e.MOCK_ADMIN_FIXED_CODE,
           extraEmails: e.MOCK_ADMIN_EXTRA_EMAILS,
           enrolEmails: e.MOCK_ADMIN_ENROL_EMAILS,
         }

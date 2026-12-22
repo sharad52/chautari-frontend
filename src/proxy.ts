@@ -41,6 +41,8 @@ export function proxy(request: NextRequest) {
   const nonce = decision.dynamic ? btoa(crypto.randomUUID()) : undefined;
   const csp = buildCsp({ nonce, isDev, imgSources, upgrade });
   const requestHeaders = new Headers(request.headers);
+  // Always overwritten here, so a page can trust it as this request's path.
+  requestHeaders.set('x-hst-path', `${pathname}${search}`);
   if (nonce) {
     // Next.js reads the nonce from the request's CSP header while rendering.
     requestHeaders.set('x-nonce', nonce);

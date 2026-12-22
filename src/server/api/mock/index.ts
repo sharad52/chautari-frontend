@@ -98,7 +98,10 @@ export function createMockApi(options: MockOptions): BackendApi {
       addAdmin(`admin-${email}`, email, 'New owner', false);
   }
 
-  const auth = createAuth({ store, now, random });
+  const fixedCode = admin?.fixedCode
+    ? { adminId: seedId('admin-owner'), code: admin.fixedCode }
+    : undefined;
+  const auth = createAuth({ store, now, random, fixedCode });
   const guard = (token: string) => ({ actor: auth.requireAdmin(token).admin.id });
   const adminApi = content.adminApi(guard);
   const faults = parseFaults(options.env.faults);
