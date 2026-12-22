@@ -3,7 +3,7 @@
 import { TextInput } from '@astryxdesign/core/TextInput';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
-import { loginAction } from '@/app/(auth)/actions';
+import { loginAction } from '@/app/(site)/(auth)/actions';
 import { Button } from '@/components/ui/Button';
 import { getDictionary } from '@/i18n';
 import { idleState } from '@/lib/auth-forms';

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { logoutAction } from '@/app/(auth)/actions';
+import { logoutAction } from '@/app/(site)/(auth)/actions';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/Button';
 import { getDictionary } from '@/i18n';

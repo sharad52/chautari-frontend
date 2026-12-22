@@ -2,7 +2,7 @@
 
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useActionState, useState } from 'react';
-import { forgotPasswordAction, resendVerificationAction } from '@/app/(auth)/actions';
+import { forgotPasswordAction, resendVerificationAction } from '@/app/(site)/(auth)/actions';
 import { Button } from '@/components/ui/Button';
 import { getDictionary } from '@/i18n';
 import { idleState } from '@/lib/auth-forms';

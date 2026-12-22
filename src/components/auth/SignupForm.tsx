@@ -4,7 +4,7 @@ import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
-import { signupAction } from '@/app/(auth)/actions';
+import { signupAction } from '@/app/(site)/(auth)/actions';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { controlStyles } from '@/components/ui/formStyles';

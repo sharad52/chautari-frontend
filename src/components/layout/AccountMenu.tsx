@@ -4,7 +4,7 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { logoutAction } from '@/app/(auth)/actions';
+import { logoutAction } from '@/app/(site)/(auth)/actions';
 import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import type { SessionSummary } from '@/server/session/summary';

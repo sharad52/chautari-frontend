@@ -2,8 +2,6 @@ import './globals.css'; // first: it declares the cascade-layer order
 
 import type { Metadata } from 'next';
 import { Fraunces, Source_Sans_3 } from 'next/font/google';
-import { Footer } from '@/components/layout/Footer';
-import { Header } from '@/components/layout/Header';
 import { Providers } from '@/components/layout/Providers';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { defaultLocale, getDictionary } from '@/i18n';
@@ -24,7 +22,6 @@ const body = Source_Sans_3({
 });
 
 const t = getDictionary(defaultLocale);
-const FOOTER_NAV_ID = 'footer-nav';
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -46,14 +43,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${heading.variable} ${body.variable}`}>
       <body>
         <Providers>
-          <div className="flex min-h-dvh flex-col">
-            <SkipLink label={t.a11y.skipToContent} />
-            <Header t={t} footerNavId={FOOTER_NAV_ID} />
-            <main id="main" className="flex-1">
-              {children}
-            </main>
-            <Footer t={t} navId={FOOTER_NAV_ID} />
-          </div>
+          {/* Every frame (public site, admin) has a <main id="main">. */}
+          <SkipLink label={t.a11y.skipToContent} />
+          {children}
         </Providers>
       </body>
     </html>
