@@ -25,8 +25,8 @@ const eslintConfig = defineConfig([
     rules: mockDataRule,
   },
   {
-    // Only the mock API (and the sample data itself) may read the sample data.
-    files: ['src/lib/api/mock/**', 'src/lib/mock-data/**'],
+    // Only the mock APIs (and the sample data itself) may read the sample data.
+    files: ['src/lib/api/mock/**', 'src/server/api/mock/**', 'src/lib/mock-data/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
   globalIgnores([

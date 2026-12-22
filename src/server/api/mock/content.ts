@@ -1,0 +1,403 @@
+import 'server-only';
+import { pickFromPrice } from '@/lib/money';
+import {
+  destinationInputSchema,
+  destinationUpdateSchema,
+  faqInputSchema,
+  faqUpdateSchema,
+  guideInputSchema,
+  guideUpdateSchema,
+  homepageSectionInputSchema,
+  homepageOrderRequestSchema,
+  homepageSectionUpdateSchema,
+  packageInputSchema,
+  packageUpdateSchema,
+  pageInputSchema,
+  pageUpdateSchema,
+  routeInputSchema,
+  routeUpdateSchema,
+  siteSettingsUpdateSchema,
+  testimonialInputSchema,
+  testimonialUpdateSchema,
+  type AdminDestination,
+  type AdminHomepageSection,
+  type AdminPackage,
+  type AdminRoute,
+  type DestinationInput,
+  type DestinationUpdate,
+  type FaqInput,
+  type FaqUpdate,
+  type GuideInput,
+  type GuideUpdate,
+  type PackageInput,
+  type PackageUpdate,
+  type PageInput,
+  type PageUpdate,
+  type RouteInput,
+  type RouteUpdate,
+  type TestimonialInput,
+  type TestimonialUpdate,
+  type FieldError,
+  type ImageRef,
+  type Money,
+} from '@/lib/schemas';
+import { BackendError } from '../errors';
+import type { AdminContentApi, AdminListQuery, ContentCrud } from '../types';
+import { createCollection, parseOr422, type Collection, type Meta } from './collection';
+import type {
+  ContentState,
+  DepartureRecord,
+  DestinationRecord,
+  FaqRecord,
+  GuideRecord,
+  PackageRecord,
+  PageRecord,
+  RouteRecord,
+  TestimonialRecord,
+} from './store';
+
+export interface ContentDeps {
+  state: ContentState;
+  now: () => Date;
+  today: () => string;
+  newId: () => string;
+}
+
+const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name, 'en');
+const byTitle = <T extends { title: string }>(a: T, b: T) => a.title.localeCompare(b.title, 'en');
+const byUpdated = (a: Meta, b: Meta) => b.updatedAt.localeCompare(a.updatedAt);
+const missing = (path: string): FieldError => ({ path, code: 'not_found', message: 'Not found' });
+
+export function createContent({ state, now, today, newId }: ContentDeps) {
+  const base = { now, newId };
+
+  const routes: Collection<RouteRecord, RouteInput, RouteUpdate> = createCollection({
+    ...base,
+    name: 'routes',
+    input: routeInputSchema,
+    update: routeUpdateSchema,
+    searchText: (r: RouteRecord) => `${r.name} ${r.slug}`,
+    sorts: { name: byName, updatedAt: byUpdated },
+    defaultSort: 'name',
+    matches: (r, f) => !f.destinationId || r.destinationId === f.destinationId,
+    check: (r) => (destinations.find(r.destinationId) ? [] : [missing('destinationId')]),
+    isReferenced: (r) =>
+      packages.values().some((p) => p.routeId === r.id) ||
+      destinations.values().some((d) => d.referenceRouteId === r.id),
+  });
+
+  const destinations: Collection<DestinationRecord, DestinationInput, DestinationUpdate> =
+    createCollection({
+      ...base,
+      name: 'destinations',
+      input: destinationInputSchema,
+      update: destinationUpdateSchema,
+      searchText: (d: DestinationRecord) => `${d.name} ${d.slug} ${d.summary}`,
+      sorts: {
+        name: byName,
+        updatedAt: byUpdated,
+        popularity: (a, b) => b.popularity - a.popularity,
+      },
+      defaultSort: 'name',
+      matches: (d, f) =>
+        (!f.regionId || d.regionId === f.regionId) &&
+        (!f.difficulty || d.difficulty === f.difficulty),
+      check: (d) => [
+        ...(state.siteSettings.regions.some((r) => r.id === d.regionId)
+          ? []
+          : [missing('regionId')]),
+        ...(d.referenceRouteId && !routes.find(d.referenceRouteId)
+          ? [missing('referenceRouteId')]
+          : []),
+        ...imageProblems('coverImage', d.coverImage),
+        ...d.gallery.flatMap((g, i) => imageProblems(`gallery.${i}`, g)),
+      ],
+      unpublishedDependencies: (d) => {
+        const route = d.referenceRouteId ? routes.find(d.referenceRouteId) : undefined;
+        return route && route.status !== 'published' ? ['referenceRouteId'] : [];
+      },
+      isReferenced: (d) =>
+        packages.values().some((p) => p.destinationId === d.id) ||
+        routes.values().some((r) => r.destinationId === d.id),
+    });
+
+  const guides: Collection<GuideRecord, GuideInput, GuideUpdate> = createCollection({
+    ...base,
+    name: 'guides',
+    input: guideInputSchema,
+    update: guideUpdateSchema,
+    searchText: (g: GuideRecord) => `${g.name} ${g.slug} ${g.bio}`,
+    sorts: {
+      name: byName,
+      updatedAt: byUpdated,
+      experience: (a, b) => b.yearsExperience - a.yearsExperience,
+    },
+    defaultSort: 'name',
+    check: (g) => [
+      ...g.destinationIds.flatMap((id, i) =>
+        destinations.find(id) ? [] : [missing(`destinationIds.${i}`)],
+      ),
+      ...imageProblems('photo', g.photo),
+    ],
+    isReferenced: (g) => packages.values().some((p) => p.guideIds.includes(g.id)),
+  });
+
+  const packages: Collection<PackageRecord, PackageInput, PackageUpdate> = createCollection({
+    ...base,
+    name: 'packages',
+    input: packageInputSchema,
+    update: packageUpdateSchema,
+    searchText: (p: PackageRecord) => `${p.title} ${p.slug}`,
+    sorts: {
+      title: byTitle,
+      updatedAt: byUpdated,
+      duration: (a, b) => a.durationDays - b.durationDays,
+    },
+    defaultSort: 'title',
+    matches: (p, f) => !f.destinationId || p.destinationId === f.destinationId,
+    check: (p) => {
+      const route = routes.find(p.routeId);
+      return [
+        ...(destinations.find(p.destinationId) ? [] : [missing('destinationId')]),
+        ...(!route
+          ? [missing('routeId')]
+          : route.destinationId !== p.destinationId
+            ? [{ path: 'routeId', code: 'mismatch', message: 'Choose a route of this destination' }]
+            : []),
+        ...p.guideIds.flatMap((id, i) => (guides.find(id) ? [] : [missing(`guideIds.${i}`)])),
+        ...imageProblems('coverImage', p.coverImage),
+      ];
+    },
+    unpublishedDependencies: (p) => [
+      ...(destinations.find(p.destinationId)?.status === 'published' ? [] : ['destinationId']),
+      ...(routes.find(p.routeId)?.status === 'published' ? [] : ['routeId']),
+      ...p.guideIds.flatMap((id, i) =>
+        guides.find(id)?.status === 'published' ? [] : [`guideIds.${i}`],
+      ),
+    ],
+  });
+
+  const pages: Collection<PageRecord, PageInput, PageUpdate> = createCollection({
+    ...base,
+    name: 'pages',
+    input: pageInputSchema,
+    update: pageUpdateSchema,
+    searchText: (p: PageRecord) => `${p.title} ${p.slug}`,
+    sorts: { title: byTitle, updatedAt: byUpdated },
+    defaultSort: 'title',
+  });
+
+  const faqs: Collection<FaqRecord, FaqInput, FaqUpdate> = createCollection({
+    ...base,
+    name: 'faqs',
+    input: faqInputSchema,
+    update: faqUpdateSchema,
+    searchText: (f: FaqRecord) => `${f.question} ${f.answer}`,
+    sorts: { position: (a, b) => a.position - b.position, updatedAt: byUpdated },
+    defaultSort: 'position',
+    matches: (f, q) => !q.category || f.category === q.category,
+    check: (f) =>
+      (f.scope.type === 'destination' && !destinations.find(f.scope.destinationId)) ||
+      (f.scope.type === 'package' && !packages.find(f.scope.packageId))
+        ? [missing('scope')]
+        : [],
+  });
+
+  const testimonials: Collection<TestimonialRecord, TestimonialInput, TestimonialUpdate> =
+    createCollection({
+      ...base,
+      name: 'testimonials',
+      input: testimonialInputSchema,
+      update: testimonialUpdateSchema,
+      searchText: (t: TestimonialRecord) => `${t.authorName} ${t.quote}`,
+      sorts: { tripMonth: (a, b) => b.tripMonth.localeCompare(a.tripMonth), updatedAt: byUpdated },
+      defaultSort: 'tripMonth',
+      check: (t) => [
+        ...(t.destinationId && !destinations.find(t.destinationId)
+          ? [missing('destinationId')]
+          : []),
+        ...(t.packageId && !packages.find(t.packageId) ? [missing('packageId')] : []),
+        ...imageProblems('photo', t.photo),
+      ],
+      unpublishedDependencies: (t) => (t.consent ? [] : ['consent']),
+    });
+
+  function imageProblems(path: string, ref: ImageRef | null): FieldError[] {
+    return ref && !state.media.has(ref.mediaId) ? [missing(`${path}.mediaId`)] : [];
+  }
+
+  // ---------------------------------------------------------------- derived values
+
+  const departuresOf = (packageId: string): DepartureRecord[] =>
+    [...state.departures.values()]
+      .filter((d) => d.packageId === packageId)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+  const publishedPackagesOf = (destinationId: string) =>
+    packages.values().filter((p) => p.destinationId === destinationId && p.status === 'published');
+
+  function fromPrice(destinationId: string): Money | null {
+    return pickFromPrice(publishedPackagesOf(destinationId).map((p) => p.pricePerPerson));
+  }
+
+  const decorateDestination = (d: DestinationRecord): AdminDestination => ({
+    ...d,
+    fromPrice: fromPrice(d.id),
+    packageCount: packages.values().filter((p) => p.destinationId === d.id).length,
+    bookingCount: 0,
+  });
+  const decorateRoute = (r: RouteRecord): AdminRoute => ({ ...r, durationDays: r.days.length });
+  const decoratePackage = (p: PackageRecord): AdminPackage => ({
+    ...p,
+    nextDepartureDate:
+      departuresOf(p.id).find((d) => d.status === 'open' && d.startDate > today())?.startDate ??
+      null,
+    bookingCount: 0,
+  });
+
+  // ---------------------------------------------------------------- admin API
+
+  type Guard = (token: string) => { actor: string };
+
+  function crud<Item extends Meta, Admin, In, Up>(
+    guard: Guard,
+    collection: Collection<Item, In, Up>,
+    decorate: (item: Item) => Admin,
+  ): ContentCrud<Admin, In, Up> {
+    const toQuery = ({ filters, ...rest }: AdminListQuery) => ({
+      ...rest,
+      ...(filters ? { filters } : {}),
+    });
+    return {
+      async list(token, query) {
+        guard(token);
+        const page = collection.list(toQuery(query));
+        return { ...page, items: page.items.map(decorate) };
+      },
+      async get(token, id) {
+        guard(token);
+        return decorate(collection.get(id));
+      },
+      async create(token, input) {
+        return decorate(collection.create(input, guard(token).actor));
+      },
+      async update(token, id, input) {
+        return decorate(collection.update(id, input, guard(token).actor));
+      },
+      async remove(token, id) {
+        guard(token);
+        collection.remove(id);
+      },
+      async transition(token, id, action) {
+        return decorate(collection.transition(id, action, guard(token).actor));
+      },
+    };
+  }
+
+  const same = <T>(x: T) => x;
+
+  function adminApi(guard: Guard): AdminContentApi {
+    return {
+      destinations: crud(guard, destinations, decorateDestination),
+      routes: crud(guard, routes, decorateRoute),
+      guides: crud(guard, guides, same),
+      packages: crud(guard, packages, decoratePackage),
+      pages: crud(guard, pages, same),
+      faqs: crud(guard, faqs, same),
+      testimonials: crud(guard, testimonials, same),
+      siteSettings: {
+        async get(token) {
+          guard(token);
+          return structuredClone(state.siteSettings);
+        },
+        async put(token, input) {
+          const { actor } = guard(token);
+          const data = parseOr422(siteSettingsUpdateSchema, input);
+          if (data.version !== state.siteSettings.version) {
+            throw new BackendError(409, 'version_conflict', {
+              current: structuredClone(state.siteSettings),
+            });
+          }
+          const regionIds = new Set(data.regions.map((r) => r.id));
+          if (destinations.values().some((d) => !regionIds.has(d.regionId))) {
+            throw new BackendError(409, 'in_use', {
+              fields: [
+                {
+                  path: 'regions',
+                  code: 'in_use',
+                  message: 'A destination still uses a removed region',
+                },
+              ],
+            });
+          }
+          const { version, ...rest } = data;
+          state.siteSettings = {
+            ...rest,
+            version: version + 1,
+            updatedAt: now().toISOString(),
+            updatedBy: actor,
+          };
+          return structuredClone(state.siteSettings);
+        },
+      },
+      homepage: {
+        async get(token) {
+          guard(token);
+          return structuredClone([...state.homepage].sort((a, b) => a.position - b.position));
+        },
+        async updateSection(token, type, input) {
+          const { actor } = guard(token);
+          const { version, data } = parseOr422(homepageSectionUpdateSchema, input);
+          const index = state.homepage.findIndex((s) => s.type === type);
+          const current = state.homepage[index];
+          if (!current) throw new BackendError(404, 'not_found');
+          if (version !== current.version) {
+            throw new BackendError(409, 'version_conflict', { current: structuredClone(current) });
+          }
+          const section = parseOr422(homepageSectionInputSchema, { type, data });
+          if (section.type === 'hero') {
+            const problems = imageProblems('data.image', section.data.image);
+            if (problems.length > 0)
+              throw new BackendError(422, 'validation', { fields: problems });
+          }
+          const next: AdminHomepageSection = {
+            ...section,
+            position: current.position,
+            visible: current.visible,
+            version: version + 1,
+            updatedAt: now().toISOString(),
+            updatedBy: actor,
+          };
+          state.homepage[index] = next;
+          return structuredClone(next);
+        },
+        async order(token, input) {
+          const { actor } = guard(token);
+          const { sections } = parseOr422(homepageOrderRequestSchema, input);
+          const at = now().toISOString();
+          state.homepage = state.homepage.map((s) => {
+            const position = sections.findIndex((o) => o.type === s.type);
+            const visible = sections[position]?.visible ?? s.visible;
+            return {
+              ...s,
+              position,
+              visible,
+              version: s.version + 1,
+              updatedAt: at,
+              updatedBy: actor,
+            };
+          });
+        },
+      },
+    };
+  }
+
+  return {
+    collections: { destinations, routes, guides, packages, pages, faqs, testimonials },
+    departuresOf,
+    fromPrice,
+    adminApi,
+  };
+}
+
+export type MockContent = ReturnType<typeof createContent>;

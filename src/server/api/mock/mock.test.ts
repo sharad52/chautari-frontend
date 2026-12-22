@@ -1,0 +1,372 @@
+import { describe, expect, it } from 'vitest';
+import {
+  adminDestinationSchema,
+  adminGuideSchema,
+  adminPackageSchema,
+  adminRouteSchema,
+  publicDestinationDetailSchema,
+  publicGuideSchema,
+  publicPackageDetailSchema,
+  publicSiteSettingsSchema,
+} from '@/lib/schemas';
+import { BackendError } from '../errors';
+import type { BackendApi } from '../types';
+import { createMockApi, type MockOptions } from '.';
+import { seedId } from './ids';
+import { totp } from './totp';
+
+const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+const visitorCreds = { email: 'visitor@mock.test', password: 'visitor password 1' };
+const adminCreds = { email: 'owner@mock.test', password: 'owner password 12' };
+
+function setup(overrides: Partial<MockOptions['env']> = {}) {
+  let now = Date.parse('2026-12-22T10:00:00Z');
+  const clock = {
+    now: () => new Date(now),
+    advance: (ms: number) => {
+      now += ms;
+    },
+  };
+  const api: BackendApi = createMockApi({
+    env: {
+      visitor: visitorCreds,
+      admin: { ...adminCreds, totpSecret: SECRET, mfaEnrolled: true },
+      faults: '',
+      ...overrides,
+    },
+    now: clock.now,
+    today: () => '2026-12-22',
+  });
+  return { api, clock };
+}
+
+const caught = async (p: Promise<unknown>) => {
+  const e = await p.then(
+    () => null,
+    (err: unknown) => err,
+  );
+  if (!(e instanceof BackendError)) throw new Error(`expected BackendError, got ${String(e)}`);
+  return e;
+};
+
+async function adminSession(api: BackendApi, clock: ReturnType<typeof setup>['clock']) {
+  const challenge = await api.adminAuth.login(adminCreds);
+  return api.adminAuth.mfaVerify({ mfaToken: challenge.mfaToken, code: totp(SECRET, clock.now()) });
+}
+
+describe('mock seed', () => {
+  it('holds the current catalog, published, in valid admin shapes', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const destinations = await api.admin.destinations.list(accessToken, { pageSize: 100 });
+    const packages = await api.admin.packages.list(accessToken, { pageSize: 100 });
+    const guides = await api.admin.guides.list(accessToken, { pageSize: 100 });
+    const routes = await api.admin.routes.list(accessToken, { pageSize: 100 });
+    expect([destinations.total, packages.total, guides.total, routes.total]).toEqual([6, 12, 6, 6]);
+    for (const d of destinations.items) adminDestinationSchema.parse(d);
+    for (const p of packages.items) adminPackageSchema.parse(p);
+    for (const g of guides.items) adminGuideSchema.parse(g);
+    for (const r of routes.items) adminRouteSchema.parse(r);
+    expect(destinations.items.every((d) => d.status === 'published')).toBe(true);
+    expect(destinations.items.find((d) => d.slug === 'everest-base-camp')?.fromPrice).toEqual({
+      amount: 145_000,
+      currency: 'USD',
+    });
+  });
+
+  it('uses stable ids derived from the seed keys', () => {
+    expect(seedId('dst-ebc')).toBe(seedId('dst-ebc'));
+    expect(seedId('dst-ebc')).not.toBe(seedId('dst-abc'));
+    expect(seedId('dst-ebc')).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+  });
+});
+
+describe('mock public reads', () => {
+  it('lists, filters, sorts and pages destinations', async () => {
+    const { api } = setup();
+    const all = await api.public.listDestinations({});
+    expect(all.total).toBe(6);
+    expect(all.items[0]?.slug).toBe('everest-base-camp');
+    expect(
+      (await api.public.listDestinations({ region: 'langtang' })).items.map((d) => d.slug),
+    ).toEqual(['langtang-valley']);
+    expect((await api.public.listDestinations({ q: 'langtang' })).total).toBeGreaterThanOrEqual(1);
+    const byName = await api.public.listDestinations({ sort: 'name', page: 2, pageSize: 2 });
+    expect(byName).toMatchObject({ page: 2, pageSize: 2, total: 6, totalPages: 3 });
+  });
+
+  it('returns full details in the public shapes, or null', async () => {
+    const { api } = setup();
+    const d = await api.public.getDestination('everest-base-camp');
+    publicDestinationDetailSchema.parse(d);
+    expect(d?.packages.length).toBe(2);
+    expect(d?.route.length).toBeGreaterThan(5);
+    const p = await api.public.getPackage('ebc-classic-teahouse');
+    publicPackageDetailSchema.parse(p);
+    expect(p?.departures.length).toBe(6);
+    expect(await api.public.getDestination('nowhere-at-all')).toBeNull();
+    publicSiteSettingsSchema.parse(await api.public.siteSettings());
+    expect((await api.public.homepage())[0]?.type).toBe('hero');
+  });
+
+  it('never shows drafts, and never shows a guide licence or contact', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const regionId = seedId('reg-everest');
+    await api.admin.destinations.create(accessToken, {
+      slug: 'secret-valley',
+      name: 'Secret valley',
+      regionId,
+      summary: 'A draft that must not appear on the public site.',
+      difficulty: 'easy',
+      typicalDays: { min: 3, max: 4 },
+      maxAltitudeM: 3000,
+      bestSeasons: ['spring'],
+      startPoint: 'Lukla',
+      endPoint: 'Lukla',
+    });
+    expect((await api.public.listDestinations({})).total).toBe(6);
+    expect(await api.public.getDestination('secret-valley')).toBeNull();
+
+    const g = (await api.admin.guides.list(accessToken, {})).items[0];
+    if (!g) throw new Error('no guide');
+    await api.admin.guides.update(accessToken, g.id, {
+      ...g,
+      licenceNumber: 'LIC-12345',
+      contact: { phone: '+9779800000000' },
+    });
+    const guides = await api.public.listGuides({ pageSize: 50 });
+    for (const pg of guides.items) publicGuideSchema.parse(pg);
+    expect(JSON.stringify(guides)).not.toMatch(/LIC-12345|9800000000/);
+    const detail = await api.public.getGuide(g.slug);
+    expect(JSON.stringify(detail)).not.toMatch(/LIC-12345|9800000000/);
+  });
+});
+
+describe('mock admin CRUD', () => {
+  it('validates, refuses duplicates and stale versions', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const bad = await caught(
+      api.admin.destinations.create(accessToken, { slug: 'Bad Slug' } as never),
+    );
+    expect(bad.status).toBe(422);
+    expect(bad.fields?.some((f) => f.path === 'slug')).toBe(true);
+
+    const d = (await api.admin.destinations.list(accessToken, { q: 'langtang' })).items[0];
+    if (!d) throw new Error('no destination');
+    const dup = await caught(
+      api.admin.destinations.create(accessToken, { ...d, slug: 'everest-base-camp' }),
+    );
+    expect(dup).toMatchObject({ status: 409, code: 'slug_taken' });
+
+    await api.admin.destinations.update(accessToken, d.id, { ...d, name: 'Langtang renamed' });
+    const stale = await caught(
+      api.admin.destinations.update(accessToken, d.id, { ...d, name: 'Lost' }),
+    );
+    expect(stale).toMatchObject({ status: 409, code: 'version_conflict' });
+    expect(stale.current).toMatchObject({ name: 'Langtang renamed' });
+  });
+
+  it('refuses to publish a package whose destination is a draft', async () => {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const d = (await api.admin.destinations.list(accessToken, { q: 'mustang' })).items[0];
+    const p = (await api.admin.packages.list(accessToken, { filters: { destinationId: d?.id } }))
+      .items[0];
+    if (!d || !p) throw new Error('seed missing');
+    await api.admin.destinations.transition(accessToken, d.id, 'unpublish');
+    await api.admin.packages.transition(accessToken, p.id, 'unpublish');
+    const e = await caught(api.admin.packages.transition(accessToken, p.id, 'publish'));
+    expect(e).toMatchObject({ status: 422, code: 'unpublished_dependency' });
+    expect((await api.public.listPackages({ destination: d.slug })).total).toBe(0);
+  });
+});
+
+describe('mock visitor auth', () => {
+  it('logs in with the env credentials and reads the visitor', async () => {
+    const { api } = setup();
+    const s = await api.auth.login(visitorCreds);
+    expect(s.accessToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(s.refreshToken).not.toBe(s.accessToken);
+    expect((await api.auth.me(s.accessToken)).email).toBe(visitorCreds.email);
+  });
+
+  it('gives one generic error for a wrong password or an unknown email', async () => {
+    const { api } = setup();
+    const a = await caught(api.auth.login({ ...visitorCreds, password: 'wrong password' }));
+    const b = await caught(api.auth.login({ email: 'nobody@mock.test', password: 'whatever' }));
+    expect(a).toMatchObject({ status: 401, code: 'invalid_credentials' });
+    expect(b).toMatchObject({ status: 401, code: 'invalid_credentials' });
+    expect(a.message).toBe(b.message);
+  });
+
+  it('asks for a CAPTCHA after 3 failures and rate limits after 5, per email', async () => {
+    const { api, clock } = setup();
+    const wrong = { ...visitorCreds, password: 'wrong password' };
+    const errors = [];
+    for (let i = 0; i < 6; i++) errors.push(await caught(api.auth.login(wrong)));
+    expect(errors[1]?.captchaRequired).toBeFalsy();
+    expect(errors[2]?.captchaRequired).toBe(true);
+    expect(errors[5]).toMatchObject({ status: 429, code: 'rate_limited' });
+    expect(errors[5]?.retryAfter).toBeGreaterThan(0);
+    // Even the right password waits.
+    expect((await caught(api.auth.login(visitorCreds))).status).toBe(429);
+    clock.advance(16 * 60_000);
+    await expect(api.auth.login(visitorCreds)).resolves.toBeTruthy();
+  });
+
+  it('expires access tokens, rotates refresh tokens and detects reuse', async () => {
+    const { api, clock } = setup();
+    const s = await api.auth.login(visitorCreds);
+    clock.advance(16 * 60_000);
+    expect((await caught(api.auth.me(s.accessToken))).status).toBe(401);
+    const next = await api.auth.refresh(s.refreshToken);
+    expect((await api.auth.me(next.accessToken)).email).toBe(visitorCreds.email);
+    clock.advance(60_000);
+    // The old refresh token again, after the grace window: the whole session ends.
+    expect((await caught(api.auth.refresh(s.refreshToken))).status).toBe(401);
+    expect((await caught(api.auth.me(next.accessToken))).status).toBe(401);
+  });
+
+  it('logs out by revoking the session', async () => {
+    const { api } = setup();
+    const s = await api.auth.login(visitorCreds);
+    await api.auth.logout(s.refreshToken);
+    expect((await caught(api.auth.me(s.accessToken))).status).toBe(401);
+    expect((await caught(api.auth.refresh(s.refreshToken))).status).toBe(401);
+  });
+
+  it('answers signup and forgot-password the same way for known and unknown emails', async () => {
+    const { api } = setup();
+    await expect(api.auth.forgotPassword({ email: visitorCreds.email })).resolves.toBeUndefined();
+    await expect(api.auth.forgotPassword({ email: 'nobody@mock.test' })).resolves.toBeUndefined();
+    const signup = {
+      fullName: 'Asha Gurung',
+      phone: '+9779812345678',
+      country: 'NP',
+      password: 'a long new password',
+      acceptTerms: true as const,
+      termsVersion: '2026-12',
+    };
+    await expect(
+      api.auth.signup({ ...signup, email: visitorCreds.email }),
+    ).resolves.toBeUndefined();
+    await expect(api.auth.signup({ ...signup, email: 'new@mock.test' })).resolves.toBeUndefined();
+  });
+});
+
+describe('mock admin auth', () => {
+  it('gives only an MFA challenge for the password step', async () => {
+    const { api } = setup();
+    const c = await api.adminAuth.login(adminCreds);
+    expect(c).toMatchObject({ enrolmentRequired: false });
+    expect(c).not.toHaveProperty('accessToken');
+    // The MFA token is not an access token.
+    expect((await caught(api.adminAuth.me(c.mfaToken))).status).toBe(401);
+  });
+
+  it('opens a session with the right code, refuses a wrong or replayed one', async () => {
+    const { api, clock } = setup();
+    const c1 = await api.adminAuth.login(adminCreds);
+    expect(
+      (await caught(api.adminAuth.mfaVerify({ mfaToken: c1.mfaToken, code: '000000' }))).code,
+    ).toBe('invalid_mfa_code');
+    const code = totp(SECRET, clock.now());
+    const s = await api.adminAuth.mfaVerify({ mfaToken: c1.mfaToken, code });
+    expect((await api.adminAuth.me(s.accessToken)).role).toBe('superadmin');
+    // The challenge is single use.
+    expect((await caught(api.adminAuth.mfaVerify({ mfaToken: c1.mfaToken, code }))).status).toBe(
+      401,
+    );
+    // The same code in a new login is a replay.
+    const c2 = await api.adminAuth.login(adminCreds);
+    expect((await caught(api.adminAuth.mfaVerify({ mfaToken: c2.mfaToken, code }))).status).toBe(
+      401,
+    );
+  });
+
+  it('does not accept a visitor token for admin calls (403)', async () => {
+    const { api } = setup();
+    const v = await api.auth.login(visitorCreds);
+    expect((await caught(api.adminAuth.me(v.accessToken))).status).toBe(403);
+    expect((await caught(api.admin.destinations.list(v.accessToken, {}))).status).toBe(403);
+    expect((await caught(api.admin.destinations.list('not-a-token', {}))).status).toBe(401);
+  });
+
+  it('ends admin sessions after 15 idle minutes and after 8 hours', async () => {
+    const { api, clock } = setup();
+    let s = await adminSession(api, clock);
+    clock.advance(16 * 60_000);
+    expect((await caught(api.adminAuth.refresh(s.refreshToken))).code).toBe('session_expired');
+
+    clock.advance(60_000);
+    s = await adminSession(api, clock);
+    for (let i = 0; i < 130; i++) {
+      clock.advance(4 * 60_000);
+      const pair = await api.adminAuth.refresh(s.refreshToken).catch((e: unknown) => e);
+      if (pair instanceof BackendError) {
+        expect(pair.code).toBe('session_expired');
+        expect(i * 4).toBeGreaterThanOrEqual(8 * 60 - 8);
+        return;
+      }
+      s = { ...s, ...(pair as typeof s) };
+    }
+    throw new Error('session never hit its absolute limit');
+  });
+
+  it('enrols MFA on first login and gives ten recovery codes once', async () => {
+    const { api, clock } = setup({
+      admin: { ...adminCreds, totpSecret: SECRET, mfaEnrolled: false },
+    });
+    const c = await api.adminAuth.login(adminCreds);
+    expect(c.enrolmentRequired).toBe(true);
+    expect(
+      (await caught(api.adminAuth.mfaVerify({ mfaToken: c.mfaToken, code: '123456' }))).status,
+    ).toBe(403);
+    const enrol = await api.adminAuth.mfaEnrolStart(c.mfaToken);
+    expect(enrol.otpauthUri).toMatch(/^otpauth:\/\/totp\/himalayanstoriestrek:/);
+    const result = await api.adminAuth.mfaEnrolConfirm({
+      mfaToken: c.mfaToken,
+      code: totp(enrol.secret, clock.now()),
+    });
+    expect(result.recoveryCodes).toHaveLength(10);
+
+    clock.advance(60_000);
+    const c2 = await api.adminAuth.login(adminCreds);
+    expect(c2.enrolmentRequired).toBe(false);
+    const recovery = result.recoveryCodes[0] ?? '';
+    await expect(
+      api.adminAuth.mfaVerify({ mfaToken: c2.mfaToken, recoveryCode: recovery }),
+    ).resolves.toBeTruthy();
+    const c3 = await api.adminAuth.login(adminCreds);
+    expect(
+      (await caught(api.adminAuth.mfaVerify({ mfaToken: c3.mfaToken, recoveryCode: recovery })))
+        .status,
+    ).toBe(401);
+  });
+
+  it('rate limits the admin password step', async () => {
+    const { api } = setup();
+    for (let i = 0; i < 5; i++)
+      await caught(api.adminAuth.login({ ...adminCreds, password: 'nope' }));
+    expect((await caught(api.adminAuth.login(adminCreds))).status).toBe(429);
+  });
+
+  it('has no admin login at all when no admin is configured', async () => {
+    const { api } = setup({ admin: undefined });
+    expect((await caught(api.adminAuth.login(adminCreds))).status).toBe(401);
+  });
+});
+
+describe('mock faults', () => {
+  it('fails the named calls with the given status', async () => {
+    const { api } = setup({ faults: 'public.listDestinations=500, auth.login=429' });
+    expect((await caught(api.public.listDestinations({}))).status).toBe(500);
+    const e = await caught(api.auth.login(visitorCreds));
+    expect(e).toMatchObject({ status: 429, code: 'rate_limited' });
+    await expect(api.public.regions()).resolves.toHaveLength(5);
+  });
+});

@@ -1,0 +1,114 @@
+import 'server-only';
+import { randomBytes } from 'node:crypto';
+import { todayInNepal } from '@/lib/dates';
+import type { ServerEnv } from '@/server/env';
+import type { BackendApi } from '../types';
+import { createAuth } from './auth';
+import { createContent } from './content';
+import { parseFaults, withFaults } from './faults';
+import { newUuid, seedId, type Random } from './ids';
+import { hashPassword } from './password';
+import { createPublicApi } from './public';
+import { createSeed } from './seed';
+import type { AuthStore, ContentState } from './store';
+
+export interface MockOptions {
+  /** Mock credentials and faults, from server env (never from source). */
+  env: ServerEnv['mock'];
+  now?: () => Date;
+  /** 'YYYY-MM-DD' in Nepal time. */
+  today?: () => string;
+  random?: Random;
+}
+
+/**
+ * The backend, in memory, for development and tests. Same interface and
+ * rules as chautari-backend (validation, versions, publishing, sessions,
+ * rate limits), but nothing is persisted and nothing is sent anywhere.
+ */
+export function createMockApi(options: MockOptions): BackendApi {
+  const now = options.now ?? (() => new Date());
+  const today = options.today ?? (() => todayInNepal(now()));
+  const random = options.random ?? randomBytes;
+  const at = now().toISOString();
+  const seed = createSeed(at, today());
+
+  const state: ContentState = {
+    siteSettings: seed.siteSettings,
+    homepage: seed.homepage,
+    media: new Map(seed.media.map((m) => [m.id, m])),
+    departures: new Map(seed.departures.map((d) => [d.id, d])),
+  };
+  const content = createContent({ state, now, today, newId: () => newUuid(random) });
+  const { collections } = content;
+  seed.routes.forEach((r) => collections.routes.insert(r));
+  seed.destinations.forEach((d) => collections.destinations.insert(d));
+  seed.guides.forEach((g) => collections.guides.insert(g));
+  seed.packages.forEach((p) => collections.packages.insert(p));
+
+  const store: AuthStore = {
+    visitors: new Map(),
+    admins: new Map(),
+    sessions: new Map(),
+    access: new Map(),
+    refresh: new Map(),
+    challenges: new Map(),
+    emailTokens: new Map(),
+    failures: new Map(),
+    outbox: [],
+  };
+  const { visitor, admin } = options.env;
+  if (visitor) {
+    const id = seedId('visitor-mock');
+    store.visitors.set(id, {
+      id,
+      email: visitor.email.toLowerCase(),
+      fullName: 'Mock Visitor',
+      phone: '+9779800000001',
+      country: 'NP',
+      emailVerifiedAt: at,
+      status: 'active',
+      createdAt: at,
+      lastLoginAt: null,
+      passwordHash: hashPassword(visitor.password),
+    });
+  }
+  if (admin) {
+    const id = seedId('admin-owner');
+    store.admins.set(id, {
+      id,
+      email: admin.email.toLowerCase(),
+      name: 'Site owner',
+      passwordHash: hashPassword(admin.password),
+      status: 'active',
+      createdAt: at,
+      lastLoginAt: null,
+      mfaEnrolled: admin.mfaEnrolled,
+      totpSecret: admin.mfaEnrolled ? admin.totpSecret : null,
+      lastTotpStep: 0,
+      recoveryCodeDigests: [],
+    });
+  }
+
+  const auth = createAuth({ store, now, random });
+  const guard = (token: string) => ({ actor: auth.requireAdmin(token).admin.id });
+  const adminApi = content.adminApi(guard);
+  const faults = parseFaults(options.env.faults);
+
+  return {
+    auth: withFaults(faults, 'auth', auth.visitorAuth),
+    adminAuth: withFaults(faults, 'adminAuth', auth.adminAuth),
+    public: withFaults(faults, 'public', createPublicApi(content, state, today)),
+    admin: {
+      destinations: withFaults(faults, 'admin.destinations', adminApi.destinations),
+      routes: withFaults(faults, 'admin.routes', adminApi.routes),
+      guides: withFaults(faults, 'admin.guides', adminApi.guides),
+      packages: withFaults(faults, 'admin.packages', adminApi.packages),
+      pages: withFaults(faults, 'admin.pages', adminApi.pages),
+      faqs: withFaults(faults, 'admin.faqs', adminApi.faqs),
+      testimonials: withFaults(faults, 'admin.testimonials', adminApi.testimonials),
+      siteSettings: withFaults(faults, 'admin.siteSettings', adminApi.siteSettings),
+      homepage: withFaults(faults, 'admin.homepage', adminApi.homepage),
+    },
+  };
+}
