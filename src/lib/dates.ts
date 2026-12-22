@@ -50,3 +50,16 @@ export function formatDate(date: string, locale = 'en-GB'): string {
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
+
+/** A moment (ISO timestamp) in Nepal time: '14 Mar 2026, 10:30'. */
+export function formatTimestamp(iso: string, locale = 'en-GB'): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: NEPAL_TZ,
+  }).format(new Date(iso));
+}

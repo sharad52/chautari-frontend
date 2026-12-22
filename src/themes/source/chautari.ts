@@ -120,6 +120,33 @@ export const chautariTheme = defineTheme({
     },
     'field-label': { base: { fontWeight: '600', color: 'var(--color-text-primary)' } },
     'step-label': { base: { fontSize: '0.875rem' } },
+    // Admin shell: paper bars with a hairline, page-coloured content between them.
+    'app-shell': { base: { backgroundColor: 'var(--color-stone-50)' } },
+    'app-shell-header': {
+      base: {
+        backgroundColor: 'var(--color-stone-25)',
+        borderBottomWidth: '1px',
+        borderBottomStyle: 'solid',
+        borderBottomColor: 'var(--color-stone-200)',
+      },
+    },
+    'app-shell-sidenav': {
+      base: {
+        backgroundColor: 'var(--color-stone-25)',
+        borderRightWidth: '1px',
+        borderRightStyle: 'solid',
+        borderRightColor: 'var(--color-stone-200)',
+      },
+    },
+    // The current page: pipal tint, bold, and a marigold bar (not colour alone: aria-current too).
+    'side-nav-item': {
+      selected: {
+        backgroundColor: 'var(--color-pipal-100)',
+        color: 'var(--color-pipal-800)',
+        fontWeight: '600',
+        boxShadow: 'inset 3px 0 0 var(--color-marigold-600)',
+      },
+    },
     'avatar-fallback': {
       base: {
         backgroundColor: 'var(--color-pipal-700)',

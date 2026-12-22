@@ -51,6 +51,8 @@ const pairs = [
   ['stone-500', 'stone-25', 3, 'input and secondary button border (non-text)'],
   ['pipal-700', 'pipal-100', 4.5, 'ghost button hover, current menu item'],
   ['stone-900', 'stone-50', 4.5, 'text on photo chip (stone-50 chip)'],
+  ['pipal-800', 'pipal-100', 4.5, 'admin sidebar: current item text'],
+  ['marigold-600', 'pipal-100', 3, 'admin sidebar: current item bar (non-text)'],
 ];
 
 function luminance(hex) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatDate, isIsoDate, isPast, todayInNepal } from './dates';
+import { addDays, formatDate, formatTimestamp, isIsoDate, isPast, todayInNepal } from './dates';
 
 describe('dates', () => {
   it('uses Nepal time (UTC+5:45) for today', () => {
@@ -29,5 +29,12 @@ describe('dates', () => {
     // Punctuation differs between ICU versions ("Sat, 14 Mar 2026"); the day must not shift.
     const s = formatDate('2026-03-14');
     expect(s).toMatch(/^Sat,? 14 Mar 2026$/);
+  });
+});
+
+describe('formatTimestamp', () => {
+  it('shows a moment in Nepal time, with the date and the time', () => {
+    // 04:45 UTC is 10:30 in Kathmandu (UTC+5:45).
+    expect(formatTimestamp('2026-03-14T04:45:00.000Z')).toMatch(/14 Mar 2026.*10:30/);
   });
 });

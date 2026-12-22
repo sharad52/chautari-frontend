@@ -3,7 +3,6 @@ import './globals.css'; // first: it declares the cascade-layer order
 import type { Metadata } from 'next';
 import { Fraunces, Source_Sans_3 } from 'next/font/google';
 import { Providers } from '@/components/layout/Providers';
-import { SkipLink } from '@/components/layout/SkipLink';
 import { defaultLocale, getDictionary } from '@/i18n';
 import { env } from '@/lib/env';
 
@@ -43,8 +42,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${heading.variable} ${body.variable}`}>
       <body>
         <Providers>
-          {/* Every frame (public site, admin) has a <main id="main">. */}
-          <SkipLink label={t.a11y.skipToContent} />
+          {/* Each frame brings its own skip link and main area: SiteFrame, AdminAuthFrame, AdminShell. */}
           {children}
         </Providers>
       </body>

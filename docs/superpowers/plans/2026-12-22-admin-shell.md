@@ -200,3 +200,24 @@ Each task is test-first where there is behaviour to test.
 - No content editing screens (phase e onward).
 - No bookings, payments or visitors data (phase g).
 - No uploads (Media, phase f).
+
+## Findings during the build
+
+- **Flash messages:** the plan said an httpOnly cookie read on the server. A
+  shared layout does not render again on every navigation, so the server
+  cannot reliably show and clear it. The cookie now holds only a fixed code
+  (`saved`, `created`, …, checked against a list), never data. The page
+  script shows the toast and deletes it.
+- **Skip link:** Astryx `AppShell` brings its own skip link and main area.
+  The root layout's skip link moved into `SiteFrame` and `AdminAuthFrame`, so
+  every page has exactly one of each (checked in e2e).
+- **The sidebar cookie name** lives in `adminNav.ts`. Exported from the
+  `'use client'` shell, the server got a client reference instead of the
+  string, and the collapsed sidebar opened again on reload.
+- **The brand moved from the sidebar to the top bar.** The first screenshots
+  had breadcrumbs above the sidebar and no lines between the areas. On phones
+  the top bar shows the logo and the page's name.
+- **Astryx names the collapse and drawer buttons itself** ("Collapse
+  sidebar", "Open navigation").
+- **The dashboard greets with "Namaste"**, so the server's time zone
+  doesn't matter.

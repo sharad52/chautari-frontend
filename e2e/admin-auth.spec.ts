@@ -68,6 +68,12 @@ async function signIn(page: Page, email: string) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
+/** Log out from the account menu in the top bar. */
+async function logOut(page: Page) {
+  await page.getByRole('button', { name: /^Account menu for / }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+}
+
 async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -90,7 +96,7 @@ test('logs in with a password and a pasted code, and logs out', async ({ page },
   await expectNoSidewaysScroll(page);
   await enterFreshCode(page, (code) => `${code.slice(0, 3)} ${code.slice(3)}`);
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome, Site owner');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Namaste, Site owner');
   await expectNoSidewaysScroll(page);
 
   for (const c of await page.context().cookies()) {
@@ -101,7 +107,7 @@ test('logs in with a password and a pasted code, and logs out', async ({ page },
   }
   expect((await page.context().cookies()).some((c) => c.name.endsWith('hst_a_mfa'))).toBe(false);
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(/\/admin\/login\?reason=signed-out$/);
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login/);
@@ -169,7 +175,7 @@ test('first login: enrol with the manual key, keep the recovery codes, use one l
   await expect(page).toHaveURL(/\/admin$/);
 
   // Log out, then log in with a recovery code instead of the app.
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await passwordStep(page, email);
   await expect(page).toHaveURL(/\/admin\/login\/verify$/);
   await page.getByRole('link', { name: 'Use a recovery code instead' }).click();
@@ -180,7 +186,7 @@ test('first login: enrol with the manual key, keep the recovery codes, use one l
   await expect(page).toHaveURL(/\/admin$/);
 
   // Enrolment cannot be done again.
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await page.goto('/admin/login/enrol');
   await expect(main(page).getByRole('alert')).toContainText('This sign-in step has ended');
 });
@@ -192,7 +198,7 @@ test('the password alone does not open /admin', async ({ page, request }, info) 
   // Skip the code step.
   const response = await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login\?returnTo=%2Fadmin$/);
-  expect(await response?.text()).not.toContain('Welcome');
+  expect(await response?.text()).not.toContain('Namaste');
   expect((await request.get('/admin', { maxRedirects: 0 })).status()).toBe(307);
 });
 
@@ -206,7 +212,7 @@ test('a visitor session gets nothing from /admin', async ({ page }) => {
   const response = await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login\?returnTo=%2Fadmin$/);
   const html = (await response?.text()) ?? '';
-  expect(html).not.toContain('Welcome');
+  expect(html).not.toContain('Namaste');
   expect(html).not.toContain('Logged in as');
   await page.goto('/admin/login/verify');
   await expect(page).toHaveURL(/\/admin\/login\?reason=step$/);

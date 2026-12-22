@@ -840,6 +840,31 @@
     font-size: 0.875rem;
   }
 
+  .astryx-app-shell {
+    background-color: var(--color-stone-50);
+  }
+
+  .astryx-app-shell-header {
+    background-color: var(--color-stone-25);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-stone-200);
+  }
+
+  .astryx-app-shell-sidenav {
+    background-color: var(--color-stone-25);
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-stone-200);
+  }
+
+  .astryx-side-nav-item[data-selected="selected"] {
+    background-color: var(--color-pipal-100);
+    color: var(--color-pipal-800);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--color-marigold-600);
+  }
+
   .astryx-avatar-fallback {
     background-color: var(--color-pipal-700);
     color: var(--color-stone-50);
