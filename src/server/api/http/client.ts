@@ -82,6 +82,7 @@ export function createHttpClient(options: HttpClientOptions) {
     const headers = new Headers({ accept: 'application/json', 'x-bff-key': options.bffKey });
     if (spec.token) headers.set('authorization', `Bearer ${spec.token}`);
     if (spec.ctx?.clientIp) headers.set('x-client-ip', spec.ctx.clientIp);
+    if (spec.ctx?.userAgent) headers.set('x-client-user-agent', spec.ctx.userAgent);
     if (spec.ctx?.requestId) headers.set('x-request-id', spec.ctx.requestId);
     if (spec.idempotencyKey) headers.set('idempotency-key', spec.idempotencyKey);
     const init: RequestInit = {

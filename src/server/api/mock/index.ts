@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { todayInNepal } from '@/lib/dates';
 import type { ServerEnv } from '@/server/env';
 import type { BackendApi } from '../types';
+import { auditGroup, createAudit, type AuditActor } from './audit';
 import { createAuth } from './auth';
 import { createMockBookings, emptySalesState } from './bookings';
 import { createContent } from './content';
@@ -110,7 +111,25 @@ export function createMockApi(options: MockOptions): BackendApi {
   const fixedCode = admin?.fixedCode
     ? { adminId: seedId('admin-owner'), code: admin.fixedCode }
     : undefined;
-  const auth = createAuth({ store, now, random, fixedCode });
+  // The audit log is created first so the auth calls can write to it; its own
+  // reads are guarded by the admin session check once auth exists.
+  let requireAdminFor: (token: string) => unknown = () => {
+    throw new Error('audit guard used before auth');
+  };
+  const audit = createAudit({ now, random, guard: (token) => requireAdminFor(token) });
+  const auth = createAuth({ store, now, random, fixedCode, audit: audit.record });
+  requireAdminFor = auth.requireAdmin;
+  const adminActor = (token: string): AuditActor => {
+    const { admin: a } = auth.requireAdmin(token);
+    return { type: 'admin', id: a.id, label: a.name };
+  };
+  const visitorActor = (token: string): AuditActor => ({
+    type: 'visitor',
+    id: auth.requireVisitor(token).id,
+    label: 'Visitor',
+  });
+  const byAdmin = <T extends object>(group: T, entityType: string): T =>
+    auditGroup(group, entityType, { actor: adminActor, record: audit.record });
   const booking = createMockBookings({
     sales: emptySalesState(),
     store,
@@ -156,6 +175,23 @@ export function createMockApi(options: MockOptions): BackendApi {
     ],
   });
 
+  const checkout = booking.mockCheckout;
+  const mockCheckout: typeof checkout = {
+    get: (id) => checkout.get(id),
+    async complete(paymentId, outcome) {
+      const result = await checkout.complete(paymentId, outcome);
+      // Stands in for the provider's verified webhook.
+      audit.record({
+        actor: { type: 'system', id: null, label: 'Payment provider' },
+        action: `payment.${outcome}`,
+        entityType: 'payment',
+        entityId: paymentId,
+        outcome: 'success',
+      });
+      return result;
+    },
+  };
+
   return {
     auth: withFaults(faults, 'auth', auth.visitorAuth),
     adminAuth: withFaults(faults, 'adminAuth', auth.adminAuth),
@@ -166,27 +202,44 @@ export function createMockApi(options: MockOptions): BackendApi {
       beforeEach(createPublicApi(content, state, today), booking.sweep),
     ),
     admin: {
-      destinations: withFaults(faults, 'admin.destinations', adminApi.destinations),
-      routes: withFaults(faults, 'admin.routes', adminApi.routes),
-      guides: withFaults(faults, 'admin.guides', adminApi.guides),
-      packages: withFaults(faults, 'admin.packages', adminApi.packages),
-      departures: withFaults(faults, 'admin.departures', adminApi.departures),
-      pages: withFaults(faults, 'admin.pages', adminApi.pages),
-      faqs: withFaults(faults, 'admin.faqs', adminApi.faqs),
-      testimonials: withFaults(faults, 'admin.testimonials', adminApi.testimonials),
-      siteSettings: withFaults(faults, 'admin.siteSettings', adminApi.siteSettings),
-      homepage: withFaults(faults, 'admin.homepage', adminApi.homepage),
-      media: withFaults(faults, 'admin.media', media.api),
+      destinations: withFaults(
+        faults,
+        'admin.destinations',
+        byAdmin(adminApi.destinations, 'destination'),
+      ),
+      routes: withFaults(faults, 'admin.routes', byAdmin(adminApi.routes, 'route')),
+      guides: withFaults(faults, 'admin.guides', byAdmin(adminApi.guides, 'guide')),
+      packages: withFaults(faults, 'admin.packages', byAdmin(adminApi.packages, 'package')),
+      departures: withFaults(faults, 'admin.departures', byAdmin(adminApi.departures, 'departure')),
+      pages: withFaults(faults, 'admin.pages', byAdmin(adminApi.pages, 'page')),
+      faqs: withFaults(faults, 'admin.faqs', byAdmin(adminApi.faqs, 'faq')),
+      testimonials: withFaults(
+        faults,
+        'admin.testimonials',
+        byAdmin(adminApi.testimonials, 'testimonial'),
+      ),
+      siteSettings: withFaults(
+        faults,
+        'admin.siteSettings',
+        byAdmin(adminApi.siteSettings, 'site_settings'),
+      ),
+      homepage: withFaults(faults, 'admin.homepage', byAdmin(adminApi.homepage, 'homepage')),
+      media: withFaults(faults, 'admin.media', byAdmin(media.api, 'media')),
     },
-    bookings: withFaults(faults, 'bookings', booking.bookings),
+    bookings: withFaults(
+      faults,
+      'bookings',
+      auditGroup(booking.bookings, 'booking', { actor: visitorActor, record: audit.record }),
+    ),
     payments: withFaults(faults, 'payments', booking.payments),
     sales: {
-      bookings: withFaults(faults, 'sales.bookings', booking.sales.bookings),
+      bookings: withFaults(faults, 'sales.bookings', byAdmin(booking.sales.bookings, 'booking')),
       payments: withFaults(faults, 'sales.payments', booking.sales.payments),
-      visitors: withFaults(faults, 'sales.visitors', booking.sales.visitors),
+      visitors: withFaults(faults, 'sales.visitors', byAdmin(booking.sales.visitors, 'visitor')),
     },
+    audit: withFaults(faults, 'audit', audit.api),
     mockFiles: media.files,
-    mockCheckout: booking.mockCheckout,
+    mockCheckout,
   };
 }
 

@@ -30,6 +30,11 @@ import type {
   AdminPage,
   AdminRoute,
   AdminSession,
+  AuditLog,
+  ChangePasswordRequest,
+  MfaRotateConfirmRequest,
+  RecoveryCodes,
+  SessionInfo,
   AdminSiteSettings,
   AdminTestimonial,
   ContentStatus,
@@ -87,13 +92,14 @@ import type {
  * Pages and actions get one from `getApi()` and never know which.
  *
  * Methods that need a signed-in user take the access token first. Every
- * method may throw `BackendError`. The audit log joins this interface in its
- * own step.
+ * method may throw `BackendError`.
  */
 
 /** Who is calling, for rate limits and logs. Never holds personal data. */
 export interface CallContext {
   clientIp?: string;
+  /** Cut to 200 characters; shown in the audit log and the sessions list. */
+  userAgent?: string;
   requestId?: string;
 }
 
@@ -124,6 +130,58 @@ export interface AdminAuthApi {
   logout(refreshToken: string, ctx?: CallContext): Promise<void>;
   me(accessToken: string, ctx?: CallContext): Promise<AdminMe>;
   reauth(accessToken: string, input: ReauthRequest, ctx?: CallContext): Promise<ReauthResult>;
+
+  // My security. The backend writes an audit entry for each.
+  /**
+   * 422 validation with a `currentPassword` field (`incorrect`) or a
+   * `newPassword` field (`reused`). Signs out every other session.
+   */
+  changePassword(
+    accessToken: string,
+    input: ChangePasswordRequest,
+    ctx?: CallContext,
+  ): Promise<void>;
+  /** Needs a fresh re-auth (403 reauth_required). The old codes stop working. */
+  newRecoveryCodes(accessToken: string, ctx?: CallContext): Promise<RecoveryCodes>;
+  /** This admin's live sessions; `current` marks the one making the call. */
+  listSessions(accessToken: string, ctx?: CallContext): Promise<SessionInfo[]>;
+  /** 404 when it is not one of this admin's live sessions; 409 invalid_state for the current one. */
+  revokeSession(accessToken: string, id: string, ctx?: CallContext): Promise<void>;
+  /** Signs out every session of this admin except the current one. */
+  revokeOtherSessions(accessToken: string, ctx?: CallContext): Promise<void>;
+  /**
+   * Starts a move to a new authenticator app. Needs a fresh re-auth made with
+   * a code from the current app (403 reauth_required otherwise). The current
+   * app keeps working until the move is confirmed; an unconfirmed move lapses
+   * after 10 minutes.
+   */
+  mfaRotateStart(accessToken: string, ctx?: CallContext): Promise<MfaEnrolment>;
+  /**
+   * 422 validation (`code`) for a wrong code; 409 invalid_state when no move
+   * is waiting or it lapsed. On success the old app stops working.
+   */
+  mfaRotateConfirm(
+    accessToken: string,
+    input: MfaRotateConfirmRequest,
+    ctx?: CallContext,
+  ): Promise<void>;
+}
+
+export interface AuditLogQuery extends SearchQuery {
+  actorType?: 'admin' | 'visitor' | 'system';
+  /** An action or the start of one, such as `admin.login`. */
+  action?: string;
+  entityType?: string;
+  outcome?: 'success' | 'failure';
+  /** ISO timestamps; `to` is exclusive. */
+  from?: string;
+  to?: string;
+}
+
+/** Read only: entries are never changed or deleted through the API. */
+export interface AdminAuditApi {
+  list(token: string, query: AuditLogQuery): Promise<Page<AuditLog>>;
+  get(token: string, id: string): Promise<AuditLog>;
 }
 
 export interface PageQuery {
@@ -386,6 +444,7 @@ export interface BackendApi {
   bookings: BookingsApi;
   payments: PaymentsApi;
   sales: AdminSalesApi;
+  audit: AdminAuditApi;
   /** Only the mock has this; the real backend serves images from MEDIA_HOST. */
   mockFiles?: MockFiles;
   /** Only the mock has this; the real checkout is the provider's own page. */

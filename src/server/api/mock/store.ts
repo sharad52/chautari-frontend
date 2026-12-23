@@ -53,6 +53,8 @@ export interface AdminRecord {
   /** The last TOTP step accepted: codes at or before it are replays. */
   lastTotpStep: number;
   recoveryCodeDigests: string[];
+  /** A move to a new authenticator app, waiting for a code from the new app. */
+  pendingRotation?: { secret: string; expiresAt: number } | null;
 }
 
 export type SessionKind = 'visitor' | 'admin';
@@ -66,6 +68,10 @@ export interface SessionRecord {
   absoluteExpiresAt: number;
   revoked: boolean;
   reauthUntil: number | null;
+  /** How the last re-auth was made: moving to a new authenticator needs a code. */
+  reauthWith?: 'password' | 'code' | null;
+  userAgent?: string;
+  ipPrefix?: string | null;
 }
 
 export interface AccessRecord {

@@ -59,6 +59,8 @@ export const adminMeSchema = adminUserSchema.extend({
   idleExpiresAt: timestampSchema,
   absoluteExpiresAt: timestampSchema,
   reauthUntil: timestampSchema.nullable().optional(),
+  /** Unused recovery codes, out of 10. */
+  recoveryCodesLeft: z.number().int().min(0).max(10).optional(),
 });
 
 export const sessionInfoSchema = z.object({

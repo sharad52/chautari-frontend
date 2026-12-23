@@ -299,3 +299,47 @@ describe('http bookings and payments', () => {
     expect(header(calls[0], 'authorization')).toBeNull();
   });
 });
+
+describe('http admin security and audit calls', () => {
+  it('calls the My security and audit endpoints and forwards the browser summary', async () => {
+    const entry = {
+      id,
+      at: '2026-12-22T10:00:00Z',
+      actor: { type: 'admin', id, label: 'Site owner' },
+      action: 'admin.login',
+      requestId: 'r-1',
+      outcome: 'failure',
+    };
+    const { calls, fetchImpl } = fakeFetch((call) => {
+      if (call.url.includes('/audit-logs?')) {
+        return json(200, { page: 1, pageSize: 20, total: 1, totalPages: 1, items: [entry] });
+      }
+      if (call.url.endsWith('/sessions')) return json(200, []);
+      return new Response(null, { status: 204 });
+    });
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    const ctx = { userAgent: 'Firefox on Windows', requestId: 'r-1' };
+
+    await api.adminAuth.changePassword(
+      't',
+      { currentPassword: 'old one', newPassword: 'a brand new password' },
+      ctx,
+    );
+    await api.adminAuth.listSessions('t', ctx);
+    await api.adminAuth.revokeSession('t', id, ctx);
+    await api.adminAuth.revokeOtherSessions('t', ctx);
+    await api.adminAuth.mfaRotateConfirm('t', { code: '123456' }, ctx);
+    const page = await api.audit.list('t', { outcome: 'failure', actorType: 'admin' });
+
+    expect(calls.map((c) => `${c.init.method} ${c.url.replace(baseUrl, '')}`)).toEqual([
+      'POST /admin/auth/password',
+      'GET /admin/auth/sessions',
+      `DELETE /admin/auth/sessions/${id}`,
+      'POST /admin/auth/sessions/revoke-others',
+      'POST /admin/auth/mfa/rotate/confirm',
+      'GET /admin/audit-logs?outcome=failure&actorType=admin',
+    ]);
+    expect(header(calls[0], 'x-client-user-agent')).toBe('Firefox on Windows');
+    expect(page.items[0]?.actor.label).toBe('Site owner');
+  });
+});

@@ -2,6 +2,10 @@ import 'server-only';
 import { z } from 'zod';
 import {
   adminBookingPageSchema,
+  auditLogPageSchema,
+  auditLogSchema,
+  recoveryCodesSchema,
+  sessionInfoSchema,
   adminBookingSchema,
   adminVisitorDetailSchema,
   adminVisitorPageSchema,
@@ -280,6 +284,57 @@ export function createHttpApi(options: HttpClientOptions): BackendApi {
           body: input,
           ctx,
         }),
+      changePassword: (token, input, ctx) =>
+        http.callVoid({ method: 'POST', path: '/admin/auth/password', token, body: input, ctx }),
+      newRecoveryCodes: (token, ctx) =>
+        http.call(recoveryCodesSchema, {
+          method: 'POST',
+          path: '/admin/auth/mfa/recovery-codes',
+          token,
+          ctx,
+        }),
+      listSessions: (token, ctx) =>
+        http.call(z.array(sessionInfoSchema), {
+          method: 'GET',
+          path: '/admin/auth/sessions',
+          token,
+          ctx,
+        }),
+      revokeSession: (token, id, ctx) =>
+        http.callVoid({ method: 'DELETE', path: path`/admin/auth/sessions/${id}`, token, ctx }),
+      revokeOtherSessions: (token, ctx) =>
+        http.callVoid({
+          method: 'POST',
+          path: '/admin/auth/sessions/revoke-others',
+          token,
+          ctx,
+        }),
+      mfaRotateStart: (token, ctx) =>
+        http.call(mfaEnrolmentSchema, {
+          method: 'POST',
+          path: '/admin/auth/mfa/rotate',
+          token,
+          ctx,
+        }),
+      mfaRotateConfirm: (token, input, ctx) =>
+        http.callVoid({
+          method: 'POST',
+          path: '/admin/auth/mfa/rotate/confirm',
+          token,
+          body: input,
+          ctx,
+        }),
+    },
+    audit: {
+      list: (token, query) =>
+        http.call(auditLogPageSchema, {
+          method: 'GET',
+          path: '/admin/audit-logs',
+          token,
+          query: { ...query },
+        }),
+      get: (token, id) =>
+        http.call(auditLogSchema, { method: 'GET', path: path`/admin/audit-logs/${id}`, token }),
     },
     public: {
       siteSettings: () =>

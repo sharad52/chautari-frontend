@@ -15,8 +15,14 @@ export async function callContext(): Promise<CallContext> {
   const h = await headers();
   const first = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? h.get('x-real-ip')?.trim();
   const incomingId = h.get('x-request-id');
+  // Printable ASCII only, cut short: it is shown back in the audit log and sessions list.
+  const agent = h
+    .get('user-agent')
+    ?.replace(/[^\x20-\x7e]/g, '')
+    .slice(0, 200);
   return {
     ...(first && IP.test(first) ? { clientIp: first } : {}),
+    ...(agent ? { userAgent: agent } : {}),
     requestId: incomingId && REQUEST_ID.test(incomingId) ? incomingId : randomUUID(),
   };
 }

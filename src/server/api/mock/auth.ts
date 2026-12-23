@@ -1,7 +1,9 @@
 import 'server-only';
 import {
   adminLoginRequestSchema,
+  changePasswordRequestSchema,
   emailRequestSchema,
+  mfaRotateConfirmRequestSchema,
   loginRequestSchema,
   mfaEnrolConfirmRequestSchema,
   mfaVerifyRequestSchema,
@@ -10,11 +12,13 @@ import {
   signupRequestSchema,
   type AdminMe,
   type AdminUser,
+  type SessionInfo,
   type TokenPair,
   type Visitor,
 } from '@/lib/schemas';
 import { BackendError } from '../errors';
 import type { AdminAuthApi, CallContext, VisitorAuthApi } from '../types';
+import { ipPrefix, type AuditInput } from './audit';
 import { parseOr422 } from './collection';
 import { newToken, newUuid, type Random } from './ids';
 import { digest, DUMMY_HASH, hashPassword, verifyPassword } from './password';
@@ -35,6 +39,8 @@ export const LIFETIMES = {
   emailToken: DAY,
   /** Browser MFA enrolment is allowed only this long after CLI creation. */
   enrolmentWindow: DAY,
+  /** An unconfirmed move to a new authenticator app lapses after this. */
+  mfaRotation: 10 * MIN,
 } as const;
 
 export const RATE_LIMIT = {
@@ -52,6 +58,8 @@ export interface AuthDeps {
   random: Random;
   /** Development review only (see MOCK_ADMIN_FIXED_CODE): the main admin may use this code. */
   fixedCode?: { adminId: string; code: string };
+  /** Appends to the audit log. */
+  audit?: (input: AuditInput) => void;
 }
 
 const unauthorized = () => new BackendError(401, 'unauthorized');
@@ -59,7 +67,7 @@ const expired = () => new BackendError(401, 'session_expired');
 const invalidCredentials = (captchaRequired: boolean) =>
   new BackendError(401, 'invalid_credentials', captchaRequired ? { captchaRequired } : {});
 
-export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
+export function createAuth({ store, now, random, fixedCode, audit = () => {} }: AuthDeps) {
   const ms = () => now().getTime();
   const iso = (t: number) => new Date(t).toISOString();
 
@@ -128,8 +136,10 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
     };
   }
 
-  function openSession(kind: SessionKind, userId: string): TokenPair {
+  function openSession(kind: SessionKind, userId: string, ctx?: CallContext): TokenPair {
     const session: SessionRecord = {
+      ...(ctx?.userAgent ? { userAgent: ctx.userAgent.slice(0, 200) } : {}),
+      ipPrefix: ipPrefix(ctx?.clientIp),
       id: newUuid(random),
       kind,
       userId,
@@ -297,7 +307,7 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
       }
       store.failures.delete(`visitor:email:${email}`);
       visitor.lastLoginAt = now().toISOString();
-      return { ...openSession('visitor', visitor.id), visitor: publicVisitor(visitor) };
+      return { ...openSession('visitor', visitor.id, ctx), visitor: publicVisitor(visitor) };
     },
 
     async refresh(refreshToken) {
@@ -358,10 +368,58 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
     return { key, challenge, admin };
   }
 
-  function failMfa(key: string, attempts: number): never {
+  const actorOf = (a: AdminRecord) => ({ type: 'admin' as const, id: a.id, label: a.name });
+  const log = (
+    admin: AdminRecord | null,
+    action: string,
+    outcome: 'success' | 'failure',
+    ctx?: CallContext,
+    extra: Pick<AuditInput, 'entityType' | 'entityId' | 'changes'> = {},
+  ) =>
+    audit({
+      actor: admin ? actorOf(admin) : { type: 'admin', id: null, label: 'Unknown account' },
+      action,
+      outcome,
+      ctx,
+      ...extra,
+    });
+
+  function failMfa(
+    key: string,
+    attempts: number,
+    admin: AdminRecord,
+    action: string,
+    ctx?: CallContext,
+  ): never {
+    log(admin, action, 'failure', ctx);
     if (attempts >= MAX_MFA_ATTEMPTS) store.challenges.delete(key);
     throw new BackendError(401, 'invalid_mfa_code');
   }
+
+  const hasReauth = (session: SessionRecord) =>
+    session.reauthUntil !== null && session.reauthUntil > ms();
+
+  const sessionInfo = (s: SessionRecord, current: SessionRecord): SessionInfo => ({
+    id: s.id,
+    createdAt: iso(s.createdAt),
+    lastSeenAt: iso(s.lastSeenAt),
+    ...(s.userAgent ? { userAgent: s.userAgent } : {}),
+    ...(s.ipPrefix ? { ipPrefix: s.ipPrefix } : {}),
+    current: s.id === current.id,
+  });
+
+  /** Live sessions of one admin, newest activity first. */
+  const liveSessionsOf = (adminId: string) =>
+    [...store.sessions.values()]
+      .filter((s) => s.kind === 'admin' && s.userId === adminId && !s.revoked)
+      .filter((s) => {
+        const idle = LIFETIMES.admin.idle;
+        return ms() < s.absoluteExpiresAt && ms() - s.lastSeenAt < idle;
+      })
+      .sort((x, y) => y.lastSeenAt - x.lastSeenAt);
+
+  const fieldError = (path: string, code: string) =>
+    new BackendError(422, 'validation', { fields: [{ path, code, message: code }] });
 
   function recoveryCodes(): { codes: string[]; digests: string[] } {
     const codes = Array.from({ length: 10 }, () => {
@@ -372,9 +430,9 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
     return { codes, digests: codes.map(digest) };
   }
 
-  function openAdminSession(admin: AdminRecord) {
+  function openAdminSession(admin: AdminRecord, ctx?: CallContext) {
     admin.lastLoginAt = now().toISOString();
-    return { ...openSession('admin', admin.id), admin: adminUser(admin) };
+    return { ...openSession('admin', admin.id, ctx), admin: adminUser(admin) };
   }
 
   const adminAuth: AdminAuthApi = {
@@ -385,9 +443,11 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
       const admin = adminByEmail(email);
       const ok = verifyPassword(data.password, admin?.passwordHash ?? DUMMY_HASH);
       if (!admin || !ok || admin.status !== 'active') {
+        log(admin ?? null, 'admin.login', 'failure', ctx);
         throw invalidCredentials(recordFailure('admin', email, ctx));
       }
       store.failures.delete(`admin:email:${email}`);
+      log(admin, 'admin.login', 'success', ctx);
       const mfaToken = newToken(random);
       const expiresAt = ms() + LIFETIMES.mfaChallenge;
       store.challenges.set(digest(mfaToken), {
@@ -399,22 +459,25 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
       return { mfaToken, expiresAt: iso(expiresAt), enrolmentRequired: !admin.mfaEnrolled };
     },
 
-    async mfaVerify(input) {
+    async mfaVerify(input, ctx) {
       const data = parseOr422(mfaVerifyRequestSchema, input);
       const { key, challenge, admin } = challengeFor(data.mfaToken);
       if (!admin.mfaEnrolled || !admin.totpSecret) throw new BackendError(403, 'forbidden');
       challenge.attempts += 1;
+      const action = data.recoveryCode ? 'admin.mfa.recovery_code' : 'admin.mfa';
       if (data.recoveryCode) {
         const i = admin.recoveryCodeDigests.indexOf(digest(data.recoveryCode.toUpperCase()));
-        if (i < 0) failMfa(key, challenge.attempts);
+        if (i < 0) failMfa(key, challenge.attempts, admin, action, ctx);
         admin.recoveryCodeDigests.splice(i, 1);
       } else if (!isFixedCode(admin.id, data.code)) {
         const step = verifyTotp(admin.totpSecret, data.code ?? '', now());
-        if (step === null || step <= admin.lastTotpStep) failMfa(key, challenge.attempts);
+        if (step === null || step <= admin.lastTotpStep)
+          failMfa(key, challenge.attempts, admin, action, ctx);
         admin.lastTotpStep = step;
       }
       store.challenges.delete(key);
-      return openAdminSession(admin);
+      log(admin, action, 'success', ctx);
+      return openAdminSession(admin, ctx);
     },
 
     async mfaEnrolStart(mfaToken) {
@@ -430,28 +493,33 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
       };
     },
 
-    async mfaEnrolConfirm(input) {
+    async mfaEnrolConfirm(input, ctx) {
       const data = parseOr422(mfaEnrolConfirmRequestSchema, input);
       const { key, challenge, admin } = challengeFor(data.mfaToken);
       if (admin.mfaEnrolled || !challenge.pendingSecret) throw new BackendError(403, 'forbidden');
       challenge.attempts += 1;
       const step = verifyTotp(challenge.pendingSecret, data.code, now());
-      if (step === null) failMfa(key, challenge.attempts);
+      if (step === null) failMfa(key, challenge.attempts, admin, 'admin.mfa.enrol', ctx);
       const { codes, digests } = recoveryCodes();
       admin.totpSecret = challenge.pendingSecret;
       admin.mfaEnrolled = true;
       admin.lastTotpStep = step;
       admin.recoveryCodeDigests = digests;
       store.challenges.delete(key);
-      return { ...openAdminSession(admin), recoveryCodes: codes };
+      log(admin, 'admin.mfa.enrol', 'success', ctx);
+      return { ...openAdminSession(admin, ctx), recoveryCodes: codes };
     },
 
     async refresh(refreshToken) {
       return refresh(refreshToken, 'admin');
     },
 
-    async logout(refreshToken) {
+    async logout(refreshToken, ctx) {
+      const record = store.refresh.get(digest(refreshToken));
+      const session = record ? store.sessions.get(record.sessionId) : undefined;
       logout(refreshToken, 'admin');
+      const admin = session ? store.admins.get(session.userId) : undefined;
+      if (admin) log(admin, 'admin.logout', 'success', ctx);
     },
 
     async me(accessToken): Promise<AdminMe> {
@@ -464,22 +532,116 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
         absoluteExpiresAt: iso(session.absoluteExpiresAt),
         reauthUntil:
           session.reauthUntil && session.reauthUntil > ms() ? iso(session.reauthUntil) : null,
+        recoveryCodesLeft: admin.recoveryCodeDigests.length,
       };
     },
 
-    async reauth(accessToken, input) {
+    async reauth(accessToken, input, ctx) {
       const data = parseOr422(reauthRequestSchema, input);
       const { session, admin } = requireAdmin(accessToken);
       if (data.password !== undefined) {
-        if (!verifyPassword(data.password, admin.passwordHash)) throw invalidCredentials(false);
+        if (!verifyPassword(data.password, admin.passwordHash)) {
+          log(admin, 'admin.reauth', 'failure', ctx);
+          throw invalidCredentials(false);
+        }
       } else if (!isFixedCode(admin.id, data.code)) {
         const step = admin.totpSecret ? verifyTotp(admin.totpSecret, data.code ?? '', now()) : null;
-        if (step === null || step <= admin.lastTotpStep)
+        if (step === null || step <= admin.lastTotpStep) {
+          log(admin, 'admin.reauth', 'failure', ctx);
           throw new BackendError(401, 'invalid_mfa_code');
+        }
         admin.lastTotpStep = step;
       }
       session.reauthUntil = ms() + LIFETIMES.reauth;
+      session.reauthWith = data.password !== undefined ? 'password' : 'code';
+      log(admin, 'admin.reauth', 'success', ctx);
       return { reauthUntil: iso(session.reauthUntil) };
+    },
+
+    async changePassword(accessToken, input, ctx) {
+      const data = parseOr422(changePasswordRequestSchema, input);
+      const { session, admin } = requireAdmin(accessToken);
+      const scope = `admin-password:${admin.id}`;
+      assertNotLimited([{ key: scope, max: RATE_LIMIT.maxPerAccount }]);
+      if (!verifyPassword(data.currentPassword, admin.passwordHash)) {
+        recent(scope).push(ms());
+        log(admin, 'admin.password.change', 'failure', ctx);
+        throw fieldError('currentPassword', 'incorrect');
+      }
+      if (verifyPassword(data.newPassword, admin.passwordHash)) {
+        throw fieldError('newPassword', 'reused');
+      }
+      store.failures.delete(scope);
+      admin.passwordHash = hashPassword(data.newPassword);
+      for (const s of liveSessionsOf(admin.id)) if (s.id !== session.id) revoke(s);
+      log(admin, 'admin.password.change', 'success', ctx);
+    },
+
+    async newRecoveryCodes(accessToken, ctx) {
+      const { session, admin } = requireAdmin(accessToken);
+      if (!hasReauth(session)) throw new BackendError(403, 'reauth_required');
+      const { codes, digests } = recoveryCodes();
+      admin.recoveryCodeDigests = digests;
+      log(admin, 'admin.recovery_codes.new', 'success', ctx);
+      return { recoveryCodes: codes };
+    },
+
+    async listSessions(accessToken) {
+      const { session, admin } = requireAdmin(accessToken);
+      return liveSessionsOf(admin.id).map((s) => sessionInfo(s, session));
+    },
+
+    async revokeSession(accessToken, id, ctx) {
+      const { session, admin } = requireAdmin(accessToken);
+      const target = liveSessionsOf(admin.id).find((s) => s.id === id);
+      if (!target) throw new BackendError(404, 'not_found');
+      if (target.id === session.id) throw new BackendError(409, 'invalid_state');
+      revoke(target);
+      log(admin, 'admin.session.revoke', 'success', ctx, { entityType: 'session', entityId: id });
+    },
+
+    async revokeOtherSessions(accessToken, ctx) {
+      const { session, admin } = requireAdmin(accessToken);
+      const others = liveSessionsOf(admin.id).filter((s) => s.id !== session.id);
+      others.forEach(revoke);
+      log(admin, 'admin.session.revoke_others', 'success', ctx, {
+        changes: [{ path: 'sessionsSignedOut', from: null, to: others.length }],
+      });
+    },
+
+    async mfaRotateStart(accessToken, ctx) {
+      const { session, admin } = requireAdmin(accessToken);
+      // A stolen session plus the password must not be enough to swap the second factor.
+      if (!hasReauth(session) || session.reauthWith !== 'code') {
+        throw new BackendError(403, 'reauth_required');
+      }
+      const secret = base32Encode(random(20));
+      admin.pendingRotation = { secret, expiresAt: ms() + LIFETIMES.mfaRotation };
+      log(admin, 'admin.mfa.rotate.start', 'success', ctx);
+      const label = encodeURIComponent(`himalayanstoriestrek:${admin.email}`).replace('%3A', ':');
+      return {
+        otpauthUri: `otpauth://totp/${label}?secret=${secret}&issuer=himalayanstoriestrek&algorithm=SHA1&digits=6&period=30`,
+        secret,
+      };
+    },
+
+    async mfaRotateConfirm(accessToken, input, ctx) {
+      const data = parseOr422(mfaRotateConfirmRequestSchema, input);
+      const { admin } = requireAdmin(accessToken);
+      const pending = admin.pendingRotation;
+      if (!pending || ms() >= pending.expiresAt) {
+        admin.pendingRotation = null;
+        throw new BackendError(409, 'invalid_state');
+      }
+      const step = verifyTotp(pending.secret, data.code, now());
+      if (step === null) {
+        log(admin, 'admin.mfa.rotate.confirm', 'failure', ctx);
+        throw fieldError('code', 'invalid');
+      }
+      admin.totpSecret = pending.secret;
+      admin.lastTotpStep = step;
+      admin.pendingRotation = null;
+      log(admin, 'admin.mfa.rotate.confirm', 'success', ctx);
     },
   };
 

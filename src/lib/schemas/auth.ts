@@ -89,6 +89,8 @@ export const reauthRequestSchema = z
     path: ['password'],
   });
 export const reauthResultSchema = z.object({ reauthUntil: timestampSchema });
+/** Confirms a move to a new authenticator app with a code from the new app. */
+export const mfaRotateConfirmRequestSchema = z.object({ code: totpCode });
 
 export type SignupRequest = z.infer<typeof signupRequestSchema>;
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
@@ -104,3 +106,5 @@ export type MfaEnrolment = z.infer<typeof mfaEnrolmentSchema>;
 export type MfaEnrolResult = z.infer<typeof mfaEnrolResultSchema>;
 export type ReauthRequest = z.infer<typeof reauthRequestSchema>;
 export type ReauthResult = z.infer<typeof reauthResultSchema>;
+export type RecoveryCodes = z.infer<typeof recoveryCodesSchema>;
+export type MfaRotateConfirmRequest = z.infer<typeof mfaRotateConfirmRequestSchema>;

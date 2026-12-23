@@ -384,7 +384,10 @@ paths:
   /admin/auth/password:
     post:
       tags: [Admin auth]
-      summary: Change the admin password (re-auth required). Revokes other sessions.
+      summary: >-
+        Change the admin password. The current password is the re-auth. 422 with
+        field currentPassword (incorrect) or newPassword (reused). Rate limited per
+        account. Revokes every other session; keeps this one. Audited.
       operationId: adminChangePassword
       security: [{ bffKey: [], adminBearer: [] }]
       requestBody:
@@ -428,10 +431,61 @@ paths:
                 items: { $ref: '#/components/schemas/SessionInfo' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/auth/sessions/revoke-others:
+    post:
+      tags: [Admin auth]
+      summary: Revoke every session of this admin except the current one. Audited.
+      operationId: adminRevokeOtherSessions
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/auth/mfa/rotate:
+    post:
+      tags: [Admin auth]
+      summary: >-
+        Start a move to a new authenticator app. Needs a fresh re-auth made with a
+        TOTP code (a password re-auth gives 403 reauth_required). The current app
+        keeps working until confirmed; an unconfirmed move lapses after 10 minutes.
+      operationId: adminMfaRotateStart
+      security: [{ bffKey: [], adminBearer: [] }]
+      responses:
+        '200':
+          description: The new secret, shown once.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaEnrolment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/auth/mfa/rotate/confirm:
+    post:
+      tags: [Admin auth]
+      summary: >-
+        Confirm the move with a code from the new app (422 field code when wrong;
+        409 invalid_state when none is waiting or it lapsed). The old secret stops
+        working. Audited.
+      operationId: adminMfaRotateConfirm
+      security: [{ bffKey: [], adminBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^\d{6}$' }
+      responses:
+        '204': { description: Moved. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
   /admin/auth/sessions/{id}:
     delete:
       tags: [Admin auth]
-      summary: Revoke one admin session.
+      summary: Revoke one of this admin's sessions (404 if not theirs; 409 invalid_state for the current one).
       operationId: adminRevokeSession
       security: [{ bffKey: [], adminBearer: [] }]
       parameters: [{ $ref: '#/components/parameters/Id' }]
@@ -2126,6 +2180,7 @@ paths:
         - $ref: '#/components/parameters/Q'
         - { name: sort, in: query, schema: { type: string, enum: [-at], default: -at } }
         - { name: actorType, in: query, schema: { type: string, enum: [admin, visitor, system] } }
+        - { name: outcome, in: query, schema: { type: string, enum: [success, failure] } }
         - { name: action, in: query, schema: { type: string, maxLength: 60 } }
         - { name: entityType, in: query, schema: { type: string, maxLength: 40 } }
         - { name: from, in: query, schema: { type: string, format: date-time } }
@@ -3413,6 +3468,7 @@ components:
             idleExpiresAt: { $ref: '#/components/schemas/Timestamp' }
             absoluteExpiresAt: { $ref: '#/components/schemas/Timestamp' }
             reauthUntil: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+            recoveryCodesLeft: { type: integer, minimum: 0, maximum: 10 }
     TokenPair:
       type: object
       required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
@@ -3774,10 +3830,14 @@ components:
         at: { $ref: '#/components/schemas/Timestamp' }
         actor:
           type: object
-          required: [type]
+          required: [type, label]
           properties:
             type: { type: string, enum: [admin, visitor, system] }
             id: { type: [string, 'null'] }
+            label:
+              type: string
+              maxLength: 120
+              description: The admin's name, "Visitor" or "System". Never an email address.
         action: { type: string }
         entityType: { type: [string, 'null'] }
         entityId: { type: [string, 'null'] }
@@ -3790,6 +3850,9 @@ components:
               path: { type: string }
               from: {}
               to: {}
+              redacted:
+                type: boolean
+                description: The value is a secret or personal data and was left out.
         ipPrefix: { type: [string, 'null'] }
         userAgent: { type: [string, 'null'], maxLength: 200 }
         requestId: { type: string }
