@@ -235,6 +235,7 @@ export const reservedPageSlugs = new Set([
   'bookings',
   'contact',
   'destinations',
+  'faqs',
   'forgot-password',
   'guides',
   'login',
@@ -248,6 +249,10 @@ export const reservedPageSlugs = new Set([
   'sitemap',
   'robots',
   'icon',
+  'apple-icon',
+  'favicon',
+  'manifest',
+  'mock-media',
 ]);
 
 const pageShape = {

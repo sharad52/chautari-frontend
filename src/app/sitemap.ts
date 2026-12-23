@@ -1,16 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { getApi } from '@/lib/api';
 import { env } from '@/lib/env';
-import { publishedDestinationSlugs } from '@/server/public/destinations';
+import { publishedSlugs } from '@/server/public/pages';
 
 /** Public pages only. Booking and lookup pages are noindex and left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const api = getApi();
-  const [destinations, packages, guides] = await Promise.all([
-    publishedDestinationSlugs(),
-    api.listPackageSlugs(),
-    api.listGuideSlugs(),
-  ]);
+  const { destinations, packages, guides, pages } = await publishedSlugs();
   const url = (path: string) => new URL(path, env.siteUrl).toString();
   return [
     { url: url('/'), changeFrequency: 'weekly', priority: 1 },
@@ -33,6 +27,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: url(`/guides/${s}`),
       changeFrequency: 'monthly' as const,
       priority: 0.5,
+    })),
+    ...pages.map((s) => ({
+      url: url(`/${s}`),
+      changeFrequency: 'monthly' as const,
+      priority: 0.4,
     })),
   ];
 }

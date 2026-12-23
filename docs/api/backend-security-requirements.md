@@ -229,6 +229,13 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   Deleting **must** also remove the stored file and its resized copies. The
   BFF hides the delete button while an image is used and links each use to
   its edit screen only for ids that are UUIDs; neither replaces these checks.
+- **Pages:** **must** refuse a slug the site's own routes use (the list is
+  `reservedPageSlugs` in `src/lib/schemas/content.ts`: `admin`, `packages`,
+  `faqs`, `sitemap` and the rest) with `422` on `slug`, and serve
+  `GET /pages/{slug}` only for published pages. A page lives at `/<slug>`,
+  so a missed reserved slug would let content shadow nothing (Next.js routes
+  win) but could confuse visitors; keep the backend list in step with the
+  frontend one when routes are added.
 
 ## 11. Bookings, prices and payments
 

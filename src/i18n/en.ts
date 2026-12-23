@@ -1592,6 +1592,57 @@ export const en = {
         },
       }),
     },
+    pages: {
+      title: 'Pages',
+      description: 'About us, terms, privacy and other pages with their own address.',
+      add: 'New page',
+      newTitle: 'New page',
+      newDescription: 'You can save a draft at any time and publish it later.',
+      editDescription:
+        'A published page is shown at its address. Link to it from the footer in Site settings.',
+      caption: 'Pages',
+      searchPlaceholder: 'Title or address',
+      columns: {
+        title: 'Title',
+        address: 'Address',
+        status: 'Status',
+        updated: 'Last changed',
+        actions: 'Actions',
+      },
+      emptyTitle: 'No pages yet',
+      emptyBody: 'Add an About us page, your terms and your privacy notice.',
+      edit: 'Edit',
+      editItem: (title: string) => `Edit ${title}`,
+      viewOnSite: 'View on site',
+      loadError: 'The pages could not be loaded. Reload the page to try again.',
+      sections: {
+        basics: { title: 'Basics', description: 'Title and web address.' },
+        content: { title: 'Content', description: 'What visitors read.' },
+        seo: {
+          title: 'Search engines',
+          description: 'Optional. Without these, the title and summary are used.',
+        },
+      },
+      fields: {
+        title: 'Title',
+        slug: 'Web address',
+        slugHint:
+          'Addresses the site already uses, such as packages, guides, faqs or admin, cannot be chosen.',
+        summary: 'Summary',
+        summaryHint:
+          'Optional. One or two sentences shown under the title. At most 300 characters.',
+        body: 'Text',
+      },
+      ...contentCopy('page', {
+        actions: {
+          deleteNotAllowed:
+            'This page was published before, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
+        },
+        errors: {
+          slugTaken: 'Another page already uses this web address. Choose another one.',
+        },
+      }),
+    },
     /** The homepage's fixed sections, by type. */
     homepageSections: {
       hero: 'Top banner',
