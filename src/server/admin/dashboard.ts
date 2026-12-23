@@ -1,5 +1,6 @@
 import 'server-only';
-import type { AdminContentApi } from '@/server/api/types';
+import type { BookingStatus } from '@/lib/schemas';
+import type { AdminContentApi, AdminSalesApi } from '@/server/api/types';
 
 export const DRAFT_TYPES = [
   'destinations',
@@ -56,4 +57,43 @@ export async function listRecentDrafts(
     .flat()
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, limit);
+}
+
+/** The bookings that wait for the agency, and the newest ones, for the dashboard. */
+export type BookingOverview = {
+  waiting: { toConfirm: number; cancellationRequests: number; unpaid: number };
+  recent: Array<{
+    id: string;
+    bookingNumber: string;
+    packageTitle: string;
+    departureDate: string;
+    status: BookingStatus;
+    createdAt: string;
+  }>;
+};
+
+export async function loadBookingOverview(
+  api: Pick<AdminSalesApi['bookings'], 'list'>,
+  token: string,
+  limit = 5,
+): Promise<BookingOverview> {
+  const count = (status: BookingStatus) =>
+    api.list(token, { status, pageSize: 1 }).then((p) => p.total);
+  const [toConfirm, cancellationRequests, unpaid, recent] = await Promise.all([
+    count('pending_confirmation'),
+    count('cancellation_requested'),
+    count('pending_payment'),
+    api.list(token, { sort: '-createdAt', pageSize: limit }),
+  ]);
+  return {
+    waiting: { toConfirm, cancellationRequests, unpaid },
+    recent: recent.items.map((b) => ({
+      id: b.id,
+      bookingNumber: b.bookingNumber,
+      packageTitle: b.snapshot.packageTitle,
+      departureDate: b.snapshot.departureDate,
+      status: b.status,
+      createdAt: b.createdAt,
+    })),
+  };
 }

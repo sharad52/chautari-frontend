@@ -280,6 +280,35 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   nothing) and record every event.
 - **Must** never receive or store card details: payment happens on the
   provider's hosted page.
+- **Must** refuse a request body that carries a price, total, amount,
+  currency or visitor id (`422`): requests name the package, departure,
+  group size, quote or booking only.
+- **Must** answer another visitor's booking with the same `404` as an
+  unknown booking number, on every booking and payment endpoint.
+- **Must** hold seats from booking until `holdExpiresAt`, then expire the
+  booking and release the seats; a paid booking keeps its seats.
+- **Must** answer a repeated `Idempotency-Key` with a different body with
+  `409 idempotency_mismatch`, and keep keys per visitor. The frontend derives
+  keys from the visitor and the quote (booking) or the visitor, booking and
+  attempt (payment), so retries reuse them.
+- **Must** charge the booking's stored total, once (full payment, decision
+  G7), and allow one live checkout per booking: a new one cancels an
+  abandoned one; none while a payment is `pending`.
+- **Must** answer checkout `redirectUrl`s only on the provider hosts the
+  frontend allows (`PAYMENT_CHECKOUT_HOSTS`); the frontend refuses any other
+  host and never follows it.
+- **Must** treat the return redirect (`POST /payments/{id}/return`) as a
+  record only. Its query, including any "status", never changes a payment.
+- **Must** allow admin status moves only from the status table
+  (`allowedTransitions`), check the booking's `version` (`409
+version_conflict`), and require a fresh re-auth to cancel a confirmed
+  booking or disable a visitor (`403 reauth_required`). Disabling a visitor
+  revokes all their sessions.
+- **Must** keep payments read only for admins; refunds happen in the
+  provider's dashboard until a refund endpoint is designed.
+- **Must** return only minimal personal data in admin visitor lists (name,
+  email, country, status, booking count, dates); the phone is on the detail
+  only.
 
 ## 12. Responses and errors
 
@@ -299,4 +328,10 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
 | TOTP check, replay, attempt limits                       | None (passes the code on)                            | Must enforce                   |
 | Idle and absolute timeouts                               | Warning dialog that follows the server               | Must enforce                   |
 | Re-auth                                                  | Dialog and `hasRecentReauth` check                   | Must enforce `reauth_required` |
+| Prices and totals                                        | Sends none; shows the server's quote                 | Must price and charge          |
+| Duplicate bookings and payments                          | Server-derived idempotency keys; button locks        | Must enforce the key           |
+| Proof of payment                                         | Shows "Confirming payment" until the backend says    | Must verify webhook or lookup  |
+| Another visitor's booking                                | Shows the same 404                                   | Must return 404                |
+| Seat holds and expiry                                    | Shows the hold time                                  | Must hold and release          |
+| Booking status moves                                     | Buttons from `allowedTransitions` only               | Must enforce the table         |
 | Cookies                                                  | httpOnly, Secure, SameSite Strict (admin), `__Host-` | Hashed, revocable sessions     |

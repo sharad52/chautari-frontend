@@ -44,9 +44,18 @@ test('the dashboard: one main area, one skip link, quick-add, honest booking pan
   for (const name of ['New destination', 'New package', 'New guide', 'New page']) {
     await expect(page.getByRole('link', { name })).toBeVisible();
   }
+  // Other specs book through the same mock backend: either state is right.
+  await expect(page.getByRole('heading', { name: 'Needs your attention' })).toBeVisible();
   await expect(
-    page.getByText('Bookings will appear here once online booking is switched on.'),
-  ).toHaveCount(2);
+    page
+      .getByText('Nothing waits for you. New paid bookings will show here.')
+      .or(
+        page
+          .getByRole('link', { name: /to confirm|cancellation request|waiting for payment/ })
+          .first(),
+      ),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Recent bookings' })).toBeVisible();
   // Other specs share the mock backend and may leave drafts: either state is right.
   await expect(page.getByRole('heading', { name: 'Drafts not yet published' })).toBeVisible();
   await expect(
