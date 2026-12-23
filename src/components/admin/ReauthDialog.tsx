@@ -16,6 +16,8 @@ export type ReauthDialogProps = {
   onOpenChange: (isOpen: boolean) => void;
   /** Called once the server confirmed; the caller then retries its action. */
   onConfirmed: () => void;
+  /** Only an authenticator code will do (moving to a new app): no password option. */
+  isCodeOnly?: boolean;
 };
 
 /**
@@ -23,9 +25,15 @@ export type ReauthDialogProps = {
  * Sensitive Server Actions answer `reauth_required` until the backend's
  * `reauthUntil` is fresh; this dialog only collects the proof.
  */
-export function ReauthDialog({ isOpen, onOpenChange, onConfirmed }: ReauthDialogProps) {
+export function ReauthDialog({
+  isOpen,
+  onOpenChange,
+  onConfirmed,
+  isCodeOnly = false,
+}: ReauthDialogProps) {
   const t = getDictionary('en').admin;
-  const [method, setMethod] = useState<'password' | 'code'>('password');
+  const [chosen, setMethod] = useState<'password' | 'code'>('password');
+  const method = isCodeOnly ? 'code' : chosen;
   const [state, action, pending] = useActionState(adminReauthAction, idleState);
   const [value, setValue] = useState('');
   const [seen, setSeen] = useState(0);
@@ -93,14 +101,16 @@ export function ReauthDialog({ isOpen, onOpenChange, onConfirmed }: ReauthDialog
           />
           <Button variant="secondary" label={t.reauth.cancel} onClick={() => onOpenChange(false)} />
         </div>
-        <Button
-          variant="ghost"
-          label={method === 'password' ? t.reauth.useCode : t.reauth.usePassword}
-          onClick={() => {
-            setMethod((m) => (m === 'password' ? 'code' : 'password'));
-            setValue('');
-          }}
-        />
+        {isCodeOnly ? null : (
+          <Button
+            variant="ghost"
+            label={method === 'password' ? t.reauth.useCode : t.reauth.usePassword}
+            onClick={() => {
+              setMethod((m) => (m === 'password' ? 'code' : 'password'));
+              setValue('');
+            }}
+          />
+        )}
       </form>
     </Dialog>
   );
