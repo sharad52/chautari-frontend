@@ -54,3 +54,9 @@ export async function loadGuideOptions(token: string): Promise<Option[]> {
     .filter((g) => g.status !== 'archived')
     .map((g) => ({ id: g.id, name: g.name, status: g.status }));
 }
+
+/** Packages by name, for choosing where an FAQ shows. */
+export async function loadPackageOptions(token: string): Promise<Option[]> {
+  const page = await getApi().admin.packages.list(token, { pageSize: 100, sort: 'title' });
+  return page.items.map((p) => ({ id: p.id, name: p.title, status: p.status }));
+}

@@ -677,3 +677,58 @@ describe('mock admin list sorting', () => {
     expect(oldest.items.at(-1)?.id).toBe(d.id);
   });
 });
+
+describe('mock FAQs', () => {
+  const answer = 'Yes. Teahouses on this route take bookings a day ahead in spring.';
+  it('saves an order with every version, and refuses it whole when one is stale', async () => {
+    const { api, clock } = setup();
+    const { accessToken: t } = await adminSession(api, clock);
+    const general = { type: 'general' as const };
+    const a = await api.admin.faqs.create(t, {
+      question: 'Can I book teahouses?',
+      answer,
+      scope: general,
+      category: 'trekking',
+    });
+    const b = await api.admin.faqs.create(t, {
+      question: 'Do I need a permit?',
+      answer,
+      scope: general,
+      category: 'trekking',
+    });
+
+    await api.admin.faqs.order(t, {
+      items: [
+        { id: b.id, version: b.version },
+        { id: a.id, version: a.version },
+      ],
+    });
+    const [nb, na] = await Promise.all([api.admin.faqs.get(t, b.id), api.admin.faqs.get(t, a.id)]);
+    expect([nb.position, na.position]).toEqual([0, 1]);
+    expect(nb.version).toBe(b.version + 1);
+
+    // `a` still carries the version from before the first order.
+    expect(
+      await caught(
+        api.admin.faqs.order(t, {
+          items: [
+            { id: a.id, version: a.version },
+            { id: b.id, version: nb.version },
+          ],
+        }),
+      ),
+    ).toMatchObject({ status: 409, code: 'version_conflict' });
+    expect((await api.admin.faqs.get(t, b.id)).position).toBe(0);
+
+    expect(
+      await caught(
+        api.admin.faqs.order(t, {
+          items: [
+            { id: a.id, version: na.version },
+            { id: a.id, version: na.version },
+          ],
+        }),
+      ),
+    ).toMatchObject({ status: 422 });
+  });
+});

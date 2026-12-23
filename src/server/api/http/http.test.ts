@@ -184,6 +184,18 @@ describe('http BackendApi', () => {
     expect(calls[1]?.init.body).toBe(JSON.stringify({ version: 3 }));
   });
 
+  it('sends the FAQ order and media changes to the contract paths', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => new Response(null, { status: 204 }));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    await api.admin.faqs.order('t', { items: [{ id, version: 3 }] });
+    await api.admin.media.remove('t', id);
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
+      `PUT ${baseUrl}/admin/faqs/order`,
+      `DELETE ${baseUrl}/admin/media/${id}`,
+    ]);
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ items: [{ id, version: 3 }] });
+  });
+
   it('calls the departure paths of the contract', async () => {
     const departure = {
       id,

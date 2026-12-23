@@ -1,5 +1,6 @@
 import 'server-only';
 import type {
+  FaqOrder,
   MediaUpdate,
   AdminDeparture,
   DepartureInput,
@@ -219,7 +220,10 @@ export interface AdminContentApi {
   packages: ContentCrud<AdminPackage, PackageInput, PackageUpdate>;
   departures: AdminDeparturesApi;
   pages: ContentCrud<AdminPage, PageInput, PageUpdate>;
-  faqs: ContentCrud<AdminFaq, FaqInput, FaqUpdate>;
+  faqs: ContentCrud<AdminFaq, FaqInput, FaqUpdate> & {
+    /** Positions 0…n-1 in the order given. 409 version_conflict if any FAQ changed meanwhile. */
+    order(token: string, order: FaqOrder): Promise<void>;
+  };
   testimonials: ContentCrud<AdminTestimonial, TestimonialInput, TestimonialUpdate>;
   media: AdminMediaApi;
   siteSettings: {

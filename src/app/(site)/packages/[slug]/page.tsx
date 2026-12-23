@@ -6,6 +6,7 @@ import { RouteDayList } from '@/components/destinations/RouteDayList';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { FactsPanel, type Fact } from '@/components/layout/FactsPanel';
 import { PhotoHeader } from '@/components/layout/PhotoHeader';
+import { FaqList } from '@/components/faqs/FaqList';
 import { SectionNav } from '@/components/layout/SectionNav';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { BookingBar } from '@/components/packages/BookingBar';
@@ -23,6 +24,7 @@ import { formatDate, todayInNepal } from '@/lib/dates';
 import { env } from '@/lib/env';
 import { formatNumber } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
+import { listPublicFaqs } from '@/server/public/faqs';
 import { getPublicPackage, publishedPackageSlugs } from '@/server/public/packages';
 
 const t = getDictionary('en');
@@ -53,7 +55,11 @@ const linkClass =
   'inline-flex min-h-11 items-center rounded-control font-semibold text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
 export default async function PackagePage({ params }: PageProps<'/packages/[slug]'>) {
-  const p = await getPublicPackage((await params).slug);
+  const { slug } = await params;
+  const [p, faqs] = await Promise.all([
+    getPublicPackage(slug),
+    listPublicFaqs({ scope: 'package', slug }, { quiet: true }),
+  ]);
   if (!p) notFound();
 
   const l = t.package;
@@ -67,6 +73,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
     { id: 'dates', label: l.sections.dates },
     { id: 'route', label: l.sections.route },
     { id: 'policy', label: l.sections.policy },
+    ...(faqs.length > 0 ? [{ id: 'faqs', label: t.faqs.sectionTitle }] : []),
   ];
   const facts: Fact[] = [
     { icon: 'clock', label: l.facts.duration, value: t.units.days(p.durationDays, p.durationDays) },
@@ -231,6 +238,13 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
               <p className="mt-4 max-w-prose text-stone-700">{l.noPolicy}</p>
             )}
           </section>
+
+          {faqs.length > 0 ? (
+            <section id="faqs" aria-labelledby="faqs-title" className="scroll-mt-14">
+              <SectionHeader id="faqs-title" title={t.faqs.sectionTitle} />
+              <FaqList faqs={faqs} className="mt-4" />
+            </section>
+          ) : null}
         </div>
 
         <aside aria-label={l.barLabel} className="hidden lg:block">

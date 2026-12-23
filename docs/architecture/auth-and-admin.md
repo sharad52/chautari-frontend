@@ -718,6 +718,12 @@ add or delete sections.
 | category            | `booking` \| `payment` \| `trekking` \| `safety` \| `other`                                           |                   |
 | position            | integer                                                                                               | 0–999             |
 
+Order is set on `/admin/faqs/order`, one place at a time (everywhere, one
+destination or one package), and saved with `PUT /admin/faqs/order` as
+`{ items: [{ id, version }] }`. A stale version refuses the whole order
+(409) and the screen keeps the owner's order. A new FAQ is saved with
+position 999, so it goes last until the owner orders it.
+
 ### Testimonial
 
 | Field                    | Type                                                  | Validation                              |
@@ -905,7 +911,7 @@ last 5 minutes (`POST /admin/auth/reauth`).
 |                                                          | Edit section                                             | `PATCH /admin/homepage/sections/{type}`                                   |
 |                                                          | Reorder, show / hide                                     | `PUT /admin/homepage/order`                                               |
 | Pages, FAQs, Testimonials                                | Same set as destinations                                 | `/admin/pages…`, `/admin/faqs…`, `/admin/testimonials…`                   |
-| FAQs                                                     | Reorder                                                  | `PUT /admin/faqs/order`                                                   |
+| FAQs                                                     | Reorder one place (`/admin/faqs/order`), with versions   | `PUT /admin/faqs/order`                                                   |
 | Media library                                            | List, search, filter unused                              | `GET /admin/media`                                                        |
 |                                                          | Upload                                                   | `POST /admin/media` (via the upload Route Handler)                        |
 |                                                          | Edit default alt, credit                                 | `PATCH /admin/media/{id}`                                                 |

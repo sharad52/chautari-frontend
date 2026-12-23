@@ -4,6 +4,7 @@ import {
   destinationInputSchema,
   destinationUpdateSchema,
   faqInputSchema,
+  faqOrderSchema,
   faqUpdateSchema,
   guideInputSchema,
   guideUpdateSchema,
@@ -71,6 +72,12 @@ const byTitle = <T extends { title: string }>(a: T, b: T) => a.title.localeCompa
 // Ascending, like every sort here; '-updatedAt' (newest first) reverses it, as in the API contract.
 const byUpdated = (a: Meta, b: Meta) => a.updatedAt.localeCompare(b.updatedAt);
 const missing = (path: string): FieldError => ({ path, code: 'not_found', message: 'Not found' });
+
+/** FAQs: by position, then oldest first, so FAQs added since the last ordering go last. */
+export const byFaqPosition = (
+  a: { position: number; createdAt: string },
+  b: { position: number; createdAt: string },
+) => a.position - b.position || a.createdAt.localeCompare(b.createdAt);
 
 export function createContent({ state, now, today, newId }: ContentDeps) {
   const base = { now, newId };
@@ -220,9 +227,10 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
     input: faqInputSchema,
     update: faqUpdateSchema,
     searchText: (f: FaqRecord) => `${f.question} ${f.answer}`,
-    sorts: { position: (a, b) => a.position - b.position, updatedAt: byUpdated },
+    sorts: { position: byFaqPosition, updatedAt: byUpdated },
     defaultSort: 'position',
-    matches: (f, q) => !q.category || f.category === q.category,
+    matches: (f, q) =>
+      (!q.category || f.category === q.category) && (!q.scope || f.scope.type === q.scope),
     check: (f) =>
       (f.scope.type === 'destination' && !destinations.find(f.scope.destinationId)) ||
       (f.scope.type === 'package' && !packages.find(f.scope.packageId))
@@ -359,7 +367,26 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       guides: crud(guard, guides, same),
       packages: crud(guard, packages, decoratePackage),
       pages: crud(guard, pages, same),
-      faqs: crud(guard, faqs, same),
+      faqs: {
+        ...crud(guard, faqs, same),
+        async order(token, order) {
+          const { actor } = guard(token);
+          const { items } = parseOr422(faqOrderSchema, order);
+          const current = items.map((x) => faqs.get(x.id));
+          const stale = current.find((f, i) => f.version !== items[i]?.version);
+          if (stale) throw new BackendError(409, 'version_conflict', { current: stale });
+          const at = now().toISOString();
+          current.forEach((f, position) =>
+            faqs.insert({
+              ...f,
+              position,
+              version: f.version + 1,
+              updatedAt: at,
+              updatedBy: actor,
+            }),
+          );
+        },
+      },
       testimonials: crud(guard, testimonials, same),
       departures: {
         async list(token, packageId) {

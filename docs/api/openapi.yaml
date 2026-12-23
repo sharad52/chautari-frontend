@@ -489,12 +489,22 @@ paths:
         - $ref: '#/components/parameters/Q'
         - name: sort
           in: query
-          schema: { type: string, enum: [popular, price-asc, price-desc, days-asc, days-desc, name], default: popular }
+          schema:
+            {
+              type: string,
+              enum: [popular, price-asc, price-desc, days-asc, days-desc, name],
+              default: popular,
+            }
         - { name: region, in: query, schema: { $ref: '#/components/schemas/Slug' } }
         - { name: difficulty, in: query, schema: { $ref: '#/components/schemas/Difficulty' } }
         - { name: minDays, in: query, schema: { type: integer, minimum: 1, maximum: 60 } }
         - { name: maxDays, in: query, schema: { type: integer, minimum: 1, maximum: 60 } }
-        - { name: budgetMax, in: query, description: Major units, schema: { type: integer, minimum: 1 } }
+        - {
+            name: budgetMax,
+            in: query,
+            description: Major units,
+            schema: { type: integer, minimum: 1 },
+          }
         - { name: currency, in: query, schema: { $ref: '#/components/schemas/Currency' } }
       responses:
         '200':
@@ -526,7 +536,12 @@ paths:
         - $ref: '#/components/parameters/Q'
         - name: sort
           in: query
-          schema: { type: string, enum: [next-departure, price-asc, price-desc, days-asc, title], default: next-departure }
+          schema:
+            {
+              type: string,
+              enum: [next-departure, price-asc, price-desc, days-asc, title],
+              default: next-departure,
+            }
         - { name: destination, in: query, schema: { $ref: '#/components/schemas/Slug' } }
         - { name: region, in: query, schema: { $ref: '#/components/schemas/Slug' } }
       responses:
@@ -598,8 +613,17 @@ paths:
       tags: [Public]
       operationId: publicListFaqs
       parameters:
-        - { name: scope, in: query, schema: { type: string, enum: [general, destination, package], default: general } }
-        - { name: slug, in: query, description: Destination or package slug when scope is not general, schema: { $ref: '#/components/schemas/Slug' } }
+        - {
+            name: scope,
+            in: query,
+            schema: { type: string, enum: [general, destination, package], default: general },
+          }
+        - {
+            name: slug,
+            in: query,
+            description: Destination or package slug when scope is not general,
+            schema: { $ref: '#/components/schemas/Slug' },
+          }
       responses:
         '200':
           description: FAQs in order.
@@ -661,7 +685,7 @@ paths:
   /bookings:
     get:
       tags: [Bookings]
-      summary: 'The signed-in visitor''s bookings. Sort: -createdAt, departureDate.'
+      summary: "The signed-in visitor's bookings. Sort: -createdAt, departureDate."
       operationId: listMyBookings
       security: [{ bffKey: [], visitorBearer: [] }]
       parameters:
@@ -805,7 +829,12 @@ paths:
       operationId: paymentWebhook
       security: []
       parameters:
-        - { name: provider, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]{2,30}$' } }
+        - {
+            name: provider,
+            in: path,
+            required: true,
+            schema: { type: string, pattern: '^[a-z0-9-]{2,30}$' },
+          }
       requestBody:
         required: true
         content:
@@ -844,7 +873,8 @@ paths:
         - $ref: '#/components/parameters/StatusFilter'
         - name: sort
           in: query
-          schema: { type: string, enum: [name, -updatedAt, popularity, -popularity], default: -updatedAt }
+          schema:
+            { type: string, enum: [name, -updatedAt, popularity, -popularity], default: -updatedAt }
         - { name: regionId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
         - { name: difficulty, in: query, schema: { $ref: '#/components/schemas/Difficulty' } }
       responses:
@@ -989,7 +1019,11 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - $ref: '#/components/parameters/StatusFilter'
-        - { name: sort, in: query, schema: { type: string, enum: [name, -updatedAt], default: -updatedAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [name, -updatedAt], default: -updatedAt },
+          }
         - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
       responses:
         '200':
@@ -1096,7 +1130,11 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - $ref: '#/components/parameters/StatusFilter'
-        - { name: sort, in: query, schema: { type: string, enum: [name, -updatedAt], default: -updatedAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [name, -updatedAt], default: -updatedAt },
+          }
         - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
         - { name: language, in: query, schema: { $ref: '#/components/schemas/LanguageCode' } }
       responses:
@@ -1203,7 +1241,11 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - $ref: '#/components/parameters/StatusFilter'
-        - { name: sort, in: query, schema: { type: string, enum: [title, -updatedAt, price], default: -updatedAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [title, -updatedAt, price], default: -updatedAt },
+          }
         - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
         - { name: guideId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
       responses:
@@ -1379,7 +1421,11 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - $ref: '#/components/parameters/StatusFilter'
-        - { name: sort, in: query, schema: { type: string, enum: [title, -updatedAt], default: -updatedAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [title, -updatedAt], default: -updatedAt },
+          }
       responses:
         '200':
           description: Pages.
@@ -1484,9 +1530,17 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - $ref: '#/components/parameters/StatusFilter'
-        - { name: sort, in: query, schema: { type: string, enum: [position, -updatedAt], default: position } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [position, -updatedAt], default: position },
+          }
         - { name: category, in: query, schema: { $ref: '#/components/schemas/FaqCategory' } }
-        - { name: scope, in: query, schema: { type: string, enum: [general, destination, package] } }
+        - {
+            name: scope,
+            in: query,
+            schema: { type: string, enum: [general, destination, package] },
+          }
       responses:
         '200':
           description: FAQs.
@@ -1522,11 +1576,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/OrderRequest' }
+            schema: { $ref: '#/components/schemas/FaqOrderRequest' }
       responses:
         '204': { description: Reordered. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
   /admin/faqs/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
@@ -1604,7 +1660,11 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - $ref: '#/components/parameters/StatusFilter'
-        - { name: sort, in: query, schema: { type: string, enum: [-tripMonth, -updatedAt], default: -updatedAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [-tripMonth, -updatedAt], default: -updatedAt },
+          }
         - { name: destinationId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
       responses:
         '200':
@@ -1721,7 +1781,12 @@ paths:
       operationId: adminUpdateHomepageSection
       security: [{ bffKey: [], adminBearer: [] }]
       parameters:
-        - { name: type, in: path, required: true, schema: { $ref: '#/components/schemas/HomepageSectionType' } }
+        - {
+            name: type,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/HomepageSectionType' },
+          }
       requestBody:
         required: true
         content:
@@ -1766,7 +1831,11 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
-        - { name: sort, in: query, schema: { type: string, enum: [-createdAt, filename], default: -createdAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [-createdAt, filename], default: -createdAt },
+          }
         - { name: unused, in: query, schema: { type: boolean } }
       responses:
         '200':
@@ -1889,7 +1958,11 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
-        - { name: sort, in: query, schema: { type: string, enum: [-createdAt, departureDate], default: -createdAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [-createdAt, departureDate], default: -createdAt },
+          }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/BookingStatus' } }
         - { name: packageId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
         - { name: departureFrom, in: query, schema: { $ref: '#/components/schemas/DateOnly' } }
@@ -1950,7 +2023,11 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
-        - { name: sort, in: query, schema: { type: string, enum: [-createdAt], default: -createdAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [-createdAt], default: -createdAt },
+          }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/PaymentStatusValue' } }
       responses:
         '200':
@@ -1985,7 +2062,11 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
-        - { name: sort, in: query, schema: { type: string, enum: [-createdAt, fullName], default: -createdAt } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [-createdAt, fullName], default: -createdAt },
+          }
         - { name: status, in: query, schema: { type: string, enum: [active, disabled] } }
       responses:
         '200':
@@ -2018,7 +2099,12 @@ paths:
       security: [{ bffKey: [], adminBearer: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'
-        - { name: action, in: path, required: true, schema: { type: string, enum: [disable, enable] } }
+        - {
+            name: action,
+            in: path,
+            required: true,
+            schema: { type: string, enum: [disable, enable] },
+          }
       responses:
         '200':
           description: Updated.
@@ -2267,7 +2353,11 @@ components:
       type: object
       required: [type, title, status, code, requestId]
       properties:
-        type: { type: string, description: 'URI, e.g. https://errors.himalayanstoriestrek/version_conflict' }
+        type:
+          {
+            type: string,
+            description: 'URI, e.g. https://errors.himalayanstoriestrek/version_conflict',
+          }
         title: { type: string }
         status: { type: integer }
         code:
@@ -2329,14 +2419,23 @@ components:
         publishedAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
         createdBy: { type: [string, 'null'] }
         updatedBy: { type: [string, 'null'] }
-    OrderRequest:
+    FaqOrderRequest:
+      description: >-
+        The FAQs of one place, top first, each with the version the owner saw.
+        Positions become 0…n-1. Any stale version refuses the whole order (409).
       type: object
-      required: [ids]
+      required: [items]
       properties:
-        ids:
+        items:
           type: array
+          minItems: 1
           maxItems: 500
-          items: { $ref: '#/components/schemas/Uuid' }
+          items:
+            type: object
+            required: [id, version]
+            properties:
+              id: { $ref: '#/components/schemas/Uuid' }
+              version: { type: integer, minimum: 1 }
 
     # ------------------------------------------------------------ catalog
     Region:
@@ -2411,7 +2510,19 @@ components:
 
     DestinationInput:
       type: object
-      required: [slug, name, regionId, summary, difficulty, typicalDays, maxAltitudeM, bestSeasons, startPoint, endPoint]
+      required:
+        [
+          slug,
+          name,
+          regionId,
+          summary,
+          difficulty,
+          typicalDays,
+          maxAltitudeM,
+          bestSeasons,
+          startPoint,
+          endPoint,
+        ]
       properties:
         slug: { $ref: '#/components/schemas/Slug' }
         name: { type: string, minLength: 2, maxLength: 80 }
@@ -2471,7 +2582,25 @@ components:
             items: { type: array, items: { $ref: '#/components/schemas/AdminDestination' } }
     PublicDestination:
       type: object
-      required: [id, slug, name, regionId, summary, description, difficulty, typicalDays, maxAltitudeM, bestSeasons, permits, startPoint, endPoint, route, fromPrice, popularity]
+      required:
+        [
+          id,
+          slug,
+          name,
+          regionId,
+          summary,
+          description,
+          difficulty,
+          typicalDays,
+          maxAltitudeM,
+          bestSeasons,
+          permits,
+          startPoint,
+          endPoint,
+          route,
+          fromPrice,
+          popularity,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         slug: { $ref: '#/components/schemas/Slug' }
@@ -2538,7 +2667,8 @@ components:
           items: { $ref: '#/components/schemas/Uuid' }
         availability: { type: string, enum: [available, limited, unavailable] }
         availabilityNote: { type: string, maxLength: 200 }
-        licenceNumber: { type: [string, 'null'], minLength: 3, maxLength: 40, description: Admin only. }
+        licenceNumber:
+          { type: [string, 'null'], minLength: 3, maxLength: 40, description: Admin only. }
         contact:
           type: object
           description: Admin only.
@@ -2622,8 +2752,10 @@ components:
           properties:
             min: { type: integer, minimum: 1, maximum: 30 }
             max: { type: integer, minimum: 1, maximum: 30 }
-        included: { type: array, maxItems: 30, items: { type: string, minLength: 2, maxLength: 200 } }
-        notIncluded: { type: array, maxItems: 30, items: { type: string, minLength: 2, maxLength: 200 } }
+        included:
+          { type: array, maxItems: 30, items: { type: string, minLength: 2, maxLength: 200 } }
+        notIncluded:
+          { type: array, maxItems: 30, items: { type: string, minLength: 2, maxLength: 200 } }
         cancellationPolicy: { $ref: '#/components/schemas/RichText', maxLength: 3000 }
         coverImage: { oneOf: [{ $ref: '#/components/schemas/ImageRef' }, { type: 'null' }] }
         seo: { $ref: '#/components/schemas/Seo' }
@@ -2640,7 +2772,8 @@ components:
         - $ref: '#/components/schemas/PackageInput'
         - type: object
           properties:
-            nextDepartureDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
+            nextDepartureDate:
+              { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
             bookingCount: { type: integer }
     AdminPackagePage:
       allOf:
@@ -2664,7 +2797,21 @@ components:
           description: closed departures and departures with no seats left show as sold_out.
     PublicPackage:
       type: object
-      required: [id, slug, title, destinationId, routeId, guideIds, durationDays, pricePerPerson, groupSize, included, notIncluded, itinerary]
+      required:
+        [
+          id,
+          slug,
+          title,
+          destinationId,
+          routeId,
+          guideIds,
+          durationDays,
+          pricePerPerson,
+          groupSize,
+          included,
+          notIncluded,
+          itinerary,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         slug: { $ref: '#/components/schemas/Slug' }
@@ -2696,7 +2843,8 @@ components:
           required: [guides, nextDeparture]
           properties:
             guides: { type: array, items: { $ref: '#/components/schemas/PublicGuide' } }
-            nextDeparture: { oneOf: [{ $ref: '#/components/schemas/PublicDeparture' }, { type: 'null' }] }
+            nextDeparture:
+              { oneOf: [{ $ref: '#/components/schemas/PublicDeparture' }, { type: 'null' }] }
     PublicPackagePage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -2731,7 +2879,8 @@ components:
             version: { $ref: '#/components/schemas/Version' }
     AdminDeparture:
       type: object
-      required: [id, packageId, startDate, seatsTotal, seatsHeld, seatsBooked, seatsLeft, status, version]
+      required:
+        [id, packageId, startDate, seatsTotal, seatsHeld, seatsBooked, seatsLeft, status, version]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         packageId: { $ref: '#/components/schemas/Uuid' }
@@ -2746,7 +2895,8 @@ components:
     # ------------------------------------------------------------ media
     Media:
       type: object
-      required: [id, filename, mimeType, bytes, width, height, url, defaultAlt, usedBy, createdAt, version]
+      required:
+        [id, filename, mimeType, bytes, width, height, url, defaultAlt, usedBy, createdAt, version]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         filename: { type: string, maxLength: 120 }
@@ -2773,7 +2923,12 @@ components:
       type: object
       required: [file]
       properties:
-        file: { type: string, format: binary, description: 'JPEG, PNG, WebP or AVIF, at most 10 MB. No SVG.' }
+        file:
+          {
+            type: string,
+            format: binary,
+            description: 'JPEG, PNG, WebP or AVIF, at most 10 MB. No SVG.',
+          }
         defaultAlt: { type: string, maxLength: 200 }
     MediaUpdate:
       type: object
@@ -2793,7 +2948,18 @@ components:
     # ------------------------------------------------------------ site
     SiteSettingsUpdate:
       type: object
-      required: [version, siteName, defaultSeo, contact, social, navLinks, footerLinks, emergencyNumbers, regions]
+      required:
+        [
+          version,
+          siteName,
+          defaultSeo,
+          contact,
+          social,
+          navLinks,
+          footerLinks,
+          emergencyNumbers,
+          regions,
+        ]
       properties:
         version: { $ref: '#/components/schemas/Version' }
         siteName: { type: string, minLength: 2, maxLength: 60 }
@@ -2852,7 +3018,18 @@ components:
     PublicSiteSettings:
       type: object
       description: SiteSettings with images resolved. Regions come from /public/regions.
-      required: [siteName, tagline, defaultSeo, contact, social, navLinks, footerLinks, footerAbout, emergencyNumbers]
+      required:
+        [
+          siteName,
+          tagline,
+          defaultSeo,
+          contact,
+          social,
+          navLinks,
+          footerLinks,
+          footerAbout,
+          emergencyNumbers,
+        ]
       properties:
         siteName: { type: string }
         tagline: { type: string }
@@ -2873,7 +3050,18 @@ components:
 
     HomepageSectionType:
       type: string
-      enum: [hero, nextDepartures, valueProps, popularDestinations, regions, howItWorks, guidesCta, testimonials, faq]
+      enum:
+        [
+          hero,
+          nextDepartures,
+          valueProps,
+          popularDestinations,
+          regions,
+          howItWorks,
+          guidesCta,
+          testimonials,
+          faq,
+        ]
     TitleBody:
       type: object
       required: [title, body]
@@ -2919,14 +3107,21 @@ components:
               required: [title, items]
               properties:
                 title: { type: string, maxLength: 80 }
-                items: { type: array, minItems: 1, maxItems: 6, items: { $ref: '#/components/schemas/TitleBody' } }
+                items:
+                  {
+                    type: array,
+                    minItems: 1,
+                    maxItems: 6,
+                    items: { $ref: '#/components/schemas/TitleBody' },
+                  }
             - title: popularDestinations
               type: object
               required: [title, destinationIds]
               properties:
                 title: { type: string, maxLength: 80 }
                 lead: { type: string, maxLength: 200 }
-                destinationIds: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Uuid' } }
+                destinationIds:
+                  { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Uuid' } }
             - title: regions or howItWorks or guidesCta or testimonials or faq
               type: object
               required: [title]
@@ -2934,10 +3129,17 @@ components:
                 title: { type: string, maxLength: 80 }
                 lead: { type: string, maxLength: 200 }
                 body: { type: string, maxLength: 300 }
-                steps: { type: array, minItems: 2, maxItems: 6, items: { $ref: '#/components/schemas/TitleBody' } }
+                steps:
+                  {
+                    type: array,
+                    minItems: 2,
+                    maxItems: 6,
+                    items: { $ref: '#/components/schemas/TitleBody' },
+                  }
                 points: { type: array, maxItems: 5, items: { type: string, maxLength: 60 } }
                 ctaLabel: { type: string, maxLength: 30 }
-                testimonialIds: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Uuid' } }
+                testimonialIds:
+                  { type: array, maxItems: 12, items: { $ref: '#/components/schemas/Uuid' } }
                 faqIds: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Uuid' } }
     AdminHomepageSection:
       allOf:
@@ -3308,7 +3510,8 @@ components:
       required: [otpauthUri, secret]
       properties:
         otpauthUri: { type: string, description: 'otpauth://totp/... for the QR code' }
-        secret: { type: string, pattern: '^[A-Z2-7]{16,64}$', description: Base32, for manual entry. }
+        secret:
+          { type: string, pattern: '^[A-Z2-7]{16,64}$', description: Base32, for manual entry. }
     MfaEnrolConfirmRequest:
       type: object
       required: [mfaToken, code]
@@ -3389,10 +3592,35 @@ components:
         note: { type: string, maxLength: 1000 }
     BookingStatus:
       type: string
-      enum: [pending_payment, pending_confirmation, confirmed, cancellation_requested, cancelled, declined, expired]
+      enum:
+        [
+          pending_payment,
+          pending_confirmation,
+          confirmed,
+          cancellation_requested,
+          cancelled,
+          declined,
+          expired,
+        ]
     Booking:
       type: object
-      required: [id, bookingNumber, packageId, departureId, snapshot, people, leadTraveller, total, amountPaid, status, createdAt, updatedAt, version, payments]
+      required:
+        [
+          id,
+          bookingNumber,
+          packageId,
+          departureId,
+          snapshot,
+          people,
+          leadTraveller,
+          total,
+          amountPaid,
+          status,
+          createdAt,
+          updatedAt,
+          version,
+          payments,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         bookingNumber: { $ref: '#/components/schemas/BookingNumber' }

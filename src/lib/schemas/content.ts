@@ -292,6 +292,17 @@ const faqShape = {
 export const faqInputSchema = z.object(faqShape);
 export const faqUpdateSchema = z.object({ ...faqShape, version: versionSchema });
 export const adminFaqSchema = z.object({ ...adminMetaShape, ...faqShape });
+/**
+ * PUT /admin/faqs/order: the FAQs of one place, top first, each with the
+ * version the owner saw. Any stale version refuses the whole order (409).
+ */
+export const faqOrderSchema = z.object({
+  items: z
+    .array(z.object({ id: uuidSchema, version: versionSchema }))
+    .min(1)
+    .max(500)
+    .refine((xs) => new Set(xs.map((x) => x.id)).size === xs.length, 'Each FAQ once'),
+});
 export const publicFaqSchema = z.object({
   id: uuidSchema,
   question: z.string(),
@@ -359,6 +370,7 @@ export type AdminHomepageSection = z.infer<typeof adminHomepageSectionSchema>;
 export type PublicHomepageSection = z.infer<typeof publicHomepageSectionSchema>;
 export type HomepageOrderRequest = z.infer<typeof homepageOrderRequestSchema>;
 export type PageInput = z.input<typeof pageInputSchema>;
+export type FaqOrder = z.input<typeof faqOrderSchema>;
 export type PageUpdate = z.input<typeof pageUpdateSchema>;
 export type AdminPage = z.infer<typeof adminPageSchema>;
 export type PublicPage = z.infer<typeof publicPageSchema>;

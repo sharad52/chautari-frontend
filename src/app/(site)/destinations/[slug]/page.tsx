@@ -5,6 +5,7 @@ import { getDictionary } from '@/i18n';
 import { env } from '@/lib/env';
 import { richTextToPlain } from '@/lib/rich-text';
 import { getPublicDestination, publishedDestinationSlugs } from '@/server/public/destinations';
+import { listPublicFaqs } from '@/server/public/faqs';
 
 const t = getDictionary('en');
 
@@ -44,7 +45,10 @@ export async function generateMetadata({
 
 export default async function DestinationPage({ params }: PageProps<'/destinations/[slug]'>) {
   const { slug } = await params;
-  const d = await getPublicDestination(slug);
+  const [d, faqs] = await Promise.all([
+    getPublicDestination(slug),
+    listPublicFaqs({ scope: 'destination', slug }, { quiet: true }),
+  ]);
   if (!d) notFound();
-  return <DestinationView d={d} t={t} mapTileUrl={env.mapTileUrl} />;
+  return <DestinationView d={d} t={t} mapTileUrl={env.mapTileUrl} faqs={faqs} />;
 }

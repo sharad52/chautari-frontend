@@ -477,6 +477,24 @@ export const en = {
     sampleNote:
       'This guide is invented sample data. A real profile will show the guide’s own words, checked by himalayanstoriestrek.',
   },
+  faqs: {
+    metaTitle: 'Questions about trekking in Nepal',
+    metaDescription:
+      'Answers about booking, payment, permits, safety and life on the trail in Nepal.',
+    title: 'Questions and answers',
+    lead: 'What people ask before they book. Each package page has its own questions too.',
+    emptyTitle: 'No questions here yet',
+    emptyBody: 'Ask us on the contact page and we will answer.',
+    contact: 'Contact us',
+    sectionTitle: 'Questions and answers',
+    categories: {
+      booking: 'Booking',
+      payment: 'Payment',
+      trekking: 'Trekking',
+      safety: 'Safety',
+      other: 'Other questions',
+    },
+  },
   departure: {
     status: {
       open: 'Open',
@@ -1589,6 +1607,104 @@ export const en = {
             'A published package names this guide. Choose another guide there, or unpublish the package, first.',
           inUseDelete:
             'This guide was published before, or a package names them, so they cannot be deleted. Archive them instead.',
+        },
+      }),
+    },
+    faqs: {
+      title: 'FAQs',
+      description:
+        'Questions and answers. Each shows everywhere, or on one destination or package.',
+      add: 'New FAQ',
+      changeOrder: 'Change order',
+      newTitle: 'New FAQ',
+      newDescription: 'You can save a draft at any time and publish it later.',
+      editDescription:
+        'A published FAQ shows on /faqs, or on the destination or package you chose.',
+      caption: 'FAQs',
+      searchPlaceholder: 'Question or answer',
+      categoryFilter: 'Category',
+      allCategories: 'Any category',
+      scopeFilter: 'Shows on',
+      allScopes: 'Anywhere',
+      sortPosition: 'Order on the site',
+      columns: {
+        question: 'Question',
+        category: 'Category',
+        place: 'Shows on',
+        status: 'Status',
+        updated: 'Last changed',
+        actions: 'Actions',
+      },
+      categories: {
+        booking: 'Booking',
+        payment: 'Payment',
+        trekking: 'Trekking',
+        safety: 'Safety',
+        other: 'Other',
+      },
+      scopes: {
+        general: 'Everywhere (the FAQ page)',
+        destination: 'One destination',
+        package: 'One package',
+      },
+      unknownPlace: 'Deleted content',
+      emptyTitle: 'No FAQs yet',
+      emptyBody: 'Add the questions visitors ask most, such as permits, insurance and payment.',
+      edit: 'Edit',
+      editItem: (q: string) => `Edit ${q}`,
+      loadError: 'The FAQs could not be loaded. Reload the page to try again.',
+      sections: {
+        question: { title: 'Question and answer', description: 'Keep the answer short and plain.' },
+        place: {
+          title: 'Where it shows',
+          description:
+            'Everywhere puts it on the FAQ page. A destination or package shows it on that page.',
+        },
+      },
+      fields: {
+        question: 'Question',
+        answer: 'Answer',
+        category: 'Category',
+        scope: 'Shows on',
+        destinationId: 'Destination',
+        packageId: 'Package',
+        choose: 'Choose one',
+      },
+      order: {
+        title: 'Order of FAQs',
+        description:
+          'Choose a place, move questions up or down, then save. Archived FAQs are left out.',
+        place: 'Place',
+        show: 'Show',
+        everywhere: 'Everywhere (the FAQ page)',
+        destinationGroup: 'Destinations',
+        packageGroup: 'Packages',
+        listLabel: (place: string) => `FAQs on ${place}, in order`,
+        empty: 'No FAQs show here yet.',
+        position: (n: number, total: number) => `${n} of ${total}`,
+        moveUp: (q: string) => `Move up: ${q}`,
+        moveDown: (q: string) => `Move down: ${q}`,
+        moved: (q: string, n: number, total: number) => `${q} moved to ${n} of ${total}.`,
+        save: 'Save order',
+        saved: 'Order saved. Visitors see it now.',
+        unsaved: 'The order has changed. Save it to show it on the site.',
+        conflict:
+          'Someone changed these FAQs while you were ordering them. Your order is still on screen and was not saved. Reload to see their changes, then order again.',
+        reload: 'Reload',
+        errors: {
+          general: 'The order could not be saved. Reload the page and try again.',
+          gone: 'One of these FAQs was deleted meanwhile. Reload the page and try again.',
+        },
+      },
+      ...contentCopy('FAQ', {
+        actions: {
+          deleteNotAllowed:
+            'This FAQ was published before, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
+        },
+        errors: {
+          dependencyFields: {
+            scope: 'The chosen destination or package is not published yet. Publish it first.',
+          },
         },
       }),
     },

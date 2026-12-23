@@ -229,6 +229,12 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   Deleting **must** also remove the stored file and its resized copies. The
   BFF hides the delete button while an image is used and links each use to
   its edit screen only for ids that are UUIDs; neither replaces these checks.
+- **FAQs:** **must** check that a scope's destination or package exists,
+  take `PUT /admin/faqs/order` only as `{ items: [{ id, version }] }` with
+  each id once, refuse the whole order with `409 version_conflict` if any
+  version is stale (no partial reorder), and bump each FAQ's version. Lists
+  sort by position, then oldest first (new FAQs, saved at 999, go last). Public
+  lists **must** return only published FAQs of the asked place.
 - **Pages:** **must** refuse a slug the site's own routes use (the list is
   `reservedPageSlugs` in `src/lib/schemas/content.ts`: `admin`, `packages`,
   `faqs`, `sitemap` and the rest) with `422` on `slug`, and serve

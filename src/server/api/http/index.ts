@@ -128,7 +128,11 @@ export function createHttpApi(options: HttpClientOptions): BackendApi {
         http.callVoid({ method: 'DELETE', path: path`/admin/departures/${id}`, token }),
     },
     pages: crud(http, '/admin/pages', adminPageSchema, adminPagePageSchema),
-    faqs: crud(http, '/admin/faqs', adminFaqSchema, adminFaqPageSchema),
+    faqs: {
+      ...crud(http, '/admin/faqs', adminFaqSchema, adminFaqPageSchema),
+      order: (token, order) =>
+        http.callVoid({ method: 'PUT', path: '/admin/faqs/order', token, body: order }),
+    },
     testimonials: crud(
       http,
       '/admin/testimonials',

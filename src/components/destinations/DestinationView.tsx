@@ -7,6 +7,7 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { FactsPanel, type Fact } from '@/components/layout/FactsPanel';
 import { PhotoHeader } from '@/components/layout/PhotoHeader';
+import { FaqList } from '@/components/faqs/FaqList';
 import { SectionNav } from '@/components/layout/SectionNav';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { BookingBar } from '@/components/packages/BookingBar';
@@ -20,6 +21,7 @@ import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/format';
 import type { DestinationPageDto } from '@/server/public/destinations';
+import type { FaqDto } from '@/server/public/faqs';
 
 export type DestinationViewProps = {
   d: DestinationPageDto;
@@ -27,6 +29,8 @@ export type DestinationViewProps = {
   mapTileUrl: string;
   /** Shown above the photo, for example the admin preview's notice. */
   notice?: ReactNode;
+  /** Published FAQs for this destination; the section is hidden when there are none. */
+  faqs?: FaqDto[];
 };
 
 /**
@@ -34,14 +38,15 @@ export type DestinationViewProps = {
  * packages. Used by the public page and by the admin preview, so a draft
  * looks exactly as it will when published.
  */
-export function DestinationView({ d, t, mapTileUrl, notice }: DestinationViewProps) {
+export function DestinationView({ d, t, mapTileUrl, notice, faqs = [] }: DestinationViewProps) {
   const l = t.destination;
   const sections = [
     { id: 'overview', label: l.sections.overview },
     { id: 'route', label: l.sections.route },
     { id: 'guides', label: l.sections.guides },
     { id: 'packages', label: l.sections.packages },
-  ] as const;
+    ...(faqs.length > 0 ? [{ id: 'faqs', label: t.faqs.sectionTitle }] : []),
+  ];
   const third = 'sm:col-span-2 lg:col-span-1';
   const half = 'sm:col-span-3 lg:col-span-1';
   const facts: Fact[] = [
@@ -243,6 +248,19 @@ export function DestinationView({ d, t, mapTileUrl, notice }: DestinationViewPro
           )}
         </div>
       </section>
+
+      {faqs.length > 0 ? (
+        <section
+          id="faqs"
+          aria-labelledby="faqs-title"
+          className="scroll-mt-28 py-12 sm:py-section"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <SectionHeader id="faqs-title" title={t.faqs.sectionTitle} />
+            <FaqList faqs={faqs} className="mt-6 max-w-3xl" />
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

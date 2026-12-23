@@ -29,7 +29,11 @@ export function RowControl({ icon, label, kind, isDisabled = false, onClick }: R
 }
 
 /** After a move, focus the same kind of control on the moved row, or any enabled one. */
-export function focusRowControl(list: HTMLElement | null, rowKey: number, control: 'up' | 'down') {
+export function focusRowControl(
+  list: HTMLElement | null,
+  rowKey: number | string,
+  control: 'up' | 'down',
+) {
   requestAnimationFrame(() => {
     const row = list?.querySelector<HTMLElement>(`[data-key="${rowKey}"]`);
     const wanted = row?.querySelector<HTMLButtonElement>(

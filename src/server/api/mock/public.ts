@@ -15,7 +15,7 @@ import type {
 import { BackendError } from '../errors';
 import type { PublicApi } from '../types';
 import { paginate } from './collection';
-import type { MockContent } from './content';
+import { byFaqPosition, type MockContent } from './content';
 import type {
   ContentState,
   DepartureRecord,
@@ -416,7 +416,7 @@ export function createPublicApi(
             if (f.scope.type === 'package') return f.scope.packageId === target;
             return true;
           })
-          .sort((a, b) => a.position - b.position)
+          .sort((a, b) => byFaqPosition(a, b) || a.id.localeCompare(b.id))
           .map((f) => ({ id: f.id, question: f.question, answer: f.answer, category: f.category })),
       );
     },
