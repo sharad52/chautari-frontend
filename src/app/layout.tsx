@@ -3,8 +3,8 @@ import './globals.css'; // first: it declares the cascade-layer order
 import type { Metadata } from 'next';
 import { Fraunces, Source_Sans_3 } from 'next/font/google';
 import { Providers } from '@/components/layout/Providers';
-import { defaultLocale, getDictionary } from '@/i18n';
 import { env } from '@/lib/env';
+import { getSiteSettings } from '@/server/public/settings';
 
 // Both are variable fonts: one file each covers every weight we use.
 // Fraunces: a soft, high-contrast display serif with an optical-size axis.
@@ -20,22 +20,17 @@ const body = Source_Sans_3({
   display: 'swap',
 });
 
-const t = getDictionary(defaultLocale);
-
-export const metadata: Metadata = {
-  metadataBase: new URL(env.siteUrl),
-  title: {
-    default: `${t.site.name}: ${t.site.tagline}`,
-    template: `%s · ${t.site.name}`,
-  },
-  description: t.site.description,
-  applicationName: t.site.name,
-  openGraph: {
-    type: 'website',
-    siteName: t.site.name,
-    locale: 'en',
-  },
-};
+/** The name and default search text come from the site settings the owner edits. */
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSiteSettings();
+  return {
+    metadataBase: new URL(env.siteUrl),
+    title: { default: s.defaultSeo.title, template: `%s · ${s.siteName}` },
+    description: s.defaultSeo.description,
+    applicationName: s.siteName,
+    openGraph: { type: 'website', siteName: s.siteName, locale: 'en' },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

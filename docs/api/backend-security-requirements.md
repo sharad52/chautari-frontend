@@ -235,6 +235,15 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   version is stale (no partial reorder), and bump each FAQ's version. Lists
   sort by position, then oldest first (new FAQs, saved at 999, go last). Public
   lists **must** return only published FAQs of the asked place.
+- **Site settings:** `PUT /admin/site-settings` **must** check the session,
+  the role and `version` (`409 version_conflict`), and validate every field
+  as the schema does: footer links https or a path on this site only (never
+  `javascript:`, `data:`, `vbscript:` or `//host`), social links https only,
+  phones in `+<country code><number>` form, emergency numbers digits only.
+  Removing a region a destination uses **must** be refused with
+  `409 in_use`. The public `GET /site-settings` returns only public fields
+  (never `updatedBy`). The frontend checks links again before rendering
+  them; that is defence in depth, not the control.
 - **Testimonials:** **must** refuse publishing without `consent` (date and
   method; `422 unpublished_dependency` on `consent`), refuse removing consent
   from a published testimonial (`422` on `consent`), refuse a `tripMonth` or

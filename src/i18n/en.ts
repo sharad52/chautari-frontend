@@ -1857,6 +1857,97 @@ export const en = {
       testimonials: 'Testimonials',
       faq: 'Questions',
     },
+    settings: {
+      title: 'Site settings',
+      description:
+        'Contact details, social links, the footer, emergency numbers, regions and the site notice. They show on every page.',
+      save: 'Save settings',
+      saved: 'Settings saved. Every page shows them now.',
+      loadError: 'The settings could not be loaded. Reload the page to try again.',
+      lastSaved: (when: string) => `Last saved ${when}.`,
+      sections: {
+        site: {
+          title: 'Site',
+          description: 'The name, the line under it, the logo and what search engines show.',
+        },
+        contact: {
+          title: 'Contact',
+          description: 'Shown on the contact page. Leave a field empty to hide it.',
+        },
+        social: {
+          title: 'Social links',
+          description: 'Full addresses starting with https://. Leave one empty to hide it.',
+        },
+        footer: {
+          title: 'Footer',
+          description:
+            'The text and links at the bottom of every page. The menu at the top stays as it is.',
+        },
+        emergency: {
+          title: 'Emergency numbers',
+          description: 'Shown on the contact page under Urgent help. Check them before saving.',
+        },
+        regions: {
+          title: 'Regions',
+          description:
+            'The areas destinations belong to. A region a destination uses cannot be removed.',
+        },
+        notice: {
+          title: 'Site notice',
+          description: 'One short line in the footer, such as a holiday closure. Empty hides it.',
+        },
+      },
+      fields: {
+        siteName: 'Site name',
+        tagline: 'Tagline',
+        logo: 'Logo',
+        seoTitle: 'Default search title',
+        seoDescription: 'Default search description',
+        seoDescriptionHint: '50 to 160 characters. Pages without their own description use it.',
+        email: 'Email',
+        phone: 'Phone',
+        whatsapp: 'WhatsApp',
+        phoneHint: 'With the country code, such as +977 1 555 0100.',
+        address: 'Address',
+        hours: 'Opening hours',
+        social: {
+          facebook: 'Facebook',
+          instagram: 'Instagram',
+          youtube: 'YouTube',
+          tiktok: 'TikTok',
+          x: 'X',
+          tripadvisor: 'Tripadvisor',
+        },
+        footerAbout: 'About text',
+        footerLinks: 'Footer links',
+        footerLinksHint:
+          'A page on this site (/about) or a full address starting with https://. Other kinds are refused.',
+        linkLabel: 'Text',
+        linkHref: 'Address',
+        addLink: 'Add link',
+        link: (n: number) => `Link ${n}`,
+        removeLink: (n: number) => `Remove link ${n}`,
+        numberLabel: 'Who',
+        number: 'Number',
+        addNumber: 'Add number',
+        emergencyRow: (n: number) => `Number ${n}`,
+        removeNumber: (n: number) => `Remove number ${n}`,
+        regionName: 'Name',
+        regionSlug: 'Address part',
+        regionSummary: 'Summary',
+        addRegion: 'Add region',
+        region: (n: number) => `Region ${n}`,
+        removeRegion: (n: number) => `Remove region ${n}`,
+        notice: 'Notice',
+      },
+      errors: {
+        general: 'The settings could not be saved. Reload the page and try again.',
+        conflict:
+          'Someone changed the settings meanwhile. Your changes were not saved. Reload to see theirs, then make yours again.',
+        regionInUse:
+          'A destination still uses a region you removed. Move that destination to another region first.',
+      },
+    },
     media: {
       title: 'Media library',
       description:

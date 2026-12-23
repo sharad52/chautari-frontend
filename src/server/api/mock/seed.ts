@@ -3,7 +3,6 @@ import type { StaticImageData } from 'next/image';
 import { popularSearches } from '@/content/home';
 import { photos, type PhotoKey } from '@/content/photos';
 import { en } from '@/i18n/en';
-import { env as publicEnv } from '@/lib/env';
 import {
   destinations as destinationSeeds,
   guides as guideSeeds,
@@ -12,8 +11,6 @@ import {
   regions as regionSeeds,
 } from '@/lib/mock-data';
 import {
-  httpsUrlSchema,
-  phoneSchema,
   type AdminHomepageSection,
   type AdminSiteSettings,
   type ImageRef,
@@ -184,17 +181,27 @@ function seedDepartures(today: string): DepartureRecord[] {
   }));
 }
 
-const validOr = <T>(
-  schema: { safeParse(v: unknown): { success: boolean } },
-  value: T | undefined,
-) => (value !== undefined && schema.safeParse(value).success ? value : undefined);
+/**
+ * Sample contact details: example.com and a placeholder number that reaches
+ * no one. The owner replaces them in /admin/settings.
+ */
+const sampleContact = {
+  email: 'hello@example.com',
+  phone: '+9770000000000',
+  whatsapp: '+9770000000000',
+  address: 'Thamel, Kathmandu, Nepal',
+  hours: 'Sunday to Friday, 9 am to 5 pm, Nepal time',
+};
+const sampleSocial = {
+  facebook: 'https://example.com/facebook',
+  instagram: 'https://example.com/instagram',
+  youtube: 'https://example.com/youtube',
+  tiktok: 'https://example.com/tiktok',
+  x: 'https://example.com/x',
+  tripadvisor: 'https://example.com/tripadvisor',
+};
 
 function seedSiteSettings(at: string): AdminSiteSettings {
-  const c = publicEnv.contact;
-  const phone = (v: string | undefined) => validOr(phoneSchema, v?.replace(/[\s()-]/g, ''));
-  const social = Object.fromEntries(
-    c.social.flatMap((s) => (validOr(httpsUrlSchema, s.url) ? [[s.name, s.url]] : [])),
-  );
   const nav = en.nav;
   const navLinks = [
     { label: nav.destinations.label, href: '/destinations' },
@@ -208,18 +215,12 @@ function seedSiteSettings(at: string): AdminSiteSettings {
     tagline: en.site.tagline,
     logo: null,
     defaultSeo: {
-      title: en.site.name,
+      title: `${en.site.name}: ${en.site.tagline}`,
       description: en.site.description,
       ogImageId: mediaId('hero'),
     },
-    contact: {
-      ...(c.email ? { email: c.email } : {}),
-      ...(phone(c.phone) ? { phone: phone(c.phone) } : {}),
-      ...(phone(c.whatsapp) ? { whatsapp: phone(c.whatsapp) } : {}),
-      ...(c.address ? { address: c.address } : {}),
-      ...(c.hours ? { hours: c.hours } : {}),
-    },
-    social,
+    contact: { ...sampleContact },
+    social: { ...sampleSocial },
     navLinks,
     footerLinks: [...navLinks, { label: nav.findBooking.label, href: '/bookings/lookup' }],
     footerAbout: en.footer.about,

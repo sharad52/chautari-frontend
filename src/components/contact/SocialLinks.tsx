@@ -1,7 +1,7 @@
 import { Icon, type IconName } from '@/components/ui/Icon';
 import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
-import type { SocialLink, SocialName } from '@/lib/contact-env';
+import type { SocialLink, SocialName } from '@/lib/site-settings';
 
 export type SocialLinksProps = {
   t: Dictionary;
@@ -27,7 +27,7 @@ const looks = {
     'flex size-11 items-center justify-center rounded-full border border-pipal-100 text-stone-50 hover:border-marigold-400 hover:text-marigold-400 focus-visible:outline-marigold-400',
 };
 
-/** Our pages on social networks, from the environment settings. Each opens in a new tab. */
+/** Our pages on social networks, from the site settings. Each opens in a new tab. */
 export function SocialLinks({ t, links, variant = 'tiles', className }: SocialLinksProps) {
   const l = t.social;
   if (links.length === 0) return null;

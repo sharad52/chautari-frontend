@@ -16,7 +16,8 @@ import { getDictionary } from '@/i18n';
 import { getApi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { mailHref, telHref, whatsappHref } from '@/lib/contact-links';
-import { env } from '@/lib/env';
+import type { PublicSettingsDto } from '@/lib/site-settings';
+import { getSiteSettings } from '@/server/public/settings';
 
 const t = getDictionary('en');
 const l = t.contact;
@@ -36,8 +37,7 @@ const textLink =
 type Channel = { icon: IconName; label: string; value: string; href: string };
 
 /** WhatsApp, phone and email, leaving out any that is not set. */
-function getChannels(): Channel[] {
-  const { whatsapp, phone, email } = env.contact;
+function getChannels({ whatsapp, phone, email }: PublicSettingsDto['contact']): Channel[] {
   const channels: Channel[] = [];
   if (whatsapp) {
     const href = whatsappHref(whatsapp);
@@ -54,13 +54,14 @@ function getChannels(): Channel[] {
 
 export default async function ContactPage() {
   const api = getApi();
-  const [destinations, guides, packages] = await Promise.all([
+  const [destinations, guides, packages, settings] = await Promise.all([
     api.listDestinations(),
     api.listGuides(),
     api.listPackages(),
+    getSiteSettings(),
   ]);
-  const c = env.contact;
-  const channels = getChannels();
+  const c = { ...settings.contact, social: settings.social, isSample: settings.isSample };
+  const channels = getChannels(settings.contact);
   // Packages come soonest first.
   const bookable = packages.filter((p) => p.nextDeparture !== null);
   const nextTrip = bookable[0];
@@ -212,7 +213,7 @@ export default async function ContactPage() {
                 </h2>
                 <p className="mt-2 text-stone-700">{l.urgent.body}</p>
                 <ul className="mt-3 grid gap-2">
-                  {l.urgent.numbers.map((n) => (
+                  {settings.emergencyNumbers.map((n) => (
                     <li key={n.number}>
                       <a
                         href={telHref(n.number)}
