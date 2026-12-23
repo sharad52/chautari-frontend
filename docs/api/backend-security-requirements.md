@@ -221,6 +221,14 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   (`409 in_use`), and require a fresh re-auth for cancelling
   (`403 reauth_required`). Cancelling a booked date **must** start the
   refund and notification work; the frontend only warns.
+- **Media:** **must** work out `usedBy` itself from every place that can
+  hold an image (content, homepage sections, site settings), refuse
+  `DELETE /admin/media/{id}` while anything uses it (`409 in_use`) and
+  without a fresh re-auth (`403 reauth_required`), check `version` on
+  `PATCH` (`409 version_conflict`), and accept credit links only as https.
+  Deleting **must** also remove the stored file and its resized copies. The
+  BFF hides the delete button while an image is used and links each use to
+  its edit screen only for ids that are UUIDs; neither replaces these checks.
 
 ## 11. Bookings, prices and payments
 

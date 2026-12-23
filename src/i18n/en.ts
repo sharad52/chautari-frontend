@@ -1592,6 +1592,18 @@ export const en = {
         },
       }),
     },
+    /** The homepage's fixed sections, by type. */
+    homepageSections: {
+      hero: 'Top banner',
+      nextDepartures: 'Next departures',
+      valueProps: 'Why book with us',
+      popularDestinations: 'Popular destinations',
+      regions: 'Regions',
+      howItWorks: 'How it works',
+      guidesCta: 'Meet the guides',
+      testimonials: 'Testimonials',
+      faq: 'Questions',
+    },
     media: {
       title: 'Media library',
       description:
