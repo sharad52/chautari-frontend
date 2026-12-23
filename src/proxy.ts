@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/lib/env';
-import { buildCsp, imageSource, proxyDecision } from '@/server/security/headers';
+import { buildCsp, checkoutSources, imageSource, proxyDecision } from '@/server/security/headers';
 import { cookieNames } from '@/server/session/names';
 
 /**
@@ -18,6 +18,8 @@ const isDev = process.env.NODE_ENV === 'development';
 const names = cookieNames(isProduction);
 const imgSources = [imageSource(env.mapTileUrl)].filter((s): s is string => s !== null);
 const upgrade = env.siteUrl.startsWith('https:');
+// Not secret: the hosts the Pay form may redirect to (checked again in src/server/booking/payment.ts).
+const checkoutHosts = checkoutSources(process.env.PAYMENT_CHECKOUT_HOSTS);
 
 const ADMIN_HEADERS: Array<[string, string]> = [
   ['X-Robots-Tag', 'noindex, nofollow'],
@@ -39,7 +41,13 @@ export function proxy(request: NextRequest) {
   }
 
   const nonce = decision.dynamic ? btoa(crypto.randomUUID()) : undefined;
-  const csp = buildCsp({ nonce, isDev, imgSources, upgrade });
+  const csp = buildCsp({
+    nonce,
+    isDev,
+    imgSources,
+    upgrade,
+    formSources: decision.checkout ? checkoutHosts : [],
+  });
   const requestHeaders = new Headers(request.headers);
   // Always overwritten here, so a page can trust it as this request's path.
   requestHeaders.set('x-hst-path', `${pathname}${search}`);

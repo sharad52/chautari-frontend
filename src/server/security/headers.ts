@@ -20,9 +20,21 @@ export interface CspOptions {
   imgSources: string[];
   /** upgrade-insecure-requests: only when the site itself is https. */
   upgrade: boolean;
+  /**
+   * Extra form-action origins: the payment provider's checkout, on booking
+   * pages only. Without JavaScript the Pay form's redirect to the provider is
+   * checked against form-action.
+   */
+  formSources?: string[];
 }
 
-export function buildCsp({ nonce, isDev, imgSources, upgrade }: CspOptions): string {
+export function buildCsp({
+  nonce,
+  isDev,
+  imgSources,
+  upgrade,
+  formSources = [],
+}: CspOptions): string {
   const script = nonce
     ? ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'"]
     : ["'self'", "'unsafe-inline'"];
@@ -36,7 +48,7 @@ export function buildCsp({ nonce, isDev, imgSources, upgrade }: CspOptions): str
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    `form-action ${["'self'", ...formSources].join(' ')}`,
     "frame-ancestors 'none'",
     ...(upgrade ? ['upgrade-insecure-requests'] : []),
   ];
@@ -70,6 +82,18 @@ export function staticHeaders(isProduction: boolean): Array<{ key: string; value
   ];
 }
 
+/**
+ * CSP sources for the payment checkout hosts (PAYMENT_CHECKOUT_HOSTS, a comma
+ * list of host names). Anything that is not a plain host name is dropped.
+ */
+export function checkoutSources(hosts: string | undefined): string[] {
+  return (hosts ?? '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter((h) => /^[a-z0-9.-]+(:\d+)?$/.test(h) && h.includes('.'))
+    .map((h) => `https://${h}`);
+}
+
 const isUnder = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
 
@@ -82,6 +106,8 @@ const DYNAMIC_AREAS = [
   '/forgot-password',
   '/reset-password',
   '/verify-email',
+  '/mock-checkout',
+  '/payments',
 ];
 const VISITOR_AREAS = ['/account', '/booking'];
 const ADMIN_PUBLIC = ['/admin/login', '/admin/auth'];
@@ -99,6 +125,8 @@ export interface ProxyDecision {
   admin: boolean;
   /** Referrer-Policy: no-referrer. */
   noReferrer: boolean;
+  /** form-action also allows the payment checkout hosts. */
+  checkout: boolean;
 }
 
 /**
@@ -115,6 +143,7 @@ export function proxyDecision(
     admin,
     dynamic: isDynamicArea(pathname),
     noReferrer: TOKEN_PAGES.some((p) => isUnder(pathname, p)),
+    checkout: isUnder(pathname, '/booking'),
   };
   const returnTo = encodeURIComponent(`${pathname}${search}`);
   if (admin && !ADMIN_PUBLIC.some((p) => isUnder(pathname, p)) && !present.admin) {

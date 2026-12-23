@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsp, imageSource, isDynamicArea, proxyDecision, staticHeaders } from './headers';
+import {
+  buildCsp,
+  checkoutSources,
+  imageSource,
+  isDynamicArea,
+  proxyDecision,
+  staticHeaders,
+} from './headers';
 
 const directives = (csp: string) =>
   Object.fromEntries(
@@ -146,6 +153,7 @@ describe('proxyDecision', () => {
       admin: false,
       dynamic: false,
       noReferrer: false,
+      checkout: false,
     });
   });
 
@@ -153,5 +161,29 @@ describe('proxyDecision', () => {
     expect(proxyDecision('/verify-email', '', none).noReferrer).toBe(true);
     expect(proxyDecision('/reset-password', '', none).noReferrer).toBe(true);
     expect(proxyDecision('/login', '', none).noReferrer).toBe(false);
+  });
+});
+
+describe('payment checkout in the CSP', () => {
+  it('lets booking pages post on to the checkout hosts, and nothing else', () => {
+    const hosts = checkoutSources(
+      ' Pay.Example.com,checkout.wallet.example.np , bad host,javascript:x,',
+    );
+    expect(hosts).toEqual(['https://pay.example.com', 'https://checkout.wallet.example.np']);
+    const d = directives(
+      buildCsp({ nonce: 'n', isDev: false, imgSources: [], upgrade: true, formSources: hosts }),
+    );
+    expect(d['form-action']).toEqual(["'self'", ...hosts]);
+    expect(
+      proxyDecision('/booking/langtang-valley-trek/pay', '', { visitor: true, admin: false }),
+    ).toMatchObject({ checkout: true, dynamic: true });
+    expect(proxyDecision('/account', '', { visitor: true, admin: false })).toMatchObject({
+      checkout: false,
+    });
+  });
+
+  it('renders the return and the test checkout per request', () => {
+    expect(isDynamicArea('/payments/return')).toBe(true);
+    expect(isDynamicArea('/mock-checkout/abc')).toBe(true);
   });
 });
