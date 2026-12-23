@@ -3167,10 +3167,14 @@ components:
           maxItems: 9
           items:
             type: object
-            required: [type, visible]
+            required: [type, visible, version]
             properties:
               type: { $ref: '#/components/schemas/HomepageSectionType' }
               visible: { type: boolean }
+              version:
+                type: integer
+                minimum: 1
+                description: The section's version as loaded. One stale version refuses the whole order with 409.
 
     PageInput:
       type: object

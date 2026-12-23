@@ -543,6 +543,15 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
         async order(token, input) {
           const { actor } = guard(token);
           const { sections } = parseOr422(homepageOrderRequestSchema, input);
+          // Built on what the owner saw: one stale section refuses the whole order.
+          const stale = sections.some(
+            (o) => state.homepage.find((s) => s.type === o.type)?.version !== o.version,
+          );
+          if (stale) {
+            throw new BackendError(409, 'version_conflict', {
+              current: structuredClone([...state.homepage].sort((a, b) => a.position - b.position)),
+            });
+          }
           const at = now().toISOString();
           state.homepage = state.homepage.map((s) => {
             const position = sections.findIndex((o) => o.type === s.type);

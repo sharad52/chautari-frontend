@@ -235,6 +235,14 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   version is stale (no partial reorder), and bump each FAQ's version. Lists
   sort by position, then oldest first (new FAQs, saved at 999, go last). Public
   lists **must** return only published FAQs of the asked place.
+- **Homepage:** only the fixed section types exist; `PATCH
+/admin/homepage/sections/{type}` **must** refuse any other type and validate
+  `data` against that type's schema (popular searches are paths on this site
+  only), with the section's `version` (`409`). `PUT /admin/homepage/order`
+  **must** list every section once with its `version`, keep the hero first
+  and shown, and refuse the whole order if any version is stale (`409`). The
+  public `GET /homepage` returns visible sections only; picked destinations,
+  testimonials and FAQs that are not published are never served.
 - **Site settings:** `PUT /admin/site-settings` **must** check the session,
   the role and `version` (`409 version_conflict`), and validate every field
   as the schema does: footer links https or a path on this site only (never

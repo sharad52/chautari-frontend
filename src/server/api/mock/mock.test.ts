@@ -769,3 +769,40 @@ describe('mock testimonials', () => {
     ).toMatchObject({ status: 422 });
   });
 });
+
+describe('mock homepage', () => {
+  it('saves a section with its version, and refuses a stale order whole', async () => {
+    const { api, clock } = setup();
+    const { accessToken: t } = await adminSession(api, clock);
+    const sections = await api.admin.homepage.get(t);
+    const regions = sections.find((s) => s.type === 'regions');
+    if (!regions || regions.type !== 'regions') throw new Error('no regions section');
+    const saved = await api.admin.homepage.updateSection(t, 'regions', {
+      version: regions.version,
+      data: { title: 'Where to walk', lead: '' },
+    });
+    expect(saved.version).toBe(regions.version + 1);
+    expect(
+      await caught(
+        api.admin.homepage.updateSection(t, 'regions', {
+          version: regions.version,
+          data: saved.data,
+        }),
+      ),
+    ).toMatchObject({ status: 409, code: 'version_conflict' });
+
+    // The order sent with the versions seen before the save above: refused, nothing moves.
+    const order = sections.map((s) => ({ type: s.type, visible: s.visible, version: s.version }));
+    expect(await caught(api.admin.homepage.order(t, { sections: order }))).toMatchObject({
+      status: 409,
+    });
+    const fresh = await api.admin.homepage.get(t);
+    const hidden = fresh.map((s) => ({
+      type: s.type,
+      visible: s.type === 'regions' ? false : s.visible,
+      version: s.version,
+    }));
+    await api.admin.homepage.order(t, { sections: hidden });
+    expect((await api.public.homepage()).some((s) => s.type === 'regions')).toBe(false);
+  });
+});

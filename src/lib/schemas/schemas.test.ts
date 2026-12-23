@@ -209,7 +209,7 @@ describe('content', () => {
       'testimonials',
       'faq',
     ] as const;
-    const sections = types.map((type) => ({ type, visible: true }));
+    const sections = types.map((type) => ({ type, visible: true, version: 1 }));
     expect(homepageOrderRequestSchema.safeParse({ sections }).success).toBe(true);
     const heroHidden = sections.map((s) => (s.type === 'hero' ? { ...s, visible: false } : s));
     expect(homepageOrderRequestSchema.safeParse({ sections: heroHidden }).success).toBe(false);

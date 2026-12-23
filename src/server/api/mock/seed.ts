@@ -1,6 +1,5 @@
 import 'server-only';
 import type { StaticImageData } from 'next/image';
-import { popularSearches } from '@/content/home';
 import { photos, type PhotoKey } from '@/content/photos';
 import { en } from '@/i18n/en';
 import {
@@ -257,30 +256,35 @@ function seedHomepage(at: string): AdminHomepageSection[] {
         lead: h.hero.lead,
         image: { mediaId: mediaId('hero'), alt: photos.hero.alt },
         searchPlaceholder: h.hero.searchPlaceholder,
-        popularSearches: popularSearches.map((s) => ({ ...s })),
+        popularSearches: [
+          { label: 'Everest', href: '/destinations?region=everest' },
+          { label: 'Annapurna', href: '/destinations?region=annapurna' },
+          { label: 'Langtang', href: '/destinations?region=langtang' },
+          { label: 'Under 10 days', href: '/destinations?maxDays=10' },
+        ],
       },
       ...meta(0),
     },
     {
       type: 'nextDepartures',
-      data: { title: h.packages.title, lead: h.packages.lead, limit: 6 },
-      ...meta(1),
+      data: { title: h.packages.title, lead: h.packages.lead, limit: 3 },
+      ...meta(3),
     },
     {
       type: 'valueProps',
       data: { title: h.values.title, items: h.values.items.map((i) => ({ ...i })) },
-      ...meta(2),
+      ...meta(6),
     },
     {
       type: 'popularDestinations',
       data: { title: h.popular.title, lead: h.popular.lead, destinationIds: [] },
-      ...meta(3),
+      ...meta(1),
     },
-    { type: 'regions', data: { title: h.regions.title, lead: h.regions.lead }, ...meta(4) },
+    { type: 'regions', data: { title: h.regions.title, lead: h.regions.lead }, ...meta(5) },
     {
       type: 'howItWorks',
       data: { title: h.steps.title, steps: h.steps.items.map((i) => ({ ...i })) },
-      ...meta(5),
+      ...meta(4),
     },
     {
       type: 'guidesCta',
@@ -290,7 +294,7 @@ function seedHomepage(at: string): AdminHomepageSection[] {
         points: [...h.guides.points],
         ctaLabel: h.guides.cta,
       },
-      ...meta(6),
+      ...meta(2),
     },
     // Not on today's home page: there are no testimonials or FAQs yet.
     {

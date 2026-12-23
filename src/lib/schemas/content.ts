@@ -210,7 +210,9 @@ export const homepageSectionUpdateSchema = z.object({ version: versionSchema, da
 
 export const homepageOrderRequestSchema = z.object({
   sections: z
-    .array(z.object({ type: homepageSectionTypeSchema, visible: z.boolean() }))
+    .array(
+      z.object({ type: homepageSectionTypeSchema, visible: z.boolean(), version: versionSchema }),
+    )
     .length(homepageSectionTypes.length)
     .superRefine((sections, ctx) => {
       if (new Set(sections.map((s) => s.type)).size !== sections.length) {

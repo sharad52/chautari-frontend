@@ -1,17 +1,23 @@
-import { GuideCard } from '@/components/guides/GuideCard';
+import { GuideCard, type GuideCardData } from '@/components/guides/GuideCard';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { swipeItemStyles, swipeRowStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
-import type { Guide } from '@/types/domain';
 
-export type GuidesCtaProps = { t: Dictionary; guides: Guide[]; id: string };
+export type GuidesCtaProps = {
+  t: Dictionary;
+  id: string;
+  title: string;
+  body: string;
+  points: string[];
+  ctaLabel: string;
+  guides: GuideCardData[];
+};
 
 /** A deep green band with a few guides and the way to all of them. */
-export function GuidesCta({ t, guides, id }: GuidesCtaProps) {
-  const g = t.home.guides;
+export function GuidesCta({ t, id, title, body, points, ctaLabel, guides }: GuidesCtaProps) {
   return (
     <section
       id={id}
@@ -19,9 +25,9 @@ export function GuidesCta({ t, guides, id }: GuidesCtaProps) {
       className="-scroll-mt-4 bg-pipal-900 py-12 text-stone-50 sm:py-section lg:py-section-lg"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeader id="guides-cta-title" title={g.title} lead={g.body} inverse />
+        <SectionHeader id="guides-cta-title" title={title} lead={body} inverse />
         <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-          {g.points.map((p) => (
+          {points.map((p) => (
             <li key={p} className="flex items-center gap-2">
               <Icon name="check" className="size-5 text-marigold-400" />
               {p}
@@ -42,7 +48,7 @@ export function GuidesCta({ t, guides, id }: GuidesCtaProps) {
         <ButtonLink
           href="/guides"
           variant="highlight"
-          label={g.cta}
+          label={ctaLabel}
           className="mt-3 focus-visible:outline-marigold-400 sm:mt-8"
         />
       </div>

@@ -51,6 +51,17 @@ export function formatDate(date: string, locale = 'en-GB'): string {
   }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
+/** A month ('2026-10') as 'October 2026'. */
+export function formatMonth(month: string, locale = 'en-GB'): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(month);
+  if (!m) throw new RangeError(`Not a month: ${month}`);
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 15)));
+}
+
 /** A moment (ISO timestamp) in Nepal time: '14 Mar 2026, 10:30'. */
 export function formatTimestamp(iso: string, locale = 'en-GB'): string {
   return new Intl.DateTimeFormat(locale, {
