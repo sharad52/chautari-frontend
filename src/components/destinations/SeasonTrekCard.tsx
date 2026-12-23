@@ -8,10 +8,10 @@ import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
 import { seasonOrder, type SeasonTrip } from '@/lib/seasons';
-import type { Destination } from '@/types/domain';
+import type { SeasonTrekDestination } from '@/server/public/overview';
 
 export type SeasonTrekCardProps = {
-  destination: Destination;
+  destination: SeasonTrekDestination;
   trip: SeasonTrip | null;
   t: Dictionary;
   className?: string;
@@ -101,7 +101,7 @@ export function SeasonTrekCard({ destination: d, trip, t, className }: SeasonTre
                     l.noGuide
                   )}
                 </span>
-                {trip.pkg.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
+                {trip.pkg.agency?.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
               </p>
               <PriceTag
                 price={trip.pkg.pricePerPerson}

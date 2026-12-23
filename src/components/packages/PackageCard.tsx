@@ -4,16 +4,18 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
-import type { PackageSummary } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
+import type { Departure, Package } from '@/types/domain';
 import { PriceTag } from './PriceTag';
 
 /** What the card shows. The old sample catalog and the public API both fit it. */
 export type PackageCardData = Pick<
-  PackageSummary,
-  'slug' | 'title' | 'durationDays' | 'groupSize' | 'pricePerPerson' | 'nextDeparture'
+  Package,
+  'slug' | 'title' | 'durationDays' | 'groupSize' | 'pricePerPerson'
 > & {
+  /** The next date that can still be booked, or null. */
+  nextDeparture: Departure | null;
   /** Null when the site sells its own trips (the public API has no agencies). */
   agency: { name: string; basedIn: string; isSample: boolean } | null;
   guide: { name: string; yearsExperience: number } | null;

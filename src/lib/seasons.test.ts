@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { PackageDetail } from '@/lib/api/types';
 import type { Departure } from '@/types/domain';
-import { nextTripInSeason, seasonOf } from './seasons';
+import { nextTripInSeason, seasonOf, type SeasonPackage } from './seasons';
 
 const today = '2026-12-20';
 
-function pkg(title: string, departures: Array<[date: string, seatsLeft: number]>): PackageDetail {
+function pkg(title: string, departures: Array<[date: string, seatsLeft: number]>): SeasonPackage {
   return {
     title,
     departures: departures.map(([startDate, seatsLeft], i): Departure => ({
@@ -16,7 +15,7 @@ function pkg(title: string, departures: Array<[date: string, seatsLeft: number]>
       seatsLeft,
       status: 'open',
     })),
-  } as PackageDetail;
+  } as SeasonPackage;
 }
 
 describe('seasonOf', () => {

@@ -1,5 +1,16 @@
 import { z } from 'zod';
-import { destinationSorts, type DestinationQuery } from '@/lib/api/types';
+import type { DestinationQuery } from '@/lib/api/types';
+
+/** How the destinations list can be sorted. */
+export const destinationSorts = [
+  'popular',
+  'price-asc',
+  'price-desc',
+  'days-asc',
+  'days-desc',
+  'name',
+] as const;
+export type DestinationSort = (typeof destinationSorts)[number];
 import { parseMajor } from '@/lib/money';
 import { difficulties } from '@/types/domain';
 

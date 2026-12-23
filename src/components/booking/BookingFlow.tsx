@@ -45,7 +45,9 @@ export function BookingFlow({
     const view = parseBookingView(query?.get('step') ?? null);
     return {
       saved: draft || finished || view !== 'departure' ? { draft, finished, view } : null,
-      linkedDepartureId: query ? query.get('departure') : linked,
+      // The server has read ?departure= already (and mapped it to the sample
+      // catalog until phase g): use its answer, and none once the address drops it.
+      linkedDepartureId: query && !query.has('departure') ? null : linked,
     };
   }, [hydrated, initialDepartureId, pkg.slug]);
 

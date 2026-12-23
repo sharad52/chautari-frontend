@@ -1,4 +1,4 @@
-import type { PackageDetail } from '@/lib/api/types';
+import type { PackageCardData } from '@/components/packages/PackageCard';
 import { departureBlockReason } from '@/lib/booking-rules';
 import type { Departure, Season } from '@/types/domain';
 
@@ -14,8 +14,11 @@ export function seasonOf(date: string): Season {
   return 'winter';
 }
 
+/** A package as the season card shows it, with every date it runs. */
+export type SeasonPackage = PackageCardData & { departures: Departure[] };
+
 export type SeasonTrip = {
-  pkg: PackageDetail;
+  pkg: SeasonPackage;
   departure: Departure;
   season: Season;
   /** False when no open date falls in a good season, and this is just the soonest one. */
@@ -27,7 +30,7 @@ export type SeasonTrip = {
  * none, the soonest date of all, marked as out of season. Null with no open dates.
  */
 export function nextTripInSeason(
-  packages: PackageDetail[],
+  packages: SeasonPackage[],
   goodSeasons: Season[],
   today: string,
 ): SeasonTrip | null {

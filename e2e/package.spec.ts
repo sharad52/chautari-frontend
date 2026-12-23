@@ -15,7 +15,7 @@ test.describe('package page on a phone', () => {
     const book = bar.getByRole('link', { name: 'Book a departure' });
     await expect(book).toBeInViewport({ ratio: 1 });
 
-    await page.getByRole('heading', { name: 'About the agency' }).scrollIntoViewIfNeeded();
+    await page.getByRole('heading', { name: 'Cancellation policy' }).scrollIntoViewIfNeeded();
     await expect(book).toBeInViewport({ ratio: 1 });
     await book.click();
     await expect(page).toHaveURL(/\/packages\/langtang-valley-trek\/book$/);
@@ -27,8 +27,8 @@ test.describe('package page on a phone', () => {
     for (const [link, title] of [
       ['Dates', 'Departure dates'],
       ['Route', 'Day by day'],
-      ['Agency', 'About the agency'],
       ['Included', 'What the price covers'],
+      ['Cancellation', 'Cancellation policy'],
     ] as const) {
       await nav.getByRole('link', { name: link }).click();
       await expect(page.getByRole('heading', { level: 2, name: title })).toBeInViewport();

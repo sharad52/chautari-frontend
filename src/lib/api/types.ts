@@ -10,16 +10,9 @@ import type {
   Package,
   Region,
 } from '@/types/domain';
+import type { DestinationSort } from '@/lib/validation/destination-filters';
 
-export const destinationSorts = [
-  'popular',
-  'price-asc',
-  'price-desc',
-  'days-asc',
-  'days-desc',
-  'name',
-] as const;
-export type DestinationSort = (typeof destinationSorts)[number];
+export { destinationSorts, type DestinationSort } from '@/lib/validation/destination-filters';
 
 export interface DestinationQuery {
   /** Region slug. */

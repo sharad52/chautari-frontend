@@ -128,8 +128,9 @@ Chautari.
   states and photo placeholders.
 - `PrayerFlags` is the five-color strip on the header and footer. Use it only there.
 - The logo and wordmark may use brick; elsewhere brick still means a problem.
-- Photos are local files in `src/assets/photos`, listed with their credits in
-  `src/content/photos.ts`. They are stand-ins the owner will replace. Show the
+- Photos come from the media library through the server API. The mock seeds
+  it from local files in `src/assets/photos`, listed with their credits in
+  `src/server/api/mock/photos.ts`: stand-ins the owner will replace. Show the
   credit over full-width photos with `PhotoCredit`. If a place has no photo, use
   `PhotoPlaceholder` at a fixed aspect ratio. Never hotlink images.
 - Guides have no portraits: use `GuideAvatar` (initials).

@@ -4,7 +4,7 @@ import { Field } from '@/components/ui/Field';
 import { FilterFold } from '@/components/ui/FilterFold';
 import { controlStyles } from '@/components/ui/formStyles';
 import type { Dictionary } from '@/i18n';
-import { destinationSorts } from '@/lib/api/types';
+import { destinationSorts } from '@/lib/validation/destination-filters';
 import { cn } from '@/lib/cn';
 import {
   countActiveFilters,

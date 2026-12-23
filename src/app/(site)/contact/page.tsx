@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { MessageForm } from '@/components/contact/MessageForm';
 import { SocialLinks } from '@/components/contact/SocialLinks';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -13,17 +14,14 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { mailHref, telHref, whatsappHref } from '@/lib/contact-links';
 import type { PublicSettingsDto } from '@/lib/site-settings';
+import { getContactOverview } from '@/server/public/overview';
 import { getSiteSettings } from '@/server/public/settings';
 
 const t = getDictionary('en');
 const l = t.contact;
-
-// The next trip depends on today's date in Nepal: rebuild at most hourly.
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: l.metaTitle,
@@ -53,24 +51,19 @@ function getChannels({ whatsapp, phone, email }: PublicSettingsDto['contact']): 
 }
 
 export default async function ContactPage() {
-  const api = getApi();
-  const [destinations, guides, packages, settings] = await Promise.all([
-    api.listDestinations(),
-    api.listGuides(),
-    api.listPackages(),
-    getSiteSettings(),
-  ]);
+  // The next trip depends on today's date in Nepal: read from the server API per request.
+  await connection();
+  const [overview, settings] = await Promise.all([getContactOverview(), getSiteSettings()]);
   const c = { ...settings.contact, social: settings.social, isSample: settings.isSample };
   const channels = getChannels(settings.contact);
   // Packages come soonest first.
-  const bookable = packages.filter((p) => p.nextDeparture !== null);
-  const nextTrip = bookable[0];
-  const place = destinations.find((d) => d.id === nextTrip?.destinationId);
+  const nextTrip = overview.nextTrip?.card;
+  const place = overview.nextTrip?.place;
 
   const finds: Array<{ icon: IconName; href: string; title: string; body: string }> = [
-    { icon: 'route', href: '/destinations', ...l.find.routes(destinations.length) },
-    { icon: 'users', href: '/guides', ...l.find.guides(guides.length) },
-    { icon: 'tag', href: '/packages', ...l.find.prices(bookable.length) },
+    { icon: 'route', href: '/destinations', ...l.find.routes(overview.counts.destinations) },
+    { icon: 'users', href: '/guides', ...l.find.guides(overview.counts.guides) },
+    { icon: 'tag', href: '/packages', ...l.find.prices(overview.counts.bookable) },
     { icon: 'ticket', href: '/bookings/lookup', ...l.find.booking },
   ];
 
@@ -166,7 +159,7 @@ export default async function ContactPage() {
                 <MessageForm
                   email={c.email}
                   whatsapp={c.whatsapp}
-                  treks={destinations.map((d) => d.name)}
+                  treks={overview.destinationNames}
                   className="mt-5 border-t border-stone-200 pt-5"
                 />
               </Card>

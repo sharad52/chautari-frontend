@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { SeasonTrekCard } from '@/components/destinations/SeasonTrekCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -7,15 +8,12 @@ import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
 import { todayInNepal } from '@/lib/dates';
-import { nextTripInSeason, seasonOrder } from '@/lib/seasons';
+import { seasonOrder } from '@/lib/seasons';
+import { getWhenToGo } from '@/server/public/overview';
 
 const t = getDictionary('en');
 const l = t.whenToGo;
-
-// The next trips depend on today's date in Nepal: rebuild at most hourly.
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: l.metaTitle,
@@ -24,12 +22,9 @@ export const metadata: Metadata = {
 };
 
 export default async function WhenToGoPage() {
-  const api = getApi();
-  const [destinations, slugs] = await Promise.all([api.listDestinations(), api.listPackageSlugs()]);
-  // Package lists carry only the soonest date, which may be out of season: read every date.
-  const details = await Promise.all(slugs.map((slug) => api.getPackage(slug)));
-  const packages = details.filter((p) => p !== null);
-  const today = todayInNepal();
+  // The next trips depend on today's date in Nepal and come from the server API per request.
+  await connection();
+  const treks = await getWhenToGo(todayInNepal());
 
   return (
     <>
@@ -64,17 +59,9 @@ export default async function WhenToGoPage() {
       >
         <SectionHeader id="by-trek-title" title={l.trek.title} lead={l.trek.lead} />
         <ul className="mt-6 grid gap-6 sm:mt-8 md:grid-cols-2 lg:grid-cols-3">
-          {destinations.map((d) => (
+          {treks.map(({ destination: d, trip }) => (
             <li key={d.slug}>
-              <SeasonTrekCard
-                destination={d}
-                trip={nextTripInSeason(
-                  packages.filter((p) => p.destinationId === d.id),
-                  d.bestSeasons,
-                  today,
-                )}
-                t={t}
-              />
+              <SeasonTrekCard destination={d} trip={trip} t={t} />
             </li>
           ))}
         </ul>
@@ -95,7 +82,7 @@ export default async function WhenToGoPage() {
           <SectionHeader id="seasons-title" title={l.seasonsTitle} />
           <ul className="mt-6 grid gap-6 sm:mt-8 md:grid-cols-2">
             {seasonOrder.map((s) => {
-              const treks = destinations.filter((d) => d.bestSeasons.includes(s));
+              const good = treks.map((x) => x.destination).filter((d) => d.bestSeasons.includes(s));
               return (
                 <li key={s} id={s}>
                   <Card className="h-full">
@@ -109,9 +96,9 @@ export default async function WhenToGoPage() {
                     <p className="mt-2 text-stone-700">{l.seasons[s].body}</p>
                     <div className="mt-4 border-t border-stone-200 pt-3">
                       <p className="font-semibold">{l.goodFor}</p>
-                      {treks.length > 0 ? (
+                      {good.length > 0 ? (
                         <ul className="flex flex-wrap gap-x-5">
-                          {treks.map((d) => (
+                          {good.map((d) => (
                             <li key={d.slug}>
                               <Link
                                 href={`/destinations/${d.slug}`}

@@ -1,6 +1,6 @@
 import 'server-only';
 import type { StaticImageData } from 'next/image';
-import { photos, type PhotoKey } from '@/content/photos';
+import { photos, type PhotoKey } from './photos';
 import { en } from '@/i18n/en';
 import {
   destinations as destinationSeeds,
