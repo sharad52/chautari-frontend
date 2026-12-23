@@ -18,10 +18,8 @@ test('each trek shows its seasons, guide and price, and leads to booking the dat
   const date = (await card.getByRole('time').textContent()) ?? '';
   expect(date).not.toBe('');
   await card.getByRole('link', { name: 'Book this date' }).click();
-  await expect(page).toHaveURL(/\/book\?departure=/);
-  // The booking page has the date already and asks the next question.
-  await expect(page.getByRole('heading', { level: 2, name: 'How many people' })).toBeVisible();
-  await expect(page.locator('form').getByRole('time')).toHaveText(date);
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2F[a-z0-9-]+%3Fdeparture%3D/);
+  // After login the booking page has this date chosen (booking-flow.spec.ts).
 });
 
 test('the season links lead to what each season is like', async ({ page }) => {

@@ -26,7 +26,7 @@ test.describe('destination page on a phone', () => {
 
     const card = page.getByRole('article').filter({ hasText: 'Langtang Valley and Kyanjin Ri' });
     await card.getByRole('link', { name: 'Book a departure' }).click();
-    await expect(page).toHaveURL(/\/packages\/langtang-valley-trek\/book$/);
+    await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2Flangtang-valley-trek$/);
   });
 
   test('section links reach the route, guides and packages', async ({ page }) => {

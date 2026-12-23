@@ -126,7 +126,7 @@ export function PackageCard({ pkg: p, t, hasBooking = false, route, className }:
           {canBook ? (
             // Above the title link that covers the card.
             <ButtonLink
-              href={`/packages/${p.slug}/book`}
+              href={`/booking/${p.slug}`}
               variant="secondary"
               label={l.book}
               aria-describedby={titleId}

@@ -13,6 +13,7 @@ const ROUTES = [
   '/when-to-go',
   '/contact',
   '/bookings/lookup',
+  '/booking/langtang-valley-trek',
   '/login',
   '/signup',
   '/forgot-password',

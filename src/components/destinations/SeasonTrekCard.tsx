@@ -111,7 +111,7 @@ export function SeasonTrekCard({ destination: d, trip, t, className }: SeasonTre
                 className="mt-3 flex"
               />
               <ButtonLink
-                href={`/packages/${trip.pkg.slug}/book?departure=${encodeURIComponent(trip.departure.id)}`}
+                href={`/booking/${trip.pkg.slug}?departure=${encodeURIComponent(trip.departure.id)}`}
                 variant="secondary"
                 label={t.departure.book}
                 aria-describedby={tripId}

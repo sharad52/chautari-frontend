@@ -74,3 +74,13 @@ export function formatTimestamp(iso: string, locale = 'en-GB'): string {
     timeZone: NEPAL_TZ,
   }).format(new Date(iso));
 }
+
+/** A moment's time of day in Nepal: '14:32'. */
+export function formatTime(iso: string, locale = 'en-GB'): string {
+  return new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: NEPAL_TZ,
+  }).format(new Date(iso));
+}

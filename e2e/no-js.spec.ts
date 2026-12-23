@@ -42,7 +42,10 @@ test('packages: filters work without JavaScript and bad values are dropped', asy
   await expect(page.getByRole('link', { name: 'Langtang Valley and Kyanjin Ri' })).toBeVisible();
 });
 
-test('booking explains that it needs JavaScript', async ({ page }) => {
-  await page.goto('/packages/langtang-valley-trek/book');
-  await expect(page.getByText(/booking needs javascript/i)).toBeVisible();
+test('booking asks a signed-out visitor to log in, and comes back to the package', async ({
+  page,
+}) => {
+  await page.goto('/booking/langtang-valley-trek');
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2Flangtang-valley-trek$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

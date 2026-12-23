@@ -83,7 +83,7 @@ export function DepartureList({
             </div>
             {bookable ? (
               <ButtonLink
-                href={`/packages/${packageSlug}/book?departure=${encodeURIComponent(d.id)}`}
+                href={`/booking/${packageSlug}?departure=${encodeURIComponent(d.id)}`}
                 variant="secondary"
                 size="sm"
                 className="max-sm:w-full"

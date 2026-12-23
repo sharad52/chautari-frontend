@@ -35,7 +35,7 @@ test.describe('guides', () => {
     await expect(card.getByRole('link', { name: 'Langtang Valley and Kyanjin Ri' })).toBeVisible();
     await expect(card).toContainText('NPR 62,000');
     await card.getByRole('link', { name: 'Book a departure' }).click();
-    await expect(page).toHaveURL(/\/packages\/langtang-valley-trek\/book$/);
+    await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2Flangtang-valley-trek$/);
   });
 
   test('clearing the filters clears the form too', async ({ page }) => {

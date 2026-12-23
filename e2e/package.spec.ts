@@ -18,7 +18,7 @@ test.describe('package page on a phone', () => {
     await page.getByRole('heading', { name: 'Cancellation policy' }).scrollIntoViewIfNeeded();
     await expect(book).toBeInViewport({ ratio: 1 });
     await book.click();
-    await expect(page).toHaveURL(/\/packages\/langtang-valley-trek\/book$/);
+    await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2Flangtang-valley-trek$/);
   });
 
   test('section links reach every section', async ({ page }) => {

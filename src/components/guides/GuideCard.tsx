@@ -112,7 +112,7 @@ export function GuideCard({ guide: g, t, trips, className }: GuideCardProps) {
                   className="mt-1 flex"
                 />
                 <ButtonLink
-                  href={`/packages/${next.slug}/book`}
+                  href={`/booking/${next.slug}`}
                   variant="secondary"
                   label={t.destination.packages.book}
                   aria-describedby={tripId}

@@ -5,7 +5,6 @@ const pages = [
   '/destinations',
   '/destinations/langtang-valley',
   '/packages/langtang-valley-trek',
-  '/packages/langtang-valley-trek/book',
   '/packages',
   '/when-to-go',
   '/guides',
@@ -72,7 +71,8 @@ test('the main menu reaches every section', async ({ page }) => {
 test.describe('search metadata', () => {
   test('robots.txt and sitemap.xml list public pages only', async ({ request }) => {
     const robots = await (await request.get('/robots.txt')).text();
-    expect(robots).toContain('Disallow: /packages/*/book');
+    expect(robots).toContain('Disallow: /booking/');
+    expect(robots).toContain('Disallow: /account');
     expect(robots).toMatch(/Sitemap: http.*\/sitemap\.xml/);
 
     const sitemap = await (await request.get('/sitemap.xml')).text();
@@ -103,10 +103,16 @@ test.describe('search metadata', () => {
   });
 
   test('booking pages are noindex; a missing page says so in its title', async ({ page }) => {
-    for (const path of ['/packages/langtang-valley-trek/book', '/bookings/lookup']) {
+    for (const path of ['/bookings/lookup', '/login']) {
       await page.goto(path);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     }
+    // The old browser-only booking address moved for good, keeping the chosen date.
+    const old = await page.request.get('/packages/langtang-valley-trek/book', {
+      maxRedirects: 0,
+    });
+    expect(old.status()).toBe(308);
+    expect(old.headers()['location']).toBe('/booking/langtang-valley-trek');
     const res = await page.goto('/destinations/nowhere');
     expect(res?.status()).toBe(404);
     await expect(page).toHaveTitle(/Page not found/);

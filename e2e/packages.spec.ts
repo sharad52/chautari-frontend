@@ -14,7 +14,7 @@ test('a card shows route, guide and price, and its button leads to booking it', 
   await expect(card).toContainText('Dawa T.');
   await expect(card).toContainText('NPR 62,000');
   await card.getByRole('link', { name: 'Book a departure' }).click();
-  await expect(page).toHaveURL(/\/packages\/langtang-valley-trek\/book$/);
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2Flangtang-valley-trek$/);
 });
 
 test('a filter chosen before the code has loaded still counts', async ({ page }) => {

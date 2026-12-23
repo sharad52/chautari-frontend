@@ -18,7 +18,7 @@ test.describe('home page on a phone', () => {
     const first = page.locator('#packages').getByRole('article').first();
     await expect(first).toContainText(shown);
     await first.getByRole('link', { name: 'Book a departure' }).click();
-    await expect(page).toHaveURL(/\/packages\/[a-z0-9-]+\/book$/);
+    await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2F[a-z0-9-]+$/);
   });
 
   test('links under the title reach the routes, guides, packages and steps', async ({ page }) => {

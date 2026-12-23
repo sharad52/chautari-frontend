@@ -29,7 +29,8 @@ test('contact options, social links and the booking bar show on the first phone 
   const trip = page.getByRole('article').filter({ hasText: 'Next departure' });
   await expect(trip).toBeInViewport();
   await trip.getByRole('link', { name: 'Book a departure' }).click();
-  await expect(page).toHaveURL(/\/packages\/[a-z0-9-]+\/book$/);
+  // Booking needs an account: signed out, it asks to log in and comes back.
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fbooking%2F[a-z0-9-]+$/);
 });
 
 test('the message is passed to the email app, never to this site', async ({ page }) => {

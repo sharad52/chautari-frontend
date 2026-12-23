@@ -67,7 +67,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
   const today = todayInNepal();
   const next = p.departures.find((d) => departureBlockReason(d, today) === null) ?? null;
   const routeDays = p.itinerary.at(-1)?.day ?? 0;
-  const bookHref = `/packages/${p.slug}/book`;
+  const bookHref = `/booking/${p.slug}`;
   const sections = [
     { id: 'included', label: l.sections.included },
     { id: 'dates', label: l.sections.dates },
