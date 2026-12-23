@@ -1708,6 +1708,92 @@ export const en = {
         },
       }),
     },
+    testimonials: {
+      title: 'Testimonials',
+      description:
+        'What travellers said, in their own words. Only testimonials with their consent can be published.',
+      add: 'New testimonial',
+      newTitle: 'New testimonial',
+      newDescription: 'Save a draft now; add the consent before you publish.',
+      editDescription:
+        'A published testimonial can be picked for the homepage and shows on its destination.',
+      caption: 'Testimonials',
+      searchPlaceholder: 'Name or words in the quote',
+      sortTrip: 'Most recent trek',
+      columns: {
+        author: 'Traveller',
+        trip: 'Trek',
+        consent: 'Consent',
+        status: 'Status',
+        updated: 'Last changed',
+        actions: 'Actions',
+      },
+      hasConsent: 'Given',
+      noConsent: 'Missing',
+      emptyTitle: 'No testimonials yet',
+      emptyBody:
+        'Add what a traveller wrote to you, with their permission. Never write or change a review yourself.',
+      edit: 'Edit',
+      editItem: (name: string) => `Edit ${name}`,
+      loadError: 'The testimonials could not be loaded. Reload the page to try again.',
+      honesty:
+        'Use the traveller’s own words and only the rating they gave. Publishing needs their consent: no invented or unconsented reviews.',
+      sections: {
+        words: {
+          title: 'Their words',
+          description: 'Copy the quote as they wrote it. Fix only obvious typos.',
+        },
+        trip: {
+          title: 'Their trek',
+          description: 'When they went and, if you like, which trek it was.',
+        },
+        consent: {
+          title: 'Consent',
+          description: 'When and how the traveller agreed to have this shown. Required to publish.',
+        },
+      },
+      fields: {
+        authorName: 'Name as they agreed to show it',
+        authorNameHint: 'For example "Anna K." A first name and initial is enough.',
+        authorCountry: 'Country',
+        chooseCountry: 'Choose a country',
+        quote: 'Quote',
+        rating: 'Rating',
+        ratingHint: 'Only if they gave one.',
+        noRating: 'No rating',
+        stars: (n: number) => (n === 1 ? '1 star' : `${n} stars`),
+        tripMonth: 'Month of the trek',
+        tripMonthHint: 'Year and month, for example 2026-10.',
+        destinationId: 'Destination',
+        packageId: 'Package',
+        none: 'None',
+        photo: 'Photo',
+        photoHint: 'Optional. Only a photo they sent and agreed to share.',
+        consentGivenAt: 'Date they agreed',
+        consentMethod: 'How they agreed',
+        chooseMethod: 'Choose one',
+        methods: { email: 'By email', form: 'Through a form', written: 'In writing' },
+      },
+      ...contentCopy('testimonial', {
+        actions: {
+          deleteNotAllowed:
+            'This testimonial was published before, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
+        },
+        errors: {
+          dependencyFields: {
+            consent:
+              'Add the traveller’s consent (the date and how they agreed) before publishing. Testimonials without consent are never shown.',
+          },
+        },
+      }),
+      /** Form checks of their own; the shared save and publish wording is in errors. */
+      formErrors: {
+        consentMethod: 'Choose how they agreed.',
+        consentDate: 'Add the date they agreed.',
+        consentFuture: 'The date they agreed cannot be in the future.',
+        tripFuture: 'The trek month cannot be in the future.',
+      },
+    },
     pages: {
       title: 'Pages',
       description: 'About us, terms, privacy and other pages with their own address.',

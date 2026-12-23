@@ -247,7 +247,17 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       searchText: (t: TestimonialRecord) => `${t.authorName} ${t.quote}`,
       sorts: { tripMonth: (a, b) => b.tripMonth.localeCompare(a.tripMonth), updatedAt: byUpdated },
       defaultSort: 'tripMonth',
-      check: (t) => [
+      check: (t, id) => [
+        // Consent can never be taken off a testimonial visitors can see.
+        ...(id && !t.consent && testimonials.find(id)?.status === 'published'
+          ? [
+              {
+                path: 'consent',
+                code: 'required',
+                message: 'A published testimonial keeps its consent. Unpublish it first.',
+              },
+            ]
+          : []),
         ...(t.destinationId && !destinations.find(t.destinationId)
           ? [missing('destinationId')]
           : []),

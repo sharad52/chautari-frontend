@@ -235,6 +235,11 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   version is stale (no partial reorder), and bump each FAQ's version. Lists
   sort by position, then oldest first (new FAQs, saved at 999, go last). Public
   lists **must** return only published FAQs of the asked place.
+- **Testimonials:** **must** refuse publishing without `consent` (date and
+  method; `422 unpublished_dependency` on `consent`), refuse removing consent
+  from a published testimonial (`422` on `consent`), refuse a `tripMonth` or
+  consent date after today in Nepal, and never serve an unpublished one
+  publicly. The admin form says why; it is not the control.
 - **Pages:** **must** refuse a slug the site's own routes use (the list is
   `reservedPageSlugs` in `src/lib/schemas/content.ts`: `admin`, `packages`,
   `faqs`, `sitemap` and the rest) with `422` on `slug`, and serve

@@ -732,3 +732,40 @@ describe('mock FAQs', () => {
     ).toMatchObject({ status: 422 });
   });
 });
+
+describe('mock testimonials', () => {
+  it('publishes only with consent, and never lets a published one lose it', async () => {
+    const { api, clock } = setup();
+    const { accessToken: t } = await adminSession(api, clock);
+    const input = {
+      authorName: 'Anna K.',
+      authorCountry: 'DE',
+      quote: 'Our guide made every long day feel easy. We would go again tomorrow.',
+      tripMonth: '2026-10',
+    };
+    const draft = await api.admin.testimonials.create(t, input);
+    expect(
+      await caught(api.admin.testimonials.transition(t, draft.id, 'publish', draft.version)),
+    ).toMatchObject({
+      status: 422,
+      code: 'unpublished_dependency',
+    });
+
+    const consented = await api.admin.testimonials.update(t, draft.id, {
+      ...input,
+      version: draft.version,
+      consent: { givenAt: '2026-11-02', method: 'email' },
+    });
+    const live = await api.admin.testimonials.transition(t, draft.id, 'publish', consented.version);
+    expect(live.status).toBe('published');
+    expect(
+      await caught(
+        api.admin.testimonials.update(t, draft.id, {
+          ...input,
+          version: live.version,
+          consent: null,
+        }),
+      ),
+    ).toMatchObject({ status: 422 });
+  });
+});
