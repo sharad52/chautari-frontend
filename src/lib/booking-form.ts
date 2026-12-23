@@ -130,3 +130,22 @@ export const parseNotice = (v: unknown): BookingNotice | null =>
 export type BookingStep = 'date' | 'details' | 'review';
 export const parseStep = (v: unknown): BookingStep =>
   v === 'details' || v === 'review' ? v : 'date';
+
+/** The answer to Cancel or Ask to cancel on a booking's page. */
+export type BookingActionState =
+  | { status: 'idle' }
+  | { status: 'error'; message?: string; fieldError?: string; reason?: string; at: number };
+
+export const idleBookingAction: BookingActionState = { status: 'idle' };
+
+/** The reason for asking to cancel: 3 to 500 characters, and never a card number. */
+export function parseCancellationReason(
+  fd: FormData,
+): { ok: true; reason: string } | { ok: false; error: string; reason: string } {
+  const m = getDictionary('en').bookingFlow.mine.errors;
+  const reason = text(fd, 'reason').trim();
+  if (reason.length < 3) return { ok: false, error: m.reason, reason };
+  if (reason.length > 500) return { ok: false, error: m.reasonLong, reason };
+  if (looksLikeCardNumber(reason)) return { ok: false, error: m.reasonCard, reason };
+  return { ok: true, reason };
+}

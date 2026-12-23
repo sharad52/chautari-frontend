@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { DestinationQuery } from '@/lib/api/types';
 
 /** How the destinations list can be sorted. */
 export const destinationSorts = [
@@ -12,7 +11,22 @@ export const destinationSorts = [
 ] as const;
 export type DestinationSort = (typeof destinationSorts)[number];
 import { parseMajor } from '@/lib/money';
-import { difficulties } from '@/types/domain';
+import { difficulties, type Difficulty, type Money } from '@/types/domain';
+
+/** The destination filters as the list reads them. */
+export interface DestinationQuery {
+  /** Region slug. */
+  region?: string;
+  difficulty?: Difficulty;
+  /** Keeps destinations whose typical length overlaps this range. */
+  minDays?: number;
+  maxDays?: number;
+  /** Matches packages in this same currency only. */
+  budgetMax?: Money;
+  /** Free text: name, region, summary, start and end points. */
+  q?: string;
+  sort?: DestinationSort;
+}
 
 /**
  * The destinations filter form, as it arrives in searchParams. Each field is

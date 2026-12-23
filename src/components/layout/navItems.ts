@@ -16,5 +16,5 @@ export function getSectionItems(t: Dictionary): NavItem[] {
 }
 
 export function getLookupItem(t: Dictionary): NavItem {
-  return { href: '/bookings/lookup', icon: 'ticket', ...t.nav.findBooking };
+  return { href: '/account/bookings', icon: 'ticket', ...t.nav.findBooking };
 }

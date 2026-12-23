@@ -17,7 +17,7 @@ export default async function VerifyEmailPage() {
   return (
     <AuthShell title={t.auth.verify.title} lead={t.auth.verify.lead}>
       <noscript>
-        <p className="mb-4 font-semibold text-brick-700">{t.booking.noScript}</p>
+        <p className="mb-4 font-semibold text-brick-700">{t.a11y.needsJavaScript}</p>
       </noscript>
       <VerifyEmailForm />
     </AuthShell>

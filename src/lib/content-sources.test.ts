@@ -12,20 +12,13 @@ function sources(dir: string): string[] {
   });
 }
 
-// The visitor booking flow still runs on the sample API until phase (g).
-const BOOKING = [
-  /^src\/app\/\(site\)\/packages\/\[slug\]\/book\//,
-  /^src\/app\/\(site\)\/bookings\//,
-  /^src\/components\/booking\//,
-];
 const OLD_SOURCES = /from '(@\/lib\/api(\/[^']*)?|@\/lib\/mock-data(\/[^']*)?|@\/content\/[^']*)'/;
 
 describe('content sources', () => {
-  it('public pages and components read content only from the server API, outside booking', () => {
+  it('public pages, booking and components read content only from the server API', () => {
     const offenders = [join(root, 'src/app/(site)'), join(root, 'src/components')]
       .flatMap(sources)
       .map((f) => relative(root, f).replace(/\\/g, '/'))
-      .filter((f) => !BOOKING.some((b) => b.test(f)))
       .filter((f) => OLD_SOURCES.test(readFileSync(join(root, f), 'utf8')));
     expect(offenders).toEqual([]);
   });

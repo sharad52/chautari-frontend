@@ -1,5 +1,12 @@
-import type { GuideQuery } from '@/lib/api/types';
 import type { SearchParamsRecord } from './destination-filters';
+
+/** The guide filters as the list reads them. */
+export interface GuideQuery {
+  /** Destination slug. */
+  destination?: string;
+  /** ISO 639-1 code. */
+  language?: string;
+}
 
 export type GuideFilters = {
   destination: string | null;

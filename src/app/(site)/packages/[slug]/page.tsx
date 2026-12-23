@@ -285,7 +285,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
         // Two short lines, so the button fits beside them on a phone.
         price={
           <span>
-            <span className="block text-sm text-stone-700">{t.booking.summary.perPerson}</span>
+            <span className="block text-sm text-stone-700">{t.bookingFlow.review.perPerson}</span>
             <span className="block font-display text-xl leading-tight font-semibold tabular-nums">
               {formatMoney(p.pricePerPerson)}
             </span>

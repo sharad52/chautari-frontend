@@ -64,7 +64,7 @@ export default async function ContactPage() {
     { icon: 'route', href: '/destinations', ...l.find.routes(overview.counts.destinations) },
     { icon: 'users', href: '/guides', ...l.find.guides(overview.counts.guides) },
     { icon: 'tag', href: '/packages', ...l.find.prices(overview.counts.bookable) },
-    { icon: 'ticket', href: '/bookings/lookup', ...l.find.booking },
+    { icon: 'ticket', href: '/account/bookings', ...l.find.booking },
   ];
 
   return (

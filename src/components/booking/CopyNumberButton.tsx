@@ -8,7 +8,7 @@ export type CopyNumberButtonProps = { value: string; className?: string };
 
 /** Copies the booking number and says whether it worked. */
 export function CopyNumberButton({ value, className }: CopyNumberButtonProps) {
-  const d = getDictionary('en').booking.done;
+  const d = getDictionary('en').bookingFlow.copy;
   const [result, setResult] = useState<'copied' | 'failed' | null>(null);
 
   async function copy() {
@@ -24,9 +24,9 @@ export function CopyNumberButton({ value, className }: CopyNumberButtonProps) {
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" variant="secondary" label={d.copy} onClick={() => void copy()} />
+        <Button type="button" variant="secondary" label={d.button} onClick={() => void copy()} />
         <p role="status" className="font-semibold">
-          {result === 'copied' ? d.copied : result === 'failed' ? d.copyFailed : ''}
+          {result === 'copied' ? d.copied : result === 'failed' ? d.failed : ''}
         </p>
       </div>
     </div>

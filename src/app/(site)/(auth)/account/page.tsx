@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { logoutAction } from '@/app/(site)/(auth)/actions';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { getDictionary } from '@/i18n';
 import { countryName } from '@/lib/countries';
 import { requireVisitor } from '@/server/session/visitor';
@@ -29,6 +30,15 @@ export default async function AccountPage() {
       lead={t.lead}
       notice={visitor.emailVerifiedAt ? undefined : t.emailNotConfirmed}
     >
+      <section aria-labelledby="account-bookings" className="mb-8 flex flex-col gap-3">
+        <h2 id="account-bookings" className="font-display text-2xl font-semibold text-stone-900">
+          {t.bookings}
+        </h2>
+        <p className="text-stone-700">{t.bookingsBody}</p>
+        <div>
+          <ButtonLink href="/account/bookings" label={t.bookings} />
+        </div>
+      </section>
       <h2 className="font-display text-2xl font-semibold text-stone-900">{t.details}</h2>
       <dl className="mt-4 divide-y divide-stone-200">
         {rows.map((row) => (

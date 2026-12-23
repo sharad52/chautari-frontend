@@ -17,7 +17,7 @@ export default async function ResetPasswordPage() {
   return (
     <AuthShell title={t.auth.reset.title} lead={t.auth.reset.lead}>
       <noscript>
-        <p className="mb-4 font-semibold text-brick-700">{t.booking.noScript}</p>
+        <p className="mb-4 font-semibold text-brick-700">{t.a11y.needsJavaScript}</p>
       </noscript>
       <ResetPasswordForm />
     </AuthShell>

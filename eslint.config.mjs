@@ -9,8 +9,7 @@ const mockDataRule = {
       patterns: [
         {
           group: ['@/lib/mock-data', '@/lib/mock-data/*', '**/mock-data', '**/mock-data/*'],
-          message:
-            'Sample data is private to the mock API. Get data through getApi() from @/lib/api.',
+          message: 'Sample data is private to the mock backend. Read data through the server API.',
         },
       ],
     },
@@ -25,8 +24,8 @@ const eslintConfig = defineConfig([
     rules: mockDataRule,
   },
   {
-    // Only the mock APIs (and the sample data itself) may read the sample data.
-    files: ['src/lib/api/mock/**', 'src/server/api/mock/**', 'src/lib/mock-data/**'],
+    // Only the mock backend (and the sample data itself) may read the sample data.
+    files: ['src/server/api/mock/**', 'src/lib/mock-data/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
   globalIgnores([

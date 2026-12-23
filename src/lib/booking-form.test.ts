@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  parseCancellationReason,
   looksLikeCardNumber,
   parseDetailsForm,
   parseNotice,
@@ -89,5 +90,25 @@ describe('URL values', () => {
     expect(parseStep('payment')).toBe('date');
     expect(parseNotice('sold_out')).toBe('sold_out');
     expect(parseNotice('<script>')).toBeNull();
+  });
+});
+
+describe('parseCancellationReason', () => {
+  const fd = (reason: string) => {
+    const f = new FormData();
+    f.set('reason', reason);
+    return f;
+  };
+  it('takes a short reason and refuses an empty one, a long one or a card number', () => {
+    expect(parseCancellationReason(fd('  Injured my knee  '))).toEqual({
+      ok: true,
+      reason: 'Injured my knee',
+    });
+    expect(parseCancellationReason(fd(' '))).toMatchObject({ ok: false });
+    expect(parseCancellationReason(fd('x'.repeat(501)))).toMatchObject({ ok: false });
+    expect(parseCancellationReason(fd('refund to 4111 1111 1111 1111'))).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/card number/),
+    });
   });
 });

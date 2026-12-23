@@ -109,7 +109,7 @@ describe('isDynamicArea', () => {
       '/',
       '/destinations',
       '/packages/x',
-      '/bookings/lookup',
+      '/bookings',
       '/administrator',
       '/loginx',
     ]) {

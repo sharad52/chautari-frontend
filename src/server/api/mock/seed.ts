@@ -221,7 +221,7 @@ function seedSiteSettings(at: string): AdminSiteSettings {
     contact: { ...sampleContact },
     social: { ...sampleSocial },
     navLinks,
-    footerLinks: [...navLinks, { label: nav.findBooking.label, href: '/bookings/lookup' }],
+    footerLinks: [...navLinks, { label: nav.findBooking.label, href: '/account/bookings' }],
     footerAbout: en.footer.about,
     emergencyNumbers: en.contact.urgent.numbers.map((n) => ({ ...n })),
     regions: regionSeeds.map((r, position) => ({

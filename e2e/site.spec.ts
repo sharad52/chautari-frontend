@@ -10,7 +10,6 @@ const pages = [
   '/guides',
   '/guides/dawa-t',
   '/contact',
-  '/bookings/lookup',
 ];
 
 // One test per page, so each page has its own time budget as the list grows.
@@ -56,7 +55,8 @@ test('the main menu reaches every section', async ({ page }) => {
     ['When to go', '/when-to-go'],
     ['Guides', '/guides'],
     ['Contact', '/contact'],
-    ['Find my booking', '/bookings/lookup'],
+    // Signed out, My bookings asks to log in first.
+    ['My bookings', '/login\\?returnTo=%2Faccount%2Fbookings'],
   ] as const) {
     if ((page.viewportSize()?.width ?? 0) < 1024) {
       await page.getByRole('button', { name: 'Open menu' }).click();
@@ -103,10 +103,12 @@ test.describe('search metadata', () => {
   });
 
   test('booking pages are noindex; a missing page says so in its title', async ({ page }) => {
-    for (const path of ['/bookings/lookup', '/login']) {
-      await page.goto(path);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    }
+    await page.goto('/login');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    // The old lookup moved to the visitor's account.
+    const lookup = await page.request.get('/bookings/lookup', { maxRedirects: 0 });
+    expect(lookup.status()).toBe(308);
+    expect(lookup.headers()['location']).toBe('/account/bookings');
     // The old browser-only booking address moved for good, keeping the chosen date.
     const old = await page.request.get('/packages/langtang-valley-trek/book', {
       maxRedirects: 0,

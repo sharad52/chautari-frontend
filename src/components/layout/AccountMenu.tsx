@@ -106,6 +106,7 @@ export function AccountMenu() {
         )}
         items={[
           { label: t.account, href: '/account' },
+          { label: t.bookings, href: '/account/bookings' },
           { type: 'divider' },
           { label: t.logout, onClick: () => logoutForm.current?.requestSubmit() },
         ]}
