@@ -292,6 +292,80 @@ describe('mock admin CRUD', () => {
   });
 });
 
+describe('mock departures', () => {
+  async function seededPackage() {
+    const { api, clock } = setup();
+    const { accessToken } = await adminSession(api, clock);
+    const p = (await api.admin.packages.list(accessToken, { q: 'langtang' })).items[0];
+    if (!p) throw new Error('seed missing');
+    return { api, token: accessToken, p };
+  }
+
+  it('adds a date, refuses a past or repeated one, and shows a closed date as sold out', async () => {
+    const { api, token, p } = await seededPackage();
+    const past = await caught(
+      api.admin.departures.create(token, p.id, { startDate: '2026-12-22', seatsTotal: 8 }),
+    );
+    expect(past.fields).toEqual([expect.objectContaining({ path: 'startDate', code: 'past' })]);
+
+    const d = await api.admin.departures.create(token, p.id, {
+      startDate: '2027-09-01',
+      seatsTotal: 8,
+    });
+    expect(d).toMatchObject({ status: 'open', seatsLeft: 8, version: 1 });
+    const again = await caught(
+      api.admin.departures.create(token, p.id, { startDate: '2027-09-01', seatsTotal: 4 }),
+    );
+    expect(again.fields).toEqual([expect.objectContaining({ code: 'taken' })]);
+
+    await api.admin.departures.update(token, d.id, { ...d, status: 'closed', version: d.version });
+    const shown = (await api.public.getPackage(p.slug))?.departures.find((x) => x.id === d.id);
+    expect(shown?.status).toBe('sold_out');
+  });
+
+  it('protects dates people booked: no delete, no fewer seats, no other day', async () => {
+    const { api, token, p } = await seededPackage();
+    const booked = (await api.admin.departures.list(token, p.id)).find((d) => d.seatsBooked > 0);
+    if (!booked) throw new Error('seed has no booked date');
+    expect(await caught(api.admin.departures.remove(token, booked.id))).toMatchObject({
+      status: 409,
+      code: 'in_use',
+    });
+    const fewer = await caught(
+      api.admin.departures.update(token, booked.id, {
+        ...booked,
+        seatsTotal: booked.seatsBooked - 1 || 0,
+      }),
+    );
+    expect(fewer.status).toBe(422);
+    const moved = await caught(
+      api.admin.departures.update(token, booked.id, { ...booked, startDate: '2028-01-05' }),
+    );
+    expect(moved.fields).toEqual([expect.objectContaining({ code: 'has_bookings' })]);
+  });
+
+  it('keeps a cancelled date cancelled, refuses stale versions, deletes unbooked dates', async () => {
+    const { api, token, p } = await seededPackage();
+    const d = await api.admin.departures.create(token, p.id, {
+      startDate: '2027-10-01',
+      seatsTotal: 6,
+    });
+    const bigger = await api.admin.departures.update(token, d.id, { ...d, seatsTotal: 7 });
+    const stale = await caught(api.admin.departures.update(token, d.id, { ...d, seatsTotal: 5 }));
+    expect(stale).toMatchObject({ status: 409, code: 'version_conflict' });
+    const cancelled = await api.admin.departures.update(token, d.id, {
+      ...bigger,
+      status: 'cancelled',
+    });
+    const reopen = await caught(
+      api.admin.departures.update(token, d.id, { ...cancelled, status: 'open' }),
+    );
+    expect(reopen).toMatchObject({ status: 409, code: 'invalid_state' });
+    await api.admin.departures.remove(token, d.id);
+    expect((await api.admin.departures.list(token, p.id)).some((x) => x.id === d.id)).toBe(false);
+  });
+});
+
 describe('mock visitor auth', () => {
   it('logs in with the env credentials and reads the visitor', async () => {
     const { api } = setup();
@@ -513,6 +587,50 @@ describe('mock media', () => {
     expect((await api.admin.media.get(accessToken, m.id)).usedBy).toEqual([
       { type: 'destination', id: d.id, title: d.name },
     ]);
+  });
+
+  it('edits alt text and credit with a version, and deletes only unused images', async () => {
+    const { api, clock } = setup();
+    const { accessToken: t } = await adminSession(api, clock);
+    const m = await api.admin.media.upload(t, {
+      file: new Blob([png], { type: 'image/png' }),
+      filename: 'ridge.png',
+    });
+    const edited = await api.admin.media.update(t, m.id, {
+      version: m.version,
+      defaultAlt: 'Prayer flags on a ridge',
+      credit: { author: 'A. Rai', license: 'CC BY 4.0', sourceUrl: 'https://example.com/p' },
+    });
+    expect(edited).toMatchObject({ defaultAlt: 'Prayer flags on a ridge', version: 2 });
+    expect(
+      await caught(api.admin.media.update(t, m.id, { version: 1, defaultAlt: 'x' })),
+    ).toMatchObject({
+      status: 409,
+      code: 'version_conflict',
+    });
+    expect(
+      await caught(
+        api.admin.media.update(t, m.id, {
+          version: 2,
+          credit: { author: 'A', license: 'L', sourceUrl: 'javascript:alert(1)' },
+        }),
+      ),
+    ).toMatchObject({ status: 422 });
+
+    const d = (await api.admin.destinations.list(t, { q: 'mustang' })).items[0];
+    if (!d) throw new Error('seed missing');
+    const used = await api.admin.destinations.update(t, d.id, {
+      ...d,
+      coverImage: { mediaId: m.id, alt: 'Prayer flags on a ridge' },
+    });
+    expect(await caught(api.admin.media.remove(t, m.id))).toMatchObject({
+      status: 409,
+      code: 'in_use',
+    });
+    await api.admin.destinations.update(t, d.id, { ...used, coverImage: null });
+    await api.admin.media.remove(t, m.id);
+    expect(await caught(api.admin.media.get(t, m.id))).toMatchObject({ status: 404 });
+    expect(api.mockFiles?.get(m.id)).toBeNull();
   });
 
   it('refuses SVG and files over 10 MB', async () => {

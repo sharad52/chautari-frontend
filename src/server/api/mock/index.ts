@@ -134,6 +134,7 @@ export function createMockApi(options: MockOptions): BackendApi {
       routes: withFaults(faults, 'admin.routes', adminApi.routes),
       guides: withFaults(faults, 'admin.guides', adminApi.guides),
       packages: withFaults(faults, 'admin.packages', adminApi.packages),
+      departures: withFaults(faults, 'admin.departures', adminApi.departures),
       pages: withFaults(faults, 'admin.pages', adminApi.pages),
       faqs: withFaults(faults, 'admin.faqs', adminApi.faqs),
       testimonials: withFaults(faults, 'admin.testimonials', adminApi.testimonials),

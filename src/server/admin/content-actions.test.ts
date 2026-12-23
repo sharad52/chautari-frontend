@@ -48,6 +48,8 @@ const copy = {
   inUseDelete: 'in use delete',
   invalidState: 'invalid state',
   notFound: 'not found',
+  fieldNotFound: 'field gone',
+  fieldMismatch: 'field mismatch',
   server: 'server',
   rateLimited: 'slow down',
   session: 'session',

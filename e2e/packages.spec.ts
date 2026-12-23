@@ -26,7 +26,7 @@ test('a filter chosen before the code has loaded still counts', async ({ page })
   });
   await page.goto('/packages', { waitUntil: 'commit' });
   const fold = page.getByText('Filter packages');
-  await expect(page.getByRole('heading', { level: 2, name: '12 packages' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^\d+ packages$/ })).toBeVisible();
   if (await fold.isVisible()) await fold.click();
   await page.getByLabel('Priced in').selectOption('NPR');
   release();
@@ -37,7 +37,7 @@ test('a filter chosen before the code has loaded still counts', async ({ page })
 
 test('filters narrow the list, can match nothing, and clear', async ({ page }) => {
   await page.goto('/packages');
-  await expect(page.getByRole('heading', { level: 2, name: '12 packages' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^\d+ packages$/ })).toBeVisible();
   // Phones fold the filters away; desktop shows them.
   const fold = page.getByText('Filter packages');
   if (await fold.isVisible()) await fold.click();
@@ -52,6 +52,6 @@ test('filters narrow the list, can match nothing, and clear', async ({ page }) =
     page.getByRole('heading', { name: 'No packages match those filters' }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Clear all filters' }).first().click();
-  await expect(page.getByRole('heading', { level: 2, name: '12 packages' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^\d+ packages$/ })).toBeVisible();
   await expect(page.locator('#p-currency')).toHaveValue('');
 });

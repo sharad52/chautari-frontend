@@ -6,12 +6,7 @@ import { PackageFilters } from '@/components/packages/PackageFilters';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
-import {
-  countPackageFilters,
-  matchesLengthAndCurrency,
-  parsePackageFilters,
-} from '@/lib/validation/package-filters';
+import { listPublicPackages } from '@/server/public/packages';
 
 const t = getDictionary('en');
 
@@ -22,24 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PackagesPage({ searchParams }: PageProps<'/packages'>) {
-  const api = getApi();
-  const [params, everyPackage, destinations] = await Promise.all([
-    searchParams,
-    api.listPackages(),
-    api.listDestinations(),
-  ]);
-  const filters = parsePackageFilters(
-    params,
-    destinations.map((d) => d.slug),
-  );
-  const active = countPackageFilters(filters);
-  const byId = new Map(destinations.map((d) => [d.id, d]));
-  const packages = everyPackage.filter(
-    (p) =>
-      matchesLengthAndCurrency(p, filters) &&
-      (!filters.destination || byId.get(p.destinationId)?.slug === filters.destination),
-  );
-  const destinationOptions = [...destinations].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const { items, destinations, filters, active } = await listPublicPackages(await searchParams);
 
   return (
     <>
@@ -56,7 +34,7 @@ export default async function PackagesPage({ searchParams }: PageProps<'/package
           <PackageFilters
             t={t}
             filters={filters}
-            destinations={destinationOptions}
+            destinations={destinations}
             className="lg:sticky lg:top-24"
           />
 
@@ -67,7 +45,7 @@ export default async function PackagesPage({ searchParams }: PageProps<'/package
                 className="flex min-h-11 flex-wrap items-center gap-x-1 text-lg font-semibold"
                 aria-live="polite"
               >
-                {t.packages.results(packages.length)}
+                {t.packages.results(items.length)}
                 {active > 0 ? (
                   <span className="font-normal text-stone-700">
                     {' '}
@@ -86,28 +64,25 @@ export default async function PackagesPage({ searchParams }: PageProps<'/package
               ) : null}
             </div>
 
-            {packages.length > 0 ? (
+            {items.length > 0 ? (
               <ul className="mt-6 grid gap-6">
-                {packages.map((p) => {
-                  const d = byId.get(p.destinationId);
-                  return (
-                    <li key={p.slug}>
-                      <PackageCard
-                        pkg={p}
-                        t={t}
-                        hasBooking
-                        route={
-                          d
-                            ? {
-                                name: d.name,
-                                ends: t.destination.startEnd(d.startPoint, d.endPoint),
-                              }
-                            : undefined
-                        }
-                      />
-                    </li>
-                  );
-                })}
+                {items.map(({ card, route }) => (
+                  <li key={card.slug}>
+                    <PackageCard
+                      pkg={card}
+                      t={t}
+                      hasBooking
+                      route={
+                        route
+                          ? {
+                              name: route.name,
+                              ends: t.destination.startEnd(route.startPoint, route.endPoint),
+                            }
+                          : undefined
+                      }
+                    />
+                  </li>
+                ))}
               </ul>
             ) : active > 0 ? (
               <EmptyState

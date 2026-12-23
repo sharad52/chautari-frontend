@@ -17,8 +17,11 @@ import {
   routeInputSchema,
   routeUpdateSchema,
   siteSettingsUpdateSchema,
+  departureInputSchema,
+  departureUpdateSchema,
   testimonialInputSchema,
   testimonialUpdateSchema,
+  type AdminDeparture,
   type AdminDestination,
   type AdminHomepageSection,
   type AdminPackage,
@@ -279,6 +282,35 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
     bookingCount: 0,
   });
 
+  // ---------------------------------------------------------------- departures
+
+  const toAdminDeparture = (d: DepartureRecord): AdminDeparture => ({
+    ...structuredClone(d),
+    seatsLeft: Math.max(0, d.seatsTotal - d.seatsBooked - d.seatsHeld),
+  });
+
+  function departureOr404(id: string): DepartureRecord {
+    const d = state.departures.get(id);
+    if (!d) throw new BackendError(404, 'not_found');
+    return d;
+  }
+
+  /** A new or moved date must be after today and not already a date of the package. */
+  function checkDepartureDate(packageId: string, startDate: string, selfId: string | null) {
+    if (startDate <= today()) {
+      throw new BackendError(422, 'validation', {
+        fields: [{ path: 'startDate', code: 'past', message: 'Choose a date after today' }],
+      });
+    }
+    if (departuresOf(packageId).some((d) => d.startDate === startDate && d.id !== selfId)) {
+      throw new BackendError(422, 'validation', {
+        fields: [
+          { path: 'startDate', code: 'taken', message: 'This package already has this date' },
+        ],
+      });
+    }
+  }
+
   // ---------------------------------------------------------------- admin API
 
   type Guard = (token: string) => { actor: string };
@@ -329,6 +361,82 @@ export function createContent({ state, now, today, newId }: ContentDeps) {
       pages: crud(guard, pages, same),
       faqs: crud(guard, faqs, same),
       testimonials: crud(guard, testimonials, same),
+      departures: {
+        async list(token, packageId) {
+          guard(token);
+          packages.get(packageId);
+          return departuresOf(packageId).map(toAdminDeparture);
+        },
+        async create(token, packageId, input) {
+          guard(token);
+          packages.get(packageId);
+          const data = parseOr422(departureInputSchema, input);
+          checkDepartureDate(packageId, data.startDate, null);
+          const record: DepartureRecord = {
+            id: newId(),
+            packageId,
+            startDate: data.startDate,
+            seatsTotal: data.seatsTotal,
+            seatsHeld: 0,
+            seatsBooked: 0,
+            status: data.status,
+            version: 1,
+          };
+          state.departures.set(record.id, record);
+          return toAdminDeparture(record);
+        },
+        async update(token, id, input) {
+          guard(token);
+          const current = departureOr404(id);
+          const data = parseOr422(departureUpdateSchema, input);
+          if (data.version !== current.version) {
+            throw new BackendError(409, 'version_conflict', { current: toAdminDeparture(current) });
+          }
+          if (current.status === 'cancelled' && data.status !== 'cancelled') {
+            throw new BackendError(409, 'invalid_state');
+          }
+          if (data.startDate !== current.startDate) {
+            if (current.seatsBooked + current.seatsHeld > 0) {
+              throw new BackendError(422, 'validation', {
+                fields: [
+                  {
+                    path: 'startDate',
+                    code: 'has_bookings',
+                    message: 'People have booked this date',
+                  },
+                ],
+              });
+            }
+            checkDepartureDate(current.packageId, data.startDate, id);
+          }
+          if (data.seatsTotal < current.seatsBooked + current.seatsHeld) {
+            throw new BackendError(422, 'validation', {
+              fields: [
+                {
+                  path: 'seatsTotal',
+                  code: 'below_booked',
+                  message: 'Fewer than the seats booked',
+                },
+              ],
+            });
+          }
+          const next: DepartureRecord = {
+            ...current,
+            startDate: data.startDate,
+            seatsTotal: data.seatsTotal,
+            status: data.status,
+            version: current.version + 1,
+          };
+          state.departures.set(id, next);
+          return toAdminDeparture(next);
+        },
+        async remove(token, id) {
+          guard(token);
+          const current = departureOr404(id);
+          if (current.seatsBooked + current.seatsHeld > 0) throw new BackendError(409, 'in_use');
+          state.departures.delete(id);
+        },
+      },
       siteSettings: {
         async get(token) {
           guard(token);

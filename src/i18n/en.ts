@@ -64,6 +64,8 @@ function contentCopy(noun: string, over: ContentCopyOverrides = {}) {
       invalidState:
         'This change is not possible right now. Reload the page to see the latest state.',
       notFound: `This ${noun} was deleted by someone else.`,
+      fieldNotFound: 'This was deleted or archived meanwhile. Choose another one.',
+      fieldMismatch: 'This does not belong to the chosen destination. Choose another one.',
       server: 'Saving did not work. Your changes are still here; try again in a moment.',
       rateLimited: 'Too many changes at once. Wait a minute and try again.',
       session: 'Your session ended. Log in again in another tab, then save.',
@@ -489,18 +491,20 @@ export const en = {
       n === 1 ? 'Open to solo travellers' : `Needs ${n} or more people in your booking`,
   },
   package: {
-    by: 'Run by',
+    metaDescription: (days: number, price: string, place: string) =>
+      `${days} days in ${place}, ${price} per person.`,
     perPerson: 'per person',
     priceNote:
-      'Price per person in the agency’s own currency. The total is worked out when you choose the number of people.',
+      'Price per person, in the currency shown. The total is worked out when you choose the number of people.',
     bookCta: 'Book a departure',
     facts: {
       label: 'Package facts',
       duration: 'Length',
       group: 'Group size',
       guide: 'Guide',
+      guides: 'Guides',
     },
-    sections: { included: 'Included', dates: 'Dates', route: 'Route', agency: 'Agency' },
+    sections: { included: 'Included', dates: 'Dates', route: 'Route', policy: 'Cancellation' },
     barLabel: 'Book this package',
     includedTitle: 'What the price covers',
     included: 'Included',
@@ -509,9 +513,10 @@ export const en = {
     itineraryLead:
       'The plan for this package. Days can change with weather and how the group feels.',
     referenceLead: (route: number, trip: number) =>
-      `The usual route, over ${route} days. This trip takes ${trip} days, so its plan will differ: ask the agency for the exact days.`,
+      `The usual route, over ${route} days. This trip takes ${trip} days, so its plan will differ: ask us for the exact days.`,
     moreAbout: (name: string) => `More about ${name}`,
-    agencyTitle: 'About the agency',
+    policyTitle: 'Cancellation policy',
+    noPolicy: 'Ask us about cancelling before you book.',
     departures: 'Departure dates',
     departuresLead:
       'Dates are in Nepal time. Dates that cannot be booked are at the end, so you can see the pattern.',
@@ -1354,6 +1359,157 @@ export const en = {
         },
       }),
     },
+    packages: {
+      title: 'Packages',
+      description: 'The trips visitors book: a route, a price per person, guides and dates.',
+      add: 'New package',
+      newTitle: 'New package',
+      newDescription: 'Save a draft first; you can add dates once it is saved.',
+      editDescription:
+        'A published package shows on /packages, on its destination and on the homepage.',
+      caption: 'Packages',
+      searchPlaceholder: 'Title or address',
+      destinationFilter: 'Destination',
+      allDestinations: 'All destinations',
+      columns: {
+        title: 'Title',
+        destination: 'Destination',
+        days: 'Days',
+        price: 'Price per person',
+        next: 'Next date',
+        status: 'Status',
+        updated: 'Last changed',
+        actions: 'Actions',
+      },
+      noNextDate: 'No open date',
+      daysCount: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+      emptyTitle: 'No packages yet',
+      emptyBody: 'Add a package for a destination and route, then give it dates.',
+      edit: 'Edit',
+      editItem: (name: string) => `Edit ${name}`,
+      viewOnSite: 'View on site',
+      loadError: 'The packages could not be loaded. Reload the page to try again.',
+      sections: {
+        basics: { title: 'Basics', description: 'Title, web address, where it goes and how long.' },
+        price: {
+          title: 'Price and group',
+          description:
+            'The price per person, as visitors pay it. Bookings always use the price saved here, never one sent by a browser.',
+        },
+        included: { title: 'What is included', description: 'Short lines, one per item.' },
+        policy: { title: 'Cancellation policy', description: 'Shown before a visitor books.' },
+        guides: { title: 'Guides', description: 'Up to five. The lead guide is named first.' },
+        photo: { title: 'Photo', description: 'The picture on the package card and page.' },
+        seo: { title: 'Search engines', description: 'Optional. Leave empty to use the title.' },
+      },
+      fields: {
+        title: 'Title',
+        slug: 'Web address',
+        destinationId: 'Destination',
+        chooseDestination: 'Choose a destination',
+        routeId: 'Route',
+        chooseRoute: 'Choose a route',
+        routeHint: 'Only routes of the chosen destination are listed.',
+        noRoutes: 'This destination has no route yet. Add one under Routes first.',
+        durationDays: 'Days',
+        durationHint: (n: number) => `The chosen route has ${n} days.`,
+        price: 'Price per person',
+        priceHint:
+          'In normal units, for example 1250 or 1,250.50. Never converted to another currency.',
+        currency: 'Currency',
+        groupMin: 'Smallest group',
+        groupMax: 'Largest group',
+        included: 'Included',
+        notIncluded: 'Not included',
+        addItem: 'Add a line',
+        itemLabel: (n: number) => `Line ${n}`,
+        removeItem: (n: number) => `Remove line ${n}`,
+        cancellationPolicy: 'Cancellation policy',
+        leadGuideId: 'Lead guide',
+        noLead: 'No lead guide yet',
+        guideIds: 'Other guides',
+        coverImage: 'Photo',
+      },
+      currencies: { NPR: 'NPR, Nepalese rupees', USD: 'USD, US dollars' },
+      price: {
+        errors: {
+          format: 'Write the price in numbers only, for example 1250 or 1,250.50.',
+          decimals: 'Use at most two decimals, for example 1250.50.',
+          range: 'Enter a price above 0 and at most 1,000,000.',
+        },
+      },
+      dates: {
+        title: 'Dates',
+        description:
+          'Each date is saved on its own. A date with bookings cannot be deleted: close it to stop new bookings, or cancel it.',
+        saveFirst: 'Save the package first, then add its dates.',
+        empty: 'No dates yet. Add the first one below.',
+        caption: 'Dates of this package',
+        columns: { date: 'Date', seats: 'Seats', status: 'Status', actions: 'Actions' },
+        seats: (booked: number, total: number, left: number) =>
+          `${booked} of ${total} booked, ${left} left`,
+        held: (n: number) => `${n} held for payment`,
+        status: { open: 'Open', closed: 'Closed', cancelled: 'Cancelled' },
+        departed: 'Departed',
+        startDate: 'Date',
+        seatsTotal: 'Seats',
+        openOrClosed: 'Bookings',
+        statusOptions: { open: 'Open for bookings', closed: 'Closed to new bookings' },
+        add: 'Add date',
+        addTitle: 'Add a date',
+        edit: (date: string) => `Change ${date}`,
+        save: 'Save date',
+        close: 'Done',
+        cancel: (date: string) => `Cancel ${date}`,
+        remove: (date: string) => `Delete ${date}`,
+        cancelTitle: 'Cancel this date?',
+        cancelBody: (date: string, booked: number) =>
+          booked > 0
+            ? `${date} has ${booked} booked ${booked === 1 ? 'seat' : 'seats'}. Cancelling cannot be undone; those travellers must be contacted and refunded. You will be asked for your password.`
+            : `${date} will show as cancelled and cannot be booked again. This cannot be undone. You will be asked for your password.`,
+        cancelConfirm: 'Cancel the date',
+        removeTitle: 'Delete this date?',
+        removeBody: (date: string) =>
+          `${date} has no bookings. It will be removed from the package.`,
+        removeConfirm: 'Delete the date',
+        added: 'Date added.',
+        saved: 'Date saved.',
+        cancelledDone: 'Date cancelled.',
+        deleted: 'Date deleted.',
+        errors: {
+          date: 'Choose a date.',
+          general: 'That did not work. Reload the page and try again.',
+          conflict:
+            'Someone changed this date meanwhile. The list now shows their version; check it and try again.',
+          inUse:
+            'People have booked this date, so it cannot be deleted. Close it or cancel it instead.',
+          cancelled: 'This date is cancelled and cannot be opened again. Add a new date instead.',
+          gone: 'This date no longer exists. Reload the page.',
+          codes: {
+            past: 'Choose a date after today.',
+            taken: 'This package already has this date.',
+            has_bookings: 'People have booked this date, so it cannot move to another day.',
+            below_booked: 'There cannot be fewer seats than are booked and held.',
+          },
+        },
+      },
+      ...contentCopy('package', {
+        actions: {
+          deleteNotAllowed:
+            'This package was published or booked before, so it cannot be deleted. Archive it instead: it disappears from the site but stays in your records.',
+        },
+        errors: {
+          inUseDelete:
+            'This package was published or booked before, so it cannot be deleted. Archive it instead.',
+          dependencyFields: {
+            destinationId:
+              'Publish the destination first: a package cannot be live while its destination is a draft.',
+            routeId:
+              'Publish the route first: a package cannot be live while its route is a draft.',
+          },
+        },
+      }),
+    },
     guides: {
       title: 'Guides',
       description: 'The people who lead the treks. Licence numbers and contact details stay here.',
@@ -1435,6 +1591,88 @@ export const en = {
             'This guide was published before, or a package names them, so they cannot be deleted. Archive them instead.',
         },
       }),
+    },
+    media: {
+      title: 'Media library',
+      description:
+        'Every image on the site. See where each one is used before you change or delete it.',
+      upload: 'Upload image',
+      uploading: 'Uploading…',
+      uploaded: 'Image uploaded. Describe it below.',
+      caption: 'Images',
+      searchPlaceholder: 'File name or description',
+      usageFilter: 'Use',
+      allUsage: 'All images',
+      unused: 'Not used anywhere',
+      columns: {
+        image: 'Image',
+        file: 'File',
+        used: 'Used on',
+        added: 'Added',
+        actions: 'Actions',
+      },
+      usedCount: (n: number) => (n === 0 ? 'Not used' : n === 1 ? '1 place' : `${n} places`),
+      noAlt: 'No description yet',
+      emptyTitle: 'No images yet',
+      emptyBody: 'Upload the photos the site will use. Each one needs a short description.',
+      edit: 'Details',
+      editItem: (name: string) => `Details of ${name}`,
+      loadError: 'The images could not be loaded. Reload the page to try again.',
+      detailDescription: 'The description and credit are offered whenever this image is chosen.',
+      facts: { type: 'Type', size: 'Size', dimensions: 'Dimensions', added: 'Added' },
+      sizeKb: (kb: string) => `${kb} KB`,
+      dimensions: (w: number, h: number) => `${w} × ${h} pixels`,
+      sections: {
+        describe: {
+          title: 'Description',
+          description:
+            'What the image shows, for people who cannot see it. Each place that uses it can change its own copy.',
+        },
+        credit: {
+          title: 'Credit',
+          description: 'Optional. Shown on full-width photos. Leave all fields empty for none.',
+        },
+        used: { title: 'Used on', description: 'Change these first to stop using the image.' },
+        delete: { title: 'Delete', description: 'Only an image used nowhere can be deleted.' },
+      },
+      fields: {
+        defaultAlt: 'Description (alt text)',
+        defaultAltHint:
+          'At most 200 characters, for example "Yaks crossing a bridge below Namche".',
+        author: 'Author',
+        license: 'Licence',
+        licenseHint: 'For example CC BY 4.0, or "With permission".',
+        licenseUrl: 'Licence link',
+        sourceUrl: 'Original photo link',
+        urlHint: 'An https:// address.',
+      },
+      save: 'Save details',
+      saved: 'Details saved.',
+      notUsed: 'Not used anywhere.',
+      types: {
+        destination: 'Destination',
+        route: 'Route',
+        guide: 'Guide',
+        package: 'Package',
+        page: 'Page',
+        testimonial: 'Testimonial',
+        homepage: 'Homepage section',
+        siteSettings: 'Site settings',
+        other: 'Other',
+      },
+      delete: 'Delete image',
+      deleteTitle: 'Delete this image?',
+      deleteBody: (name: string) =>
+        `${name} will be removed for good. You will be asked for your password.`,
+      deleteBlocked: (n: number) =>
+        `It is used in ${n === 1 ? '1 place' : `${n} places`}. Choose another image there first, then delete it.`,
+      errors: {
+        general: 'That did not work. Reload the page and try again.',
+        conflict:
+          'Someone changed these details meanwhile. Reload the page to see theirs, then try again.',
+        gone: 'This image no longer exists.',
+        inUse: 'This image is used somewhere, so it cannot be deleted. The list below shows where.',
+      },
     },
     gallery: {
       add: 'Add a photo',

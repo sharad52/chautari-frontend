@@ -1,9 +1,9 @@
 import 'server-only';
 import { checkUpload, imageSize } from '@/lib/image-type';
-import type { Media } from '@/lib/schemas';
+import { mediaUpdateSchema, type Media, type MediaUpdate } from '@/lib/schemas';
 import { BackendError } from '../errors';
 import type { AdminMediaApi, MockFiles } from '../types';
-import { paginate } from './collection';
+import { paginate, parseOr422 } from './collection';
 import type { ContentState, MediaRecord } from './store';
 
 /** An item that may hold image references, and how to name it in "used by". */
@@ -48,6 +48,8 @@ export function createMockMedia(deps: {
   const decorate = (m: MediaRecord): Media => ({ ...structuredClone(m), usedBy: usedBy(m.id) });
 
   const api: AdminMediaApi = {
+    update: (token, id, input) => update(token, id, input),
+    remove: (token, id) => remove(token, id),
     async list(token, query) {
       deps.guard(token);
       const q = query.q?.trim().toLowerCase();
@@ -104,6 +106,37 @@ export function createMockMedia(deps: {
       return decorate(record);
     },
   };
+
+  function recordOr404(id: string): MediaRecord {
+    const m = state.media.get(id);
+    if (!m) throw new BackendError(404, 'not_found');
+    return m;
+  }
+
+  async function update(token: string, id: string, input: MediaUpdate): Promise<Media> {
+    deps.guard(token);
+    const current = recordOr404(id);
+    const data = parseOr422(mediaUpdateSchema, input);
+    if (data.version !== current.version) {
+      throw new BackendError(409, 'version_conflict', { current: decorate(current) });
+    }
+    const next: MediaRecord = {
+      ...current,
+      ...(data.defaultAlt !== undefined ? { defaultAlt: data.defaultAlt } : {}),
+      ...(data.credit !== undefined ? { credit: data.credit } : {}),
+      version: current.version + 1,
+    };
+    state.media.set(id, next);
+    return decorate(next);
+  }
+  async function remove(token: string, id: string): Promise<void> {
+    deps.guard(token);
+    const current = recordOr404(id);
+    const users = usedBy(current.id);
+    if (users.length > 0) throw new BackendError(409, 'in_use', { current: decorate(current) });
+    state.media.delete(id);
+    bytes.delete(id);
+  }
 
   return { api, files: { get: (id) => bytes.get(id) ?? null } };
 }

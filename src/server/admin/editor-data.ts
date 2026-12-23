@@ -30,3 +30,27 @@ export async function loadDestinationOptions(token: string): Promise<Option[]> {
   const page = await getApi().admin.destinations.list(token, { pageSize: 100, sort: 'name' });
   return page.items.map((d) => ({ id: d.id, name: d.name, status: d.status }));
 }
+
+/** Every route that is not archived, with its destination, so a form can offer only matching ones. */
+export async function loadRouteChoices(
+  token: string,
+): Promise<Array<Option & { destinationId: string; days: number }>> {
+  const page = await getApi().admin.routes.list(token, { pageSize: 100, sort: 'name' });
+  return page.items
+    .filter((r) => r.status !== 'archived')
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      status: r.status,
+      destinationId: r.destinationId,
+      days: r.durationDays,
+    }));
+}
+
+/** Every guide that is not archived, by name. */
+export async function loadGuideOptions(token: string): Promise<Option[]> {
+  const page = await getApi().admin.guides.list(token, { pageSize: 100, sort: 'name' });
+  return page.items
+    .filter((g) => g.status !== 'archived')
+    .map((g) => ({ id: g.id, name: g.name, status: g.status }));
+}

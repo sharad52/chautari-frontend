@@ -205,6 +205,22 @@ Related: `docs/architecture/auth-and-admin.md` (design), `docs/api/openapi.yaml`
   holds them, which is a check, not the protection. **Must** refuse archiving
   a guide that a published package names (`409 in_use`). Phone numbers are
   stored in E.164 form (`+9779812345678`).
+- **Packages:** **must** take `pricePerPerson` only as an integer of minor
+  units with `NPR` or `USD` (1 to 100,000,000), never convert currencies,
+  and refuse a `routeId` of another destination (`422 mismatch`). The BFF
+  reads the typed price as text into minor units and never sends a float, but
+  the backend must not rely on it. **Must** block publishing while the
+  destination or route is a draft (`422 unpublished_dependency`, fields
+  `destinationId` / `routeId`).
+- **Departures:** **must** check that `/admin/departures/{id}` belongs to a
+  package the caller may edit, refuse a start date that is not after today
+  (`422 past`) or repeats one of the package's dates (`422 taken`), refuse
+  fewer seats than booked plus held (`422 below_booked`) and a new day once
+  anyone booked (`422 has_bookings`), keep `cancelled` final
+  (`409 invalid_state`), refuse deleting a date with booked or held seats
+  (`409 in_use`), and require a fresh re-auth for cancelling
+  (`403 reauth_required`). Cancelling a booked date **must** start the
+  refund and notification work; the frontend only warns.
 
 ## 11. Bookings, prices and payments
 

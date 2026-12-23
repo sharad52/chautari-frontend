@@ -67,7 +67,10 @@ describe('saveErrorState', () => {
     expect(saveErrorState(err, values)).toEqual({
       status: 'invalid',
       values,
-      fieldErrors: { 'gallery.2.alt': 'Describe the image', 'coverImage.mediaId': 'Not found' },
+      fieldErrors: {
+        'gallery.2.alt': 'Describe the image',
+        'coverImage.mediaId': 'This was deleted or archived meanwhile. Choose another one.',
+      },
     });
   });
 

@@ -12,12 +12,11 @@ import {
   packageLengthKeys,
   type PackageFilters as Filters,
 } from '@/lib/validation/package-filters';
-import type { Destination } from '@/types/domain';
 
 export type PackageFiltersProps = {
   t: Dictionary;
   filters: Filters;
-  destinations: Pick<Destination, 'slug' | 'name'>[];
+  destinations: Array<{ slug: string; name: string }>;
   className?: string;
 };
 

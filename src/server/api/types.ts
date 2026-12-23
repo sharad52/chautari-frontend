@@ -1,5 +1,9 @@
 import 'server-only';
 import type {
+  MediaUpdate,
+  AdminDeparture,
+  DepartureInput,
+  DepartureUpdate,
   Media,
   AdminDestination,
   AdminFaq,
@@ -187,6 +191,10 @@ export interface AdminMediaApi {
   get(token: string, id: string): Promise<Media>;
   /** The backend checks the real content and re-encodes it; 413 when too large. */
   upload(token: string, input: MediaUploadInput): Promise<Media>;
+  /** Default alt text and credit. 409 version_conflict when stale. */
+  update(token: string, id: string, input: MediaUpdate): Promise<Media>;
+  /** Only unused images (409 in_use otherwise); the backend asks for a fresh re-auth. */
+  remove(token: string, id: string): Promise<void>;
 }
 
 /** Mock mode only: the bytes of images uploaded to the in-memory backend. */
@@ -194,11 +202,22 @@ export interface MockFiles {
   get(id: string): { data: Uint8Array; mimeType: string } | null;
 }
 
+/** A package's dates. Each is saved on its own, with its own version. */
+export interface AdminDeparturesApi {
+  /** Every departure of the package, by date. */
+  list(token: string, packageId: string): Promise<AdminDeparture[]>;
+  create(token: string, packageId: string, input: DepartureInput): Promise<AdminDeparture>;
+  update(token: string, id: string, input: DepartureUpdate): Promise<AdminDeparture>;
+  /** 409 in_use when any seat is booked or held: cancel it instead. */
+  remove(token: string, id: string): Promise<void>;
+}
+
 export interface AdminContentApi {
   destinations: ContentCrud<AdminDestination, DestinationInput, DestinationUpdate>;
   routes: ContentCrud<AdminRoute, RouteInput, RouteUpdate>;
   guides: ContentCrud<AdminGuide, GuideInput, GuideUpdate>;
   packages: ContentCrud<AdminPackage, PackageInput, PackageUpdate>;
+  departures: AdminDeparturesApi;
   pages: ContentCrud<AdminPage, PageInput, PageUpdate>;
   faqs: ContentCrud<AdminFaq, FaqInput, FaqUpdate>;
   testimonials: ContentCrud<AdminTestimonial, TestimonialInput, TestimonialUpdate>;

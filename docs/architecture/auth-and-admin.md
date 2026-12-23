@@ -10,7 +10,7 @@ This version already folds in the decisions from your later requests
 (visitor auth, admin login, admin shell, modules, booking and payment):
 cookie paths, admin timeouts, MFA enrolment, the navbar login menu, quotes
 with expiry, payment confirmation, fixed homepage sections and the extra
-entity fields. Those are marked *(your decision)* where they replaced one of
+entity fields. Those are marked _(your decision)_ where they replaced one of
 my recommendations.
 
 ## 1. Intent
@@ -95,18 +95,18 @@ src/app/
 
 ### Public (no session; static or ISR)
 
-| Route | Notes |
-|---|---|
-| `/` | Home, built from the homepage sections |
-| `/destinations`, `/destinations/[slug]` | |
-| `/packages`, `/packages/[slug]` | "Book" links to `/booking/[slug]` |
-| `/guides`, `/guides/[slug]` | |
-| `/when-to-go` | |
-| `/contact` | Details from SiteSettings |
-| `/[pageSlug]` | **New.** CMS pages (about, terms, privacy). Reserved slugs below |
-| `/packages/[slug]/book` | 308 redirect to `/booking/[slug]` *(your decision: booking needs login)* |
-| `/bookings/lookup` | 308 redirect to `/account/bookings` |
-| `/sitemap.xml`, `/robots.txt` | From `/public/sitemap`. `robots.txt` does **not** list admin paths |
+| Route                                   | Notes                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------ |
+| `/`                                     | Home, built from the homepage sections                                   |
+| `/destinations`, `/destinations/[slug]` |                                                                          |
+| `/packages`, `/packages/[slug]`         | "Book" links to `/booking/[slug]`                                        |
+| `/guides`, `/guides/[slug]`             |                                                                          |
+| `/when-to-go`                           |                                                                          |
+| `/contact`                              | Details from SiteSettings                                                |
+| `/[pageSlug]`                           | **New.** CMS pages (about, terms, privacy). Reserved slugs below         |
+| `/packages/[slug]/book`                 | 308 redirect to `/booking/[slug]` _(your decision: booking needs login)_ |
+| `/bookings/lookup`                      | 308 redirect to `/account/bookings`                                      |
+| `/sitemap.xml`, `/robots.txt`           | From `/public/sitemap`. `robots.txt` does **not** list admin paths       |
 
 Public pages never read cookies, so they stay static. The header's login
 area is a small client island that calls `GET /api/session` (our Route
@@ -123,22 +123,22 @@ button is a plain link to `/login`.
 
 ### Visitor
 
-| Route | Session | Notes |
-|---|---|---|
-| `/login` | none | `?returnTo=` validated (§10) |
-| `/signup` | none | Always ends at "check your email" |
-| `/signup/check-email` | none | **Added.** The "check your email" screen, shared by signup, resend and forgot-password |
-| `/verify-email` | none | **Added.** Token in the URL fragment |
-| `/forgot-password` | none | Always ends at "check your email" |
-| `/reset-password` | none | Token in the URL fragment |
-| `/account` | visitor | Profile, change password, log out everywhere, delete account |
-| `/account/bookings` | visitor | Own bookings, paginated |
-| `/account/bookings/[bookingNumber]` | visitor | **Added.** Detail, payment status, cancellation request. 404 if not theirs |
-| `/booking/[packageSlug]` | visitor | Steps: date and group size → travellers → review (server quote) → payment |
-| `/booking/[packageSlug]/confirmation` | visitor | **Added.** "Confirming payment" until the server reports it verified |
-| `/payments/return` | none (Route Handler) | **Added.** Provider returns here; records the return, then redirects to the confirmation |
-| `/auth/refresh` | refresh cookie (Route Handler) | Rotates visitor tokens, then redirects back |
-| `/api/session` | optional (Route Handler) | `{ signedIn, name, initials, showAdminLoginLink }` |
+| Route                                 | Session                        | Notes                                                                                    |
+| ------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `/login`                              | none                           | `?returnTo=` validated (§10)                                                             |
+| `/signup`                             | none                           | Always ends at "check your email"                                                        |
+| `/signup/check-email`                 | none                           | **Added.** The "check your email" screen, shared by signup, resend and forgot-password   |
+| `/verify-email`                       | none                           | **Added.** Token in the URL fragment                                                     |
+| `/forgot-password`                    | none                           | Always ends at "check your email"                                                        |
+| `/reset-password`                     | none                           | Token in the URL fragment                                                                |
+| `/account`                            | visitor                        | Profile, change password, log out everywhere, delete account                             |
+| `/account/bookings`                   | visitor                        | Own bookings, paginated                                                                  |
+| `/account/bookings/[bookingNumber]`   | visitor                        | **Added.** Detail, payment status, cancellation request. 404 if not theirs               |
+| `/booking/[packageSlug]`              | visitor                        | Steps: date and group size → travellers → review (server quote) → payment                |
+| `/booking/[packageSlug]/confirmation` | visitor                        | **Added.** "Confirming payment" until the server reports it verified                     |
+| `/payments/return`                    | none (Route Handler)           | **Added.** Provider returns here; records the return, then redirects to the confirmation |
+| `/auth/refresh`                       | refresh cookie (Route Handler) | Rotates visitor tokens, then redirects back                                              |
+| `/api/session`                        | optional (Route Handler)       | `{ signedIn, name, initials, showAdminLoginLink }`                                       |
 
 A signed-in visitor who opens `/login` or `/signup` goes to `/account`.
 A signed-out visitor who presses "Book" goes to
@@ -146,29 +146,29 @@ A signed-out visitor who presses "Book" goes to
 
 ### Superadmin (dynamic, `noindex`, `Cache-Control: no-store`)
 
-| Route | Session |
-|---|---|
-| `/admin/login` | none |
-| `/admin/login/verify` | pending-MFA cookie |
-| `/admin/login/enrol` | pending-MFA cookie, enrolment allowed *(your decision)* |
-| `/admin/auth/refresh` | admin refresh cookie (Route Handler) |
-| `/admin` | admin: dashboard |
-| `/admin/destinations`, `/new`, `/[id]` | admin |
-| `/admin/routes`, `/new`, `/[id]` | admin |
-| `/admin/guides`, `/new`, `/[id]` | admin |
-| `/admin/packages`, `/new`, `/[id]`, `/[id]/departures` | admin |
-| `/admin/bookings`, `/[id]` | admin |
-| `/admin/payments`, `/[id]` | admin (read only) |
-| `/admin/visitors`, `/[id]` | admin (minimal personal data) |
-| `/admin/homepage` | admin |
-| `/admin/pages`, `/new`, `/[id]` | admin |
-| `/admin/faqs`, `/new`, `/[id]` | admin |
-| `/admin/testimonials`, `/new`, `/[id]` | admin |
-| `/admin/media` | admin |
-| `/admin/settings` | admin |
-| `/admin/audit-log` | admin |
-| `/admin/security` | admin: password, recovery codes, sessions ("My security") |
-| `/admin/preview/[type]/[id]` | admin: a draft rendered with the public components |
+| Route                                                               | Session                                                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------- |
+| `/admin/login`                                                      | none                                                      |
+| `/admin/login/verify`                                               | pending-MFA cookie                                        |
+| `/admin/login/enrol`                                                | pending-MFA cookie, enrolment allowed _(your decision)_   |
+| `/admin/auth/refresh`                                               | admin refresh cookie (Route Handler)                      |
+| `/admin`                                                            | admin: dashboard                                          |
+| `/admin/destinations`, `/new`, `/[id]`                              | admin                                                     |
+| `/admin/routes`, `/new`, `/[id]`                                    | admin                                                     |
+| `/admin/guides`, `/new`, `/[id]`                                    | admin                                                     |
+| `/admin/packages`, `/new`, `/[id]` (dates are a section of `/[id]`) | admin                                                     |
+| `/admin/bookings`, `/[id]`                                          | admin                                                     |
+| `/admin/payments`, `/[id]`                                          | admin (read only)                                         |
+| `/admin/visitors`, `/[id]`                                          | admin (minimal personal data)                             |
+| `/admin/homepage`                                                   | admin                                                     |
+| `/admin/pages`, `/new`, `/[id]`                                     | admin                                                     |
+| `/admin/faqs`, `/new`, `/[id]`                                      | admin                                                     |
+| `/admin/testimonials`, `/new`, `/[id]`                              | admin                                                     |
+| `/admin/media`                                                      | admin                                                     |
+| `/admin/settings`                                                   | admin                                                     |
+| `/admin/audit-log`                                                  | admin                                                     |
+| `/admin/security`                                                   | admin: password, recovery codes, sessions ("My security") |
+| `/admin/preview/[type]/[id]`                                        | admin: a draft rendered with the public components        |
 
 Regions are edited inside Site settings (a short list), not as a module.
 
@@ -259,20 +259,20 @@ stay in memory and are served by `GET /mock-media/{id}` with `nosniff` and a
 
 ### Two separate sessions
 
-| | Visitor | Superadmin |
-|---|---|---|
-| Backend endpoints | `/api/v1/auth/*` | `/api/v1/admin/auth/*` |
-| Token audience | `visitor` | `admin` |
-| Access cookie | `__Host-hst_v_at` | `__Host-hst_a_at` |
-| Access lifetime | 15 min | 5 min |
-| Refresh cookie | `__Host-hst_v_rt` | `__Host-hst_a_rt` |
-| Session lifetime | 30 days sliding, 90 days absolute | **15 min idle, 8 h absolute** *(your decision)* |
-| Pending-MFA cookie | none | `__Host-hst_a_mfa`, 5 min, grants nothing but the MFA step |
-| SameSite | `Lax`, so the session survives the return from the payment provider and links in emails | `Strict` |
-| Re-auth | none | password or TOTP again before destructive or sensitive actions |
+|                    | Visitor                                                                                 | Superadmin                                                     |
+| ------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Backend endpoints  | `/api/v1/auth/*`                                                                        | `/api/v1/admin/auth/*`                                         |
+| Token audience     | `visitor`                                                                               | `admin`                                                        |
+| Access cookie      | `__Host-hst_v_at`                                                                       | `__Host-hst_a_at`                                              |
+| Access lifetime    | 15 min                                                                                  | 5 min                                                          |
+| Refresh cookie     | `__Host-hst_v_rt`                                                                       | `__Host-hst_a_rt`                                              |
+| Session lifetime   | 30 days sliding, 90 days absolute                                                       | **15 min idle, 8 h absolute** _(your decision)_                |
+| Pending-MFA cookie | none                                                                                    | `__Host-hst_a_mfa`, 5 min, grants nothing but the MFA step     |
+| SameSite           | `Lax`, so the session survives the return from the payment provider and links in emails | `Strict`                                                       |
+| Re-auth            | none                                                                                    | password or TOTP again before destructive or sensitive actions |
 
 All cookies are `HttpOnly`, `Secure` and `Path=/`, with the `__Host-` prefix
-in production *(your decision)*. In local development over
+in production _(your decision)_. In local development over
 `http://localhost` the prefix is dropped (Safari rejects `Secure` cookies on
 plain http). Cookie values are opaque tokens; Next.js never decodes them. In
 the mock they are random 32-byte ids. Each cookie's `Max-Age` matches the
@@ -303,8 +303,7 @@ token, so a missing access cookie means "refresh".
 - **Enrol** (first login): QR code, manual key, confirm with a code, then the
   recovery codes are shown once. See Q2 for the risk this adds.
 - **Idle timeout:** the server ends the session after 15 minutes without a
-  request. The client warns at 13 minutes ("Stay signed in?") and leaves at
-  15. The client timer is only a convenience; the server decides.
+  request. The client warns at 13 minutes ("Stay signed in?") and leaves at 15. The client timer is only a convenience; the server decides.
 - **CAPTCHA:** the forms have a slot that appears only when the backend's
   error says `captchaRequired: true`.
 - Errors are generic ("Those details didn't work"). A 429 shows a countdown
@@ -525,25 +524,25 @@ sequenceDiagram
 
 ### Destination
 
-| Field | Type | Validation |
-|---|---|---|
-| slug, status, version | | shared rules |
-| name | string | 2–80 |
-| regionId | uuid → Region | required |
-| summary | string | 20–300 |
-| description | rich text | 0–10 000 |
-| difficulty | `easy` \| `moderate` \| `challenging` \| `strenuous` | |
-| typicalDays | `{ min, max }` | 1 ≤ min ≤ max ≤ 60 |
-| maxAltitudeM | integer | 0–8849 |
-| bestSeasons | Season[] | 1–4 unique of `spring` `summer` `autumn` `winter` |
-| permits | string[] | 0–10, each 2–80 (e.g. "Sagarmatha National Park") |
-| startPoint, endPoint | string | 2–80 |
-| referenceRouteId | uuid → Route \| null | required to publish; same destination |
-| coverImage | `{ mediaId, alt }` \| null | required to publish; alt 5–200 |
-| gallery | `{ mediaId, alt }[]` | 0–20, ordered, alt required |
-| popularity | integer | 0–1000, default sort |
-| seo | `{ title?, description?, ogImageId? }` | title ≤ 60, description ≤ 160 |
-| fromPrice | Money \| null | read only: cheapest published package |
+| Field                 | Type                                                 | Validation                                        |
+| --------------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| slug, status, version |                                                      | shared rules                                      |
+| name                  | string                                               | 2–80                                              |
+| regionId              | uuid → Region                                        | required                                          |
+| summary               | string                                               | 20–300                                            |
+| description           | rich text                                            | 0–10 000                                          |
+| difficulty            | `easy` \| `moderate` \| `challenging` \| `strenuous` |                                                   |
+| typicalDays           | `{ min, max }`                                       | 1 ≤ min ≤ max ≤ 60                                |
+| maxAltitudeM          | integer                                              | 0–8849                                            |
+| bestSeasons           | Season[]                                             | 1–4 unique of `spring` `summer` `autumn` `winter` |
+| permits               | string[]                                             | 0–10, each 2–80 (e.g. "Sagarmatha National Park") |
+| startPoint, endPoint  | string                                               | 2–80                                              |
+| referenceRouteId      | uuid → Route \| null                                 | required to publish; same destination             |
+| coverImage            | `{ mediaId, alt }` \| null                           | required to publish; alt 5–200                    |
+| gallery               | `{ mediaId, alt }[]`                                 | 0–20, ordered, alt required                       |
+| popularity            | integer                                              | 0–1000, default sort                              |
+| seo                   | `{ title?, description?, ogImageId? }`               | title ≤ 60, description ≤ 160                     |
+| fromPrice             | Money \| null                                        | read only: cheapest published package             |
 
 Relations: Region; Routes, Packages, FAQs and Testimonials point at it;
 Guides list it.
@@ -557,46 +556,46 @@ Guides list it.
 A day-by-day itinerary. A destination has one reference route (map and day
 list); each package follows a route. Packages may share one.
 
-| Field | Type | Validation |
-|---|---|---|
-| slug, status, version | | shared rules |
-| name | string | 2–80 |
-| destinationId | uuid → Destination | required |
-| summary | string | 0–300 |
-| distanceKm | number \| null | 0–500, one decimal |
-| durationDays | integer | read only: number of days |
-| days | RouteDay[] | 1–60, reorderable; `day` is renumbered 1..n on save |
+| Field                 | Type               | Validation                                          |
+| --------------------- | ------------------ | --------------------------------------------------- |
+| slug, status, version |                    | shared rules                                        |
+| name                  | string             | 2–80                                                |
+| destinationId         | uuid → Destination | required                                            |
+| summary               | string             | 0–300                                               |
+| distanceKm            | number \| null     | 0–500, one decimal                                  |
+| durationDays          | integer            | read only: number of days                           |
+| days                  | RouteDay[]         | 1–60, reorderable; `day` is renumbered 1..n on save |
 
 **RouteDay**
 
-| Field | Type | Validation |
-|---|---|---|
-| day | integer | 1–60 |
-| title | string | 2–80 |
-| description | string | 0–2000 |
-| from, to | string | 2–80 |
-| altitudeM | integer | 0–8849, where you sleep (or the high point) |
-| walkingHours | number \| null | 0–14, steps of 0.5 |
-| distanceKm | number \| null | 0–60 |
-| stay | `teahouse` \| `lodge` \| `hotel` \| `camp` \| `none` | |
-| meals | (`breakfast` \| `lunch` \| `dinner`)[] | unique |
-| coords | `[lat, lng]` | lat 26.3–30.5, lng 80.0–88.3 (Nepal) |
+| Field        | Type                                                 | Validation                                  |
+| ------------ | ---------------------------------------------------- | ------------------------------------------- |
+| day          | integer                                              | 1–60                                        |
+| title        | string                                               | 2–80                                        |
+| description  | string                                               | 0–2000                                      |
+| from, to     | string                                               | 2–80                                        |
+| altitudeM    | integer                                              | 0–8849, where you sleep (or the high point) |
+| walkingHours | number \| null                                       | 0–14, steps of 0.5                          |
+| distanceKm   | number \| null                                       | 0–60                                        |
+| stay         | `teahouse` \| `lodge` \| `hotel` \| `camp` \| `none` |                                             |
+| meals        | (`breakfast` \| `lunch` \| `dinner`)[]               | unique                                      |
+| coords       | `[lat, lng]`                                         | lat 26.3–30.5, lng 80.0–88.3 (Nepal)        |
 
 ### Guide
 
-| Field | Type | Visibility | Validation |
-|---|---|---|---|
-| slug, status, version | | | shared rules |
-| name | string | public | 2–80 |
-| photo | `{ mediaId, alt }` \| null | public | |
-| bio | string | public | 0–2000 |
-| languages | string[] | public | 1–10 ISO 639-1, unique |
-| yearsExperience | integer | public | 0–60 |
-| destinationIds | uuid[] | public | 0–50 |
-| availability | `available` \| `limited` \| `unavailable` | public | |
-| availabilityNote | string | public | 0–200 |
-| licenceNumber | string \| null | **admin only** | 3–40 |
-| contact | `{ phone?, email? }` | **admin only** | E.164, email |
+| Field                 | Type                                      | Visibility     | Validation             |
+| --------------------- | ----------------------------------------- | -------------- | ---------------------- |
+| slug, status, version |                                           |                | shared rules           |
+| name                  | string                                    | public         | 2–80                   |
+| photo                 | `{ mediaId, alt }` \| null                | public         |                        |
+| bio                   | string                                    | public         | 0–2000                 |
+| languages             | string[]                                  | public         | 1–10 ISO 639-1, unique |
+| yearsExperience       | integer                                   | public         | 0–60                   |
+| destinationIds        | uuid[]                                    | public         | 0–50                   |
+| availability          | `available` \| `limited` \| `unavailable` | public         |                        |
+| availabilityNote      | string                                    | public         | 0–200                  |
+| licenceNumber         | string \| null                            | **admin only** | 3–40                   |
+| contact               | `{ phone?, email? }`                      | **admin only** | E.164, email           |
 
 Licence documents are not stored by the frontend. Public responses never
 contain `licenceNumber` or `contact`; the public schema leaves them out, so
@@ -604,31 +603,31 @@ the mock and the HTTP client both drop them.
 
 ### Package
 
-| Field | Type | Validation |
-|---|---|---|
-| slug, status, version | | shared rules |
-| title | string | 5–120 |
-| destinationId | uuid → Destination | required |
-| routeId | uuid → Route | required; same destination |
-| guideIds | uuid[] → Guide | 0–5; the first is the lead guide *(your decision: several guides)* |
-| durationDays | integer | 1–60, at least the route's days |
-| pricePerPerson | Money | amount 1–100 000 000 minor units |
-| groupSize | `{ min, max }` | 1 ≤ min ≤ max ≤ 30 |
-| included, notIncluded | string[] | 0–30 items, each 2–200 |
-| cancellationPolicy | rich text | 0–3000 |
-| coverImage | `{ mediaId, alt }` \| null | falls back to the destination's |
-| seo | as Destination | |
+| Field                 | Type                       | Validation                                                         |
+| --------------------- | -------------------------- | ------------------------------------------------------------------ |
+| slug, status, version |                            | shared rules                                                       |
+| title                 | string                     | 5–120                                                              |
+| destinationId         | uuid → Destination         | required                                                           |
+| routeId               | uuid → Route               | required; same destination                                         |
+| guideIds              | uuid[] → Guide             | 0–5; the first is the lead guide _(your decision: several guides)_ |
+| durationDays          | integer                    | 1–60, at least the route's days                                    |
+| pricePerPerson        | Money                      | amount 1–100 000 000 minor units                                   |
+| groupSize             | `{ min, max }`             | 1 ≤ min ≤ max ≤ 30                                                 |
+| included, notIncluded | string[]                   | 0–30 items, each 2–200                                             |
+| cancellationPolicy    | rich text                  | 0–3000                                                             |
+| coverImage            | `{ mediaId, alt }` \| null | falls back to the destination's                                    |
+| seo                   | as Destination             |                                                                    |
 
 **Departure** (availability), a child of Package:
 
-| Field | Type | Validation |
-|---|---|---|
-| id, version | | |
-| packageId | uuid | |
-| startDate | `YYYY-MM-DD` | after today (Nepal time) when created |
-| seatsTotal | integer | 1 to the package's `groupSize.max` |
-| seatsHeld, seatsBooked, seatsLeft | integer | read only |
-| status | `open` \| `closed` \| `cancelled` | admin view |
+| Field                             | Type                              | Validation                            |
+| --------------------------------- | --------------------------------- | ------------------------------------- |
+| id, version                       |                                   |                                       |
+| packageId                         | uuid                              |                                       |
+| startDate                         | `YYYY-MM-DD`                      | after today (Nepal time) when created |
+| seatsTotal                        | integer                           | 1 to the package's `groupSize.max`    |
+| seatsHeld, seatsBooked, seatsLeft | integer                           | read only                             |
+| status                            | `open` \| `closed` \| `cancelled` | admin view                            |
 
 Public departures show `status` as `open`, `sold_out` (closed or no seats
 left) or `cancelled`, as the site does today. A departure with bookings
@@ -637,118 +636,118 @@ which bookings need a refund.
 
 ### Media
 
-| Field | Type | Validation |
-|---|---|---|
-| id | uuid | |
-| filename | string | sanitized, ≤ 120 |
-| mimeType | `image/jpeg` \| `image/png` \| `image/webp` \| `image/avif` | no SVG, GIF or PDF |
-| bytes | integer | ≤ 10 MB |
-| width, height | integer | 400–8000 px each, ≤ 40 megapixels |
-| url | string | on `MEDIA_HOST` |
-| blurDataUrl | string | ≤ 1 KB, made by the backend |
-| defaultAlt | string | 0–200; each use sets its own alt |
-| credit | `{ author, license, licenseUrl?, sourceUrl? }` \| null | https URLs |
-| usedBy | `{ type, id, title }[]` | read only: where the image is used |
+| Field         | Type                                                        | Validation                         |
+| ------------- | ----------------------------------------------------------- | ---------------------------------- |
+| id            | uuid                                                        |                                    |
+| filename      | string                                                      | sanitized, ≤ 120                   |
+| mimeType      | `image/jpeg` \| `image/png` \| `image/webp` \| `image/avif` | no SVG, GIF or PDF                 |
+| bytes         | integer                                                     | ≤ 10 MB                            |
+| width, height | integer                                                     | 400–8000 px each, ≤ 40 megapixels  |
+| url           | string                                                      | on `MEDIA_HOST`                    |
+| blurDataUrl   | string                                                      | ≤ 1 KB, made by the backend        |
+| defaultAlt    | string                                                      | 0–200; each use sets its own alt   |
+| credit        | `{ author, license, licenseUrl?, sourceUrl? }` \| null      | https URLs                         |
+| usedBy        | `{ type, id, title }[]`                                     | read only: where the image is used |
 
 Media in use cannot be deleted (409 `in_use`).
 
 ### SiteSettings (singleton)
 
-| Field | Type | Validation |
-|---|---|---|
-| version | integer | |
-| siteName | string | 2–60 |
-| tagline | string | 0–120 |
-| logo | `{ mediaId, alt }` \| null | |
-| defaultSeo | `{ title, description, ogImageId? }` | title 2–60, description 50–160 |
-| contact | `{ email?, phone?, whatsapp?, address?, hours? }` | email ≤ 254; phones E.164; empty hides |
-| social | `{ facebook?, instagram?, youtube?, tiktok?, x?, tripadvisor? }` | https URLs |
-| navLinks | `{ label, href }[]` | 0–8; label 2–30; safe URL |
-| footerLinks | `{ label, href }[]` | 0–12; safe URL |
-| footerAbout | string | 0–300 |
-| emergencyNumbers | `{ label, number }[]` | 0–6; digits, 2–15 |
-| regions | Region[] | 1–20 |
-| notice | string \| null | 0–200, site-wide banner |
+| Field            | Type                                                             | Validation                             |
+| ---------------- | ---------------------------------------------------------------- | -------------------------------------- |
+| version          | integer                                                          |                                        |
+| siteName         | string                                                           | 2–60                                   |
+| tagline          | string                                                           | 0–120                                  |
+| logo             | `{ mediaId, alt }` \| null                                       |                                        |
+| defaultSeo       | `{ title, description, ogImageId? }`                             | title 2–60, description 50–160         |
+| contact          | `{ email?, phone?, whatsapp?, address?, hours? }`                | email ≤ 254; phones E.164; empty hides |
+| social           | `{ facebook?, instagram?, youtube?, tiktok?, x?, tripadvisor? }` | https URLs                             |
+| navLinks         | `{ label, href }[]`                                              | 0–8; label 2–30; safe URL              |
+| footerLinks      | `{ label, href }[]`                                              | 0–12; safe URL                         |
+| footerAbout      | string                                                           | 0–300                                  |
+| emergencyNumbers | `{ label, number }[]`                                            | 0–6; digits, 2–15                      |
+| regions          | Region[]                                                         | 1–20                                   |
+| notice           | string \| null                                                   | 0–200, site-wide banner                |
 
 Saving publishes at once and writes the audit log.
 
 ### HomepageSection (fixed set)
 
-The homepage has one section of each type below *(your decision: not a page
-builder)*. The admin can edit, reorder and show or hide each one; it cannot
+The homepage has one section of each type below _(your decision: not a page
+builder)_. The admin can edit, reorder and show or hide each one; it cannot
 add or delete sections.
 
-| Field | Type | Validation |
-|---|---|---|
-| type | see below | unique |
-| position | integer | 0–20; the hero is always first |
-| visible | boolean | the hero cannot be hidden |
-| data | depends on `type` | Zod discriminated union |
-| version, updatedAt, updatedBy | | |
+| Field                         | Type              | Validation                     |
+| ----------------------------- | ----------------- | ------------------------------ |
+| type                          | see below         | unique                         |
+| position                      | integer           | 0–20; the hero is always first |
+| visible                       | boolean           | the hero cannot be hidden      |
+| data                          | depends on `type` | Zod discriminated union        |
+| version, updatedAt, updatedBy |                   |                                |
 
-| type | data |
-|---|---|
-| `hero` | eyebrow ≤ 40, title 5–80, lead ≤ 200, image `{ mediaId, alt }`, searchPlaceholder ≤ 60, popularSearches ≤ 6 × `{ label ≤ 30, href internal }` |
-| `nextDepartures` | title, lead, limit 1–12 |
-| `valueProps` | title, items 1–6 × `{ title ≤ 60, body ≤ 300 }` |
-| `popularDestinations` | title, lead, destinationIds 0–12 (empty: by popularity) |
-| `regions` | title, lead |
-| `howItWorks` | title, steps 2–6 × `{ title, body }` |
-| `guidesCta` | title, body, points ≤ 5, ctaLabel |
-| `testimonials` | title, testimonialIds 0–12 (empty: latest) |
-| `faq` | title, faqIds 0–20 (empty: general FAQs) |
+| type                  | data                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hero`                | eyebrow ≤ 40, title 5–80, lead ≤ 200, image `{ mediaId, alt }`, searchPlaceholder ≤ 60, popularSearches ≤ 6 × `{ label ≤ 30, href internal }` |
+| `nextDepartures`      | title, lead, limit 1–12                                                                                                                       |
+| `valueProps`          | title, items 1–6 × `{ title ≤ 60, body ≤ 300 }`                                                                                               |
+| `popularDestinations` | title, lead, destinationIds 0–12 (empty: by popularity)                                                                                       |
+| `regions`             | title, lead                                                                                                                                   |
+| `howItWorks`          | title, steps 2–6 × `{ title, body }`                                                                                                          |
+| `guidesCta`           | title, body, points ≤ 5, ctaLabel                                                                                                             |
+| `testimonials`        | title, testimonialIds 0–12 (empty: latest)                                                                                                    |
+| `faq`                 | title, faqIds 0–20 (empty: general FAQs)                                                                                                      |
 
 ### Page
 
-| Field | Type | Validation |
-|---|---|---|
-| slug, status, version | | shared rules plus reserved slugs |
-| title | string | 2–120 |
-| summary | string | 0–300 |
-| body | rich text | 1–20 000 |
-| seo | as Destination | |
+| Field                 | Type           | Validation                       |
+| --------------------- | -------------- | -------------------------------- |
+| slug, status, version |                | shared rules plus reserved slugs |
+| title                 | string         | 2–120                            |
+| summary               | string         | 0–300                            |
+| body                  | rich text      | 1–20 000                         |
+| seo                   | as Destination |                                  |
 
 ### FAQ
 
-| Field | Type | Validation |
-|---|---|---|
-| id, status, version | | |
-| question | string | 5–200 |
-| answer | rich text | 5–3000 |
-| scope | `{ type: 'general' }` \| `{ type: 'destination', destinationId }` \| `{ type: 'package', packageId }` | target must exist |
-| category | `booking` \| `payment` \| `trekking` \| `safety` \| `other` | |
-| position | integer | 0–999 |
+| Field               | Type                                                                                                  | Validation        |
+| ------------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
+| id, status, version |                                                                                                       |                   |
+| question            | string                                                                                                | 5–200             |
+| answer              | rich text                                                                                             | 5–3000            |
+| scope               | `{ type: 'general' }` \| `{ type: 'destination', destinationId }` \| `{ type: 'package', packageId }` | target must exist |
+| category            | `booking` \| `payment` \| `trekking` \| `safety` \| `other`                                           |                   |
+| position            | integer                                                                                               | 0–999             |
 
 ### Testimonial
 
-| Field | Type | Validation |
-|---|---|---|
-| id, status, version | | |
-| authorName | string | 2–60 (first name and initial is enough) |
-| authorCountry | string | ISO 3166-1 alpha-2 |
-| quote | string | 20–1000 |
-| rating | integer \| null | 1–5 |
-| tripMonth | `YYYY-MM` | not in the future |
-| destinationId, packageId | uuid \| null | |
-| photo | `{ mediaId, alt }` \| null | |
-| consent | `{ givenAt, method: 'email' \| 'form' \| 'written' }` | **required to publish** |
+| Field                    | Type                                                  | Validation                              |
+| ------------------------ | ----------------------------------------------------- | --------------------------------------- |
+| id, status, version      |                                                       |                                         |
+| authorName               | string                                                | 2–60 (first name and initial is enough) |
+| authorCountry            | string                                                | ISO 3166-1 alpha-2                      |
+| quote                    | string                                                | 20–1000                                 |
+| rating                   | integer \| null                                       | 1–5                                     |
+| tripMonth                | `YYYY-MM`                                             | not in the future                       |
+| destinationId, packageId | uuid \| null                                          |                                         |
+| photo                    | `{ mediaId, alt }` \| null                            |                                         |
+| consent                  | `{ givenAt, method: 'email' \| 'form' \| 'written' }` | **required to publish**                 |
 
 Testimonials come from real travellers with recorded consent. There is no
 "generate" or "sample" option.
 
 ### Visitor
 
-| Field | Type | Validation |
-|---|---|---|
-| id | uuid | |
-| email | string | ≤ 254, stored lowercase, unique |
-| fullName | string | 2–80 |
-| phone | string | E.164 (country code picker + number) |
-| country | string | ISO 3166-1 alpha-2 |
-| termsAcceptedAt, termsVersion | datetime, string | set at signup |
-| emailVerifiedAt | datetime \| null | must be set to log in |
-| status | `active` \| `disabled` | |
-| createdAt, lastLoginAt | datetime | |
+| Field                         | Type                   | Validation                           |
+| ----------------------------- | ---------------------- | ------------------------------------ |
+| id                            | uuid                   |                                      |
+| email                         | string                 | ≤ 254, stored lowercase, unique      |
+| fullName                      | string                 | 2–80                                 |
+| phone                         | string                 | E.164 (country code picker + number) |
+| country                       | string                 | ISO 3166-1 alpha-2                   |
+| termsAcceptedAt, termsVersion | datetime, string       | set at signup                        |
+| emailVerifiedAt               | datetime \| null       | must be set to log in                |
+| status                        | `active` \| `disabled` |                                      |
+| createdAt, lastLoginAt        | datetime               |                                      |
 
 Password (backend only, never in a response): 12–128 characters, paste and
 password managers allowed, checked against breached passwords, hashed with
@@ -770,67 +769,67 @@ price.
 
 ### Booking
 
-| Field | Type | Validation |
-|---|---|---|
-| id | uuid | |
-| bookingNumber | string | `HST-` + 6 of `A-HJ-NP-Z2-9` (Q8) |
-| visitorId | uuid | from the session, never from the body |
-| quoteId | uuid | the quote it was made from |
-| packageId, departureId | uuid | |
-| snapshot | `{ packageSlug, packageTitle, departureDate, pricePerPerson }` | read only |
-| people | integer | the package's group size rules and seats left |
-| leadTraveller | `{ fullName, email, phone, country }` | prefilled from the account |
-| note | string | 0–1000; "no passport or card numbers" |
-| total, amountPaid | Money | read only, server worked out |
-| status | `pending_payment` \| `pending_confirmation` \| `confirmed` \| `cancellation_requested` \| `cancelled` \| `declined` \| `expired` | |
-| holdExpiresAt | datetime \| null | |
-| cancellationRequest | `{ reason, requestedAt }` \| null | reason 0–500 |
-| createdAt, updatedAt, version | | |
+| Field                         | Type                                                                                                                             | Validation                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| id                            | uuid                                                                                                                             |                                               |
+| bookingNumber                 | string                                                                                                                           | `HST-` + 6 of `A-HJ-NP-Z2-9` (Q8)             |
+| visitorId                     | uuid                                                                                                                             | from the session, never from the body         |
+| quoteId                       | uuid                                                                                                                             | the quote it was made from                    |
+| packageId, departureId        | uuid                                                                                                                             |                                               |
+| snapshot                      | `{ packageSlug, packageTitle, departureDate, pricePerPerson }`                                                                   | read only                                     |
+| people                        | integer                                                                                                                          | the package's group size rules and seats left |
+| leadTraveller                 | `{ fullName, email, phone, country }`                                                                                            | prefilled from the account                    |
+| note                          | string                                                                                                                           | 0–1000; "no passport or card numbers"         |
+| total, amountPaid             | Money                                                                                                                            | read only, server worked out                  |
+| status                        | `pending_payment` \| `pending_confirmation` \| `confirmed` \| `cancellation_requested` \| `cancelled` \| `declined` \| `expired` |                                               |
+| holdExpiresAt                 | datetime \| null                                                                                                                 |                                               |
+| cancellationRequest           | `{ reason, requestedAt }` \| null                                                                                                | reason 0–500                                  |
+| createdAt, updatedAt, version |                                                                                                                                  |                                               |
 
 Only one traveller's details are collected (the lead); other travellers are
-a count *(collect only what is needed)*.
+a count _(collect only what is needed)_.
 
 Status changes:
 
-| From | To | Who |
-|---|---|---|
-| pending_payment | pending_confirmation | backend, after verified payment |
-| pending_payment | expired | backend, when the hold lapses |
-| pending_payment | cancelled | visitor |
-| pending_confirmation | confirmed / declined | admin (declined → refund) |
-| confirmed | cancellation_requested | visitor |
-| cancellation_requested | cancelled / confirmed | admin |
-| confirmed | cancelled | admin (re-auth) |
+| From                   | To                     | Who                             |
+| ---------------------- | ---------------------- | ------------------------------- |
+| pending_payment        | pending_confirmation   | backend, after verified payment |
+| pending_payment        | expired                | backend, when the hold lapses   |
+| pending_payment        | cancelled              | visitor                         |
+| pending_confirmation   | confirmed / declined   | admin (declined → refund)       |
+| confirmed              | cancellation_requested | visitor                         |
+| cancellation_requested | cancelled / confirmed  | admin                           |
+| confirmed              | cancelled              | admin (re-auth)                 |
 
 ### Payment
 
-| Field | Type | Validation |
-|---|---|---|
-| id | uuid | |
-| bookingId | uuid | |
-| provider | string | adapter name; `mock` for now (Q1) |
-| providerReference | string \| null | |
-| amount | Money | equals the booking total |
-| status | `initiated` \| `pending` \| `succeeded` \| `failed` \| `cancelled` \| `refunded` | |
-| failureCode | string \| null | |
-| createdAt, verifiedAt | datetime | |
+| Field                 | Type                                                                             | Validation                        |
+| --------------------- | -------------------------------------------------------------------------------- | --------------------------------- |
+| id                    | uuid                                                                             |                                   |
+| bookingId             | uuid                                                                             |                                   |
+| provider              | string                                                                           | adapter name; `mock` for now (Q1) |
+| providerReference     | string \| null                                                                   |                                   |
+| amount                | Money                                                                            | equals the booking total          |
+| status                | `initiated` \| `pending` \| `succeeded` \| `failed` \| `cancelled` \| `refunded` |                                   |
+| failureCode           | string \| null                                                                   |                                   |
+| createdAt, verifiedAt | datetime                                                                         |                                   |
 
 Read only in the admin panel. Refunds happen in the provider's dashboard
 until a provider is chosen. No card data reaches our site.
 
 ### AuditLog (append only)
 
-| Field | Type | Notes |
-|---|---|---|
-| id, at | | |
-| actor | `{ type: 'admin' \| 'visitor' \| 'system', id }` | |
-| action | string | e.g. `admin.login.failure`, `destination.publish`, `booking.status` |
-| entityType, entityId | string \| null | |
-| changes | `{ path, from, to }[]` | secrets and personal data redacted |
-| ipPrefix | string | IPv4 /24 or IPv6 /48 |
-| userAgent | string | ≤ 200 |
-| requestId | string | |
-| outcome | `success` \| `failure` | |
+| Field                | Type                                             | Notes                                                               |
+| -------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| id, at               |                                                  |                                                                     |
+| actor                | `{ type: 'admin' \| 'visitor' \| 'system', id }` |                                                                     |
+| action               | string                                           | e.g. `admin.login.failure`, `destination.publish`, `booking.status` |
+| entityType, entityId | string \| null                                   |                                                                     |
+| changes              | `{ path, from, to }[]`                           | secrets and personal data redacted                                  |
+| ipPrefix             | string                                           | IPv4 /24 or IPv6 /48                                                |
+| userAgent            | string                                           | ≤ 200                                                               |
+| requestId            | string                                           |                                                                     |
+| outcome              | `success` \| `failure`                           |                                                                     |
 
 Logged: every admin login, MFA and re-auth attempt, every create, update,
 publish, unpublish, archive and delete, booking status changes, visitor
@@ -840,14 +839,14 @@ disable. Kept one year (Q7). Read only.
 
 Full detail in [`docs/api/openapi.yaml`](../api/openapi.yaml).
 
-| Area | Base | Auth |
-|---|---|---|
-| Visitor auth | `/api/v1/auth/*` | none, or visitor Bearer |
-| Admin auth | `/api/v1/admin/auth/*` | none, pending-MFA token, or admin Bearer |
-| Admin CRUD | `/api/v1/admin/*` | admin Bearer (audience `admin`) |
-| Public content | `/api/v1/public/*` | none; published only |
-| Bookings | `/api/v1/bookings` | visitor Bearer |
-| Payments | `/api/v1/payments` | visitor Bearer; webhooks are provider-signed |
+| Area           | Base                   | Auth                                         |
+| -------------- | ---------------------- | -------------------------------------------- |
+| Visitor auth   | `/api/v1/auth/*`       | none, or visitor Bearer                      |
+| Admin auth     | `/api/v1/admin/auth/*` | none, pending-MFA token, or admin Bearer     |
+| Admin CRUD     | `/api/v1/admin/*`      | admin Bearer (audience `admin`)              |
+| Public content | `/api/v1/public/*`     | none; published only                         |
+| Bookings       | `/api/v1/bookings`     | visitor Bearer                               |
+| Payments       | `/api/v1/payments`     | visitor Bearer; webhooks are provider-signed |
 
 Every call except provider webhooks also needs `X-BFF-Key`.
 
@@ -871,66 +870,67 @@ Every call except provider webhooks also needs `X-BFF-Key`.
 All under `/api/v1`. **Re-auth** means password or TOTP entered again in the
 last 5 minutes (`POST /admin/auth/reauth`).
 
-| Screen | Action | Endpoint |
-|---|---|---|
-| `/admin/login` | Password | `POST /admin/auth/login` |
-| `/admin/login/verify` | TOTP or recovery code | `POST /admin/auth/mfa/verify` |
-| `/admin/login/enrol` | Get QR and key / confirm code | `POST /admin/auth/mfa/enrol`, `POST /admin/auth/mfa/enrol/confirm` |
-| Every admin page | Signed-in admin | `GET /admin/auth/me` |
-| Account menu | Log out | `POST /admin/auth/logout` |
-| (any) | Refresh | `POST /admin/auth/refresh` |
-| Re-auth dialog | Password or TOTP | `POST /admin/auth/reauth` |
-| Dashboard | Awaiting action, recent bookings, drafts | `GET /admin/dashboard` |
-| Destinations list | Search, filter region/difficulty/status, sort, page | `GET /admin/destinations` |
-| Destination new | Save draft | `POST /admin/destinations` |
-| Destination edit | Load / save | `GET`, `PATCH /admin/destinations/{id}` |
-| | Publish / unpublish | `POST /admin/destinations/{id}/publish`, `/unpublish` |
-| | Archive | `POST /admin/destinations/{id}/archive` |
-| | Delete (never published, nothing depends on it; re-auth) | `DELETE /admin/destinations/{id}` |
-| | Preview | `GET /admin/destinations/{id}` shown at `/admin/preview/destination/{id}` |
-| | Pick or upload a photo (inside the image picker) | `GET /admin/media`, `POST /admin/media/upload` → `POST /admin/media` |
-| Routes | Same set as destinations | `/admin/routes…` |
-| Guides | Same set | `/admin/guides…` |
-| Packages | Same set | `/admin/packages…` |
-| Package departures | List / add | `GET`, `POST /admin/packages/{id}/departures` |
-| | Edit seats, close, cancel | `PATCH /admin/departures/{id}` |
-| | Delete (no bookings) | `DELETE /admin/departures/{id}` |
-| Bookings | List, search, filter | `GET /admin/bookings` |
-| Booking detail | Load | `GET /admin/bookings/{id}` |
-| | Change status (allowed moves only; cancel needs re-auth) | `POST /admin/bookings/{id}/status` |
-| Payments | List / detail (read only) | `GET /admin/payments`, `GET /admin/payments/{id}` |
-| Visitors | List / detail (minimal data) | `GET /admin/visitors`, `GET /admin/visitors/{id}` |
-| | Disable / enable (re-auth) | `POST /admin/visitors/{id}/disable`, `/enable` |
-| Homepage | Load sections | `GET /admin/homepage` |
-| | Edit section | `PATCH /admin/homepage/sections/{type}` |
-| | Reorder, show / hide | `PUT /admin/homepage/order` |
-| Pages, FAQs, Testimonials | Same set as destinations | `/admin/pages…`, `/admin/faqs…`, `/admin/testimonials…` |
-| FAQs | Reorder | `PUT /admin/faqs/order` |
-| Media library | List, search, filter unused | `GET /admin/media` |
-| | Upload | `POST /admin/media` (via the upload Route Handler) |
-| | Edit default alt, credit | `PATCH /admin/media/{id}` |
-| | Delete (unused only, re-auth) | `DELETE /admin/media/{id}` |
-| Site settings | Load / save | `GET`, `PUT /admin/site-settings` |
-| Audit log | List, filter / one entry | `GET /admin/audit-logs`, `GET /admin/audit-logs/{id}` |
-| My security | Change password (re-auth) | `POST /admin/auth/password` |
-| | New recovery codes (re-auth) | `POST /admin/auth/mfa/recovery-codes` |
-| | Sessions / revoke | `GET /admin/auth/sessions`, `DELETE /admin/auth/sessions/{id}` |
+| Screen                                                   | Action                                                   | Endpoint                                                                  |
+| -------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `/admin/login`                                           | Password                                                 | `POST /admin/auth/login`                                                  |
+| `/admin/login/verify`                                    | TOTP or recovery code                                    | `POST /admin/auth/mfa/verify`                                             |
+| `/admin/login/enrol`                                     | Get QR and key / confirm code                            | `POST /admin/auth/mfa/enrol`, `POST /admin/auth/mfa/enrol/confirm`        |
+| Every admin page                                         | Signed-in admin                                          | `GET /admin/auth/me`                                                      |
+| Account menu                                             | Log out                                                  | `POST /admin/auth/logout`                                                 |
+| (any)                                                    | Refresh                                                  | `POST /admin/auth/refresh`                                                |
+| Re-auth dialog                                           | Password or TOTP                                         | `POST /admin/auth/reauth`                                                 |
+| Dashboard                                                | Awaiting action, recent bookings, drafts                 | `GET /admin/dashboard`                                                    |
+| Destinations list                                        | Search, filter region/difficulty/status, sort, page      | `GET /admin/destinations`                                                 |
+| Destination new                                          | Save draft                                               | `POST /admin/destinations`                                                |
+| Destination edit                                         | Load / save                                              | `GET`, `PATCH /admin/destinations/{id}`                                   |
+|                                                          | Publish / unpublish                                      | `POST /admin/destinations/{id}/publish`, `/unpublish`                     |
+|                                                          | Archive                                                  | `POST /admin/destinations/{id}/archive`                                   |
+|                                                          | Delete (never published, nothing depends on it; re-auth) | `DELETE /admin/destinations/{id}`                                         |
+|                                                          | Preview                                                  | `GET /admin/destinations/{id}` shown at `/admin/preview/destination/{id}` |
+|                                                          | Pick or upload a photo (inside the image picker)         | `GET /admin/media`, `POST /admin/media/upload` → `POST /admin/media`      |
+| Routes                                                   | Same set as destinations                                 | `/admin/routes…`                                                          |
+| Guides                                                   | Same set                                                 | `/admin/guides…`                                                          |
+| Packages                                                 | Same set                                                 | `/admin/packages…`                                                        |
+| Package dates (Dates section of the package edit screen) | List / add                                               | `GET`, `POST /admin/packages/{id}/departures`                             |
+|                                                          | Change day or seats, open or close                       | `PATCH /admin/departures/{id}`                                            |
+|                                                          | Cancel (re-auth; cannot be undone)                       | `PATCH /admin/departures/{id}` with `status: cancelled`                   |
+|                                                          | Delete (no seats booked or held)                         | `DELETE /admin/departures/{id}`                                           |
+| Bookings                                                 | List, search, filter                                     | `GET /admin/bookings`                                                     |
+| Booking detail                                           | Load                                                     | `GET /admin/bookings/{id}`                                                |
+|                                                          | Change status (allowed moves only; cancel needs re-auth) | `POST /admin/bookings/{id}/status`                                        |
+| Payments                                                 | List / detail (read only)                                | `GET /admin/payments`, `GET /admin/payments/{id}`                         |
+| Visitors                                                 | List / detail (minimal data)                             | `GET /admin/visitors`, `GET /admin/visitors/{id}`                         |
+|                                                          | Disable / enable (re-auth)                               | `POST /admin/visitors/{id}/disable`, `/enable`                            |
+| Homepage                                                 | Load sections                                            | `GET /admin/homepage`                                                     |
+|                                                          | Edit section                                             | `PATCH /admin/homepage/sections/{type}`                                   |
+|                                                          | Reorder, show / hide                                     | `PUT /admin/homepage/order`                                               |
+| Pages, FAQs, Testimonials                                | Same set as destinations                                 | `/admin/pages…`, `/admin/faqs…`, `/admin/testimonials…`                   |
+| FAQs                                                     | Reorder                                                  | `PUT /admin/faqs/order`                                                   |
+| Media library                                            | List, search, filter unused                              | `GET /admin/media`                                                        |
+|                                                          | Upload                                                   | `POST /admin/media` (via the upload Route Handler)                        |
+|                                                          | Edit default alt, credit                                 | `PATCH /admin/media/{id}`                                                 |
+|                                                          | Delete (unused only, re-auth)                            | `DELETE /admin/media/{id}`                                                |
+| Site settings                                            | Load / save                                              | `GET`, `PUT /admin/site-settings`                                         |
+| Audit log                                                | List, filter / one entry                                 | `GET /admin/audit-logs`, `GET /admin/audit-logs/{id}`                     |
+| My security                                              | Change password (re-auth)                                | `POST /admin/auth/password`                                               |
+|                                                          | New recovery codes (re-auth)                             | `POST /admin/auth/mfa/recovery-codes`                                     |
+|                                                          | Sessions / revoke                                        | `GET /admin/auth/sessions`, `DELETE /admin/auth/sessions/{id}`            |
 
 ## 10. Threat model
 
-| Threat | Frontend (Next.js) control | Backend control |
-|---|---|---|
-| **Brute force** | Show the backend's 429 with a countdown; CAPTCHA slot when the backend asks; disable submit while a request runs (UX only, not security). | Rate limits per account and per IP; progressive delays keyed on account + IP, so an attacker elsewhere cannot lock the owner out; TOTP tries limited per pending-MFA token; alert email on repeated admin failures. |
-| **Credential stuffing** | Allow paste and password managers. CAPTCHA slot. | Breached-password check; per-IP and per-network limits; CAPTCHA when patterns look automated; TOTP for admins; new-device login email (Q5). |
-| **Account enumeration** | Same message for unknown email and wrong password ("Email or password is incorrect"); signup, resend and forgot-password always end at "check your email". | Same status, body and timing either way (dummy hash for unknown emails). Signup with a known email sends a "you already have an account" email. |
-| **XSS** | React escaping; no `dangerouslySetInnerHTML` except JSON-LD with `<` escaped; rich text rendered from an allowlist on the server without raw HTML; safe-URL check before rendering any link; nonce CSP (§11). Tokens are httpOnly. | Rejects HTML in plain fields, rejects unsafe URLs, validates rich text against the allowlist before storing. |
-| **CSRF** | Every state-changing Server Action checks `Origin` itself (Next.js skips its check when `Origin` is missing); custom Route Handlers check `Origin` and a CSRF token bound to the session; SameSite Lax (visitor) and Strict (admin); no GET changes data except token refresh. | Unreachable from browsers (BFF key, no CORS); Bearer tokens, not cookies. |
-| **Session theft** | `__Host-` httpOnly Secure cookies; short access tokens; tokens never in URLs, props, logs or client state; "log out everywhere"; admin sessions list with revoke. | Tokens stored hashed; rotation at login and on refresh; reuse detection revokes the family; admin 15 min idle and 8 h absolute; revoke all on password change or disable. |
-| **Clickjacking** | CSP `frame-ancestors 'none'` and `X-Frame-Options: DENY`. | `X-Frame-Options: DENY` on API responses. |
-| **Open redirect** | `returnTo` accepts only internal paths (§4 `return-to.ts`); admin `returnTo` only under `/admin`; redirects to payment checkout only to allowlisted hosts. | Never accepts a redirect URL from a client; return URLs come from server config. |
-| **Broken access control** | `requireVisitor()` / `requireSuperadmin()` in every protected layout, page, action and handler; Proxy only redirects; no admin data leaves the server before the guard passes. | Audience and role checked on every endpoint; visitor data scoped to the token's visitor (404 for others' bookings); admin endpoints reject visitor tokens (403). |
-| **Malicious uploads** | Upload only behind `requireSuperadmin()` and a CSRF token; size and type checked before forwarding; no SVG. | Magic-byte check, re-encode (drops scripts, polyglots, EXIF/GPS), pixel limit, random keys, separate cookieless media host, `nosniff`. |
-| **Price tampering** | Forms send package id, departure id, group size and traveller details only; the review shows the server quote. | Prices only from the package at quote time; booking uses the stored quote; payment for the stored total; webhook amount and currency checked; idempotency keys. |
+| Threat                    | Frontend (Next.js) control                                                                                                                                                                                                                                                     | Backend control                                                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Brute force**           | Show the backend's 429 with a countdown; CAPTCHA slot when the backend asks; disable submit while a request runs (UX only, not security).                                                                                                                                      | Rate limits per account and per IP; progressive delays keyed on account + IP, so an attacker elsewhere cannot lock the owner out; TOTP tries limited per pending-MFA token; alert email on repeated admin failures. |
+| **Credential stuffing**   | Allow paste and password managers. CAPTCHA slot.                                                                                                                                                                                                                               | Breached-password check; per-IP and per-network limits; CAPTCHA when patterns look automated; TOTP for admins; new-device login email (Q5).                                                                         |
+| **Account enumeration**   | Same message for unknown email and wrong password ("Email or password is incorrect"); signup, resend and forgot-password always end at "check your email".                                                                                                                     | Same status, body and timing either way (dummy hash for unknown emails). Signup with a known email sends a "you already have an account" email.                                                                     |
+| **XSS**                   | React escaping; no `dangerouslySetInnerHTML` except JSON-LD with `<` escaped; rich text rendered from an allowlist on the server without raw HTML; safe-URL check before rendering any link; nonce CSP (§11). Tokens are httpOnly.                                             | Rejects HTML in plain fields, rejects unsafe URLs, validates rich text against the allowlist before storing.                                                                                                        |
+| **CSRF**                  | Every state-changing Server Action checks `Origin` itself (Next.js skips its check when `Origin` is missing); custom Route Handlers check `Origin` and a CSRF token bound to the session; SameSite Lax (visitor) and Strict (admin); no GET changes data except token refresh. | Unreachable from browsers (BFF key, no CORS); Bearer tokens, not cookies.                                                                                                                                           |
+| **Session theft**         | `__Host-` httpOnly Secure cookies; short access tokens; tokens never in URLs, props, logs or client state; "log out everywhere"; admin sessions list with revoke.                                                                                                              | Tokens stored hashed; rotation at login and on refresh; reuse detection revokes the family; admin 15 min idle and 8 h absolute; revoke all on password change or disable.                                           |
+| **Clickjacking**          | CSP `frame-ancestors 'none'` and `X-Frame-Options: DENY`.                                                                                                                                                                                                                      | `X-Frame-Options: DENY` on API responses.                                                                                                                                                                           |
+| **Open redirect**         | `returnTo` accepts only internal paths (§4 `return-to.ts`); admin `returnTo` only under `/admin`; redirects to payment checkout only to allowlisted hosts.                                                                                                                     | Never accepts a redirect URL from a client; return URLs come from server config.                                                                                                                                    |
+| **Broken access control** | `requireVisitor()` / `requireSuperadmin()` in every protected layout, page, action and handler; Proxy only redirects; no admin data leaves the server before the guard passes.                                                                                                 | Audience and role checked on every endpoint; visitor data scoped to the token's visitor (404 for others' bookings); admin endpoints reject visitor tokens (403).                                                    |
+| **Malicious uploads**     | Upload only behind `requireSuperadmin()` and a CSRF token; size and type checked before forwarding; no SVG.                                                                                                                                                                    | Magic-byte check, re-encode (drops scripts, polyglots, EXIF/GPS), pixel limit, random keys, separate cookieless media host, `nosniff`.                                                                              |
+| **Price tampering**       | Forms send package id, departure id, group size and traveller details only; the review shows the server quote.                                                                                                                                                                 | Prices only from the package at quote time; booking uses the stored quote; payment for the stored total; webhook amount and currency checked; idempotency keys.                                                     |
 
 Reset and verify tokens travel in the URL **fragment** (`#token=`), which
 browsers never send to servers or logs; the page posts the token in a Server
@@ -966,7 +966,7 @@ Options (Q3):
   on routes that are dynamic anyway (`/admin`, `/account`, `/booking`, auth
   pages). Public pages stay static with a CSP that has
   `frame-ancestors 'none'; object-src 'none'; base-uri 'self';
-  form-action 'self'` but allows `'unsafe-inline'` scripts.
+form-action 'self'` but allows `'unsafe-inline'` scripts.
 - **B:** nonce CSP everywhere, all pages dynamic.
 
 The nonce is set in Proxy, which is the one job Proxy does beyond

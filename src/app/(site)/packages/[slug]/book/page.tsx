@@ -7,6 +7,7 @@ import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { getDictionary } from '@/i18n';
 import { getApi, isDemoMode } from '@/lib/api';
 import { formatMoney } from '@/lib/money';
+import { sampleDepartureId } from '@/server/public/booking-bridge';
 
 const t = getDictionary('en');
 
@@ -28,7 +29,10 @@ export default async function BookPage({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const p = await getApi().getPackage(slug);
   if (!p) notFound();
-  const departure = typeof query.departure === 'string' ? query.departure : undefined;
+  const departure = sampleDepartureId(
+    p.departures,
+    typeof query.departure === 'string' ? query.departure : undefined,
+  );
   const f = t.booking.facts;
   const facts: Array<{ icon: IconName; label: string; value: string }> = [
     {

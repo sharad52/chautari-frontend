@@ -19,6 +19,7 @@ import {
   adminRouteSchema,
   adminSessionSchema,
   adminSiteSettingsSchema,
+  adminDepartureSchema,
   adminTestimonialPageSchema,
   adminTestimonialSchema,
   mfaChallengeSchema,
@@ -102,6 +103,30 @@ export function createHttpApi(options: HttpClientOptions): BackendApi {
     routes: crud(http, '/admin/routes', adminRouteSchema, adminRoutePageSchema),
     guides: crud(http, '/admin/guides', adminGuideSchema, adminGuidePageSchema),
     packages: crud(http, '/admin/packages', adminPackageSchema, adminPackagePageSchema),
+    departures: {
+      list: (token, packageId) =>
+        http.call(z.array(adminDepartureSchema), {
+          method: 'GET',
+          path: path`/admin/packages/${packageId}/departures`,
+          token,
+        }),
+      create: (token, packageId, input) =>
+        http.call(adminDepartureSchema, {
+          method: 'POST',
+          path: path`/admin/packages/${packageId}/departures`,
+          token,
+          body: input,
+        }),
+      update: (token, id, input) =>
+        http.call(adminDepartureSchema, {
+          method: 'PATCH',
+          path: path`/admin/departures/${id}`,
+          token,
+          body: input,
+        }),
+      remove: (token, id) =>
+        http.callVoid({ method: 'DELETE', path: path`/admin/departures/${id}`, token }),
+    },
     pages: crud(http, '/admin/pages', adminPageSchema, adminPagePageSchema),
     faqs: crud(http, '/admin/faqs', adminFaqSchema, adminFaqPageSchema),
     testimonials: crud(
@@ -126,6 +151,15 @@ export function createHttpApi(options: HttpClientOptions): BackendApi {
         if (input.defaultAlt) form.set('defaultAlt', input.defaultAlt);
         return http.call(mediaSchema, { method: 'POST', path: '/admin/media', token, form });
       },
+      update: (token, id, input) =>
+        http.call(mediaSchema, {
+          method: 'PATCH',
+          path: path`/admin/media/${id}`,
+          token,
+          body: input,
+        }),
+      remove: (token, id) =>
+        http.callVoid({ method: 'DELETE', path: path`/admin/media/${id}`, token }),
     },
     siteSettings: {
       get: (token) =>

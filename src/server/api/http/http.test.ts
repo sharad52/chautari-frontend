@@ -183,4 +183,39 @@ describe('http BackendApi', () => {
     // The contract's VersionBody: a stale version gives 409.
     expect(calls[1]?.init.body).toBe(JSON.stringify({ version: 3 }));
   });
+
+  it('calls the departure paths of the contract', async () => {
+    const departure = {
+      id,
+      packageId: id,
+      startDate: '2027-04-01',
+      seatsTotal: 8,
+      seatsHeld: 0,
+      seatsBooked: 2,
+      seatsLeft: 6,
+      status: 'open',
+      version: 2,
+    };
+    const { calls, fetchImpl } = fakeFetch(({ init }) =>
+      init.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : json(200, init.method === 'GET' ? [departure] : departure),
+    );
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    expect(await api.admin.departures.list('t', id)).toEqual([departure]);
+    await api.admin.departures.create('t', id, { startDate: '2027-04-01', seatsTotal: 8 });
+    await api.admin.departures.update('t', id, {
+      startDate: '2027-04-01',
+      seatsTotal: 8,
+      status: 'closed',
+      version: 2,
+    });
+    await api.admin.departures.remove('t', id);
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
+      `GET ${baseUrl}/admin/packages/${id}/departures`,
+      `POST ${baseUrl}/admin/packages/${id}/departures`,
+      `PATCH ${baseUrl}/admin/departures/${id}`,
+      `DELETE ${baseUrl}/admin/departures/${id}`,
+    ]);
+  });
 });

@@ -14,36 +14,37 @@ import { PriceTag } from '@/components/packages/PriceTag';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
+import { RichText } from '@/components/content/RichText';
 import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { destinationPhoto } from '@/content/photos';
 import { getDictionary } from '@/i18n';
-import { getApi } from '@/lib/api';
 import { departureBlockReason } from '@/lib/booking-rules';
 import { formatDate, todayInNepal } from '@/lib/dates';
 import { env } from '@/lib/env';
 import { formatNumber } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
+import { getPublicPackage, publishedPackageSlugs } from '@/server/public/packages';
 
 const t = getDictionary('en');
 
 // Departure states depend on today's date in Nepal: rebuild at most hourly.
+// Admin changes revalidate the page at once (src/server/admin/packages.ts, departures.ts).
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const slugs = await getApi().listPackageSlugs();
-  return slugs.map((slug) => ({ slug }));
+  return (await publishedPackageSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<'/packages/[slug]'>): Promise<Metadata> {
-  const { slug } = await params;
-  const p = await getApi().getPackage(slug);
+  const p = await getPublicPackage((await params).slug);
   if (!p) return { title: t.notFound.metaTitle };
   return {
-    title: p.title,
-    description: `${p.durationDays} days, ${formatMoney(p.pricePerPerson)} per person, with ${p.agency.name}. ${p.destination.summary}`,
+    title: p.seo.title ?? p.title,
+    description:
+      p.seo.description ??
+      t.package.metaDescription(p.durationDays, formatMoney(p.pricePerPerson), p.destination.name),
     alternates: { canonical: `/packages/${p.slug}` },
   };
 }
@@ -52,8 +53,7 @@ const linkClass =
   'inline-flex min-h-11 items-center rounded-control font-semibold text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
 export default async function PackagePage({ params }: PageProps<'/packages/[slug]'>) {
-  const { slug } = await params;
-  const p = await getApi().getPackage(slug);
+  const p = await getPublicPackage((await params).slug);
   if (!p) notFound();
 
   const l = t.package;
@@ -66,20 +66,25 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
     { id: 'included', label: l.sections.included },
     { id: 'dates', label: l.sections.dates },
     { id: 'route', label: l.sections.route },
-    { id: 'agency', label: l.sections.agency },
+    { id: 'policy', label: l.sections.policy },
   ];
   const facts: Fact[] = [
     { icon: 'clock', label: l.facts.duration, value: t.units.days(p.durationDays, p.durationDays) },
     {
       icon: 'user',
-      label: l.facts.guide,
-      value: p.guide ? (
-        <Link href={`/guides/${p.guide.slug}`} className={`${linkClass} -my-2.5`}>
-          {p.guide.name}
-        </Link>
-      ) : (
-        t.destination.packages.noGuide
-      ),
+      label: p.guides.length > 1 ? l.facts.guides : l.facts.guide,
+      value:
+        p.guides.length > 0 ? (
+          <span className="flex flex-wrap gap-x-3">
+            {p.guides.map((g) => (
+              <Link key={g.slug} href={`/guides/${g.slug}`} className={`${linkClass} -my-2.5`}>
+                {g.name}
+              </Link>
+            ))}
+          </span>
+        ) : (
+          t.destination.packages.noGuide
+        ),
     },
     {
       icon: 'calendar',
@@ -122,7 +127,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
     // The booking bar at the end stays in view on phones and tablets; desktop has the side card.
     <div className="flex flex-col">
       <PhotoHeader
-        photo={destinationPhoto(trek.slug)}
+        photo={p.photo}
         t={t}
         breadcrumbs={
           <Breadcrumbs
@@ -148,13 +153,7 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
             {t.destination.startEnd(trek.startPoint, trek.endPoint)}
           </span>
         </p>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-stone-100 md:max-w-md lg:max-w-2xl">
-          <span>
-            {l.by} <span className="font-semibold text-stone-50">{p.agency.name}</span>,{' '}
-            {p.agency.basedIn}
-          </span>
-          {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
-        </p>
+        {p.isSample ? <SampleDataBadge label={t.badges.sampleData} className="mt-3" /> : null}
       </PhotoHeader>
 
       <FactsPanel label={l.facts.label} facts={facts} className="sm:grid-cols-3" />
@@ -224,13 +223,13 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
             </p>
           </section>
 
-          <section id="agency" aria-labelledby="agency-title" className="scroll-mt-14">
-            <SectionHeader id="agency-title" title={l.agencyTitle} />
-            <p className="mt-4 text-lg font-semibold">
-              {p.agency.name}, {p.agency.basedIn}
-            </p>
-            <p className="mt-2 max-w-prose text-lg leading-relaxed">{p.agency.about}</p>
-            <p className="mt-2 text-stone-700">{p.agency.contactNote}</p>
+          <section id="policy" aria-labelledby="policy-title" className="scroll-mt-14">
+            <SectionHeader id="policy-title" title={l.policyTitle} />
+            {p.cancellationPolicy ? (
+              <RichText text={p.cancellationPolicy} className="mt-4 max-w-prose" />
+            ) : (
+              <p className="mt-4 max-w-prose text-stone-700">{l.noPolicy}</p>
+            )}
           </section>
         </div>
 

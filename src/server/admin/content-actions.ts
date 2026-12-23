@@ -115,7 +115,11 @@ export function saveErrorState<V, A extends { id: string; version: number }>(
           ? m.slugTaken
           : f.code === 'unpublished_dependency'
             ? dependencyMessage(f.path, m)
-            : f.message;
+            : f.code === 'not_found'
+              ? m.fieldNotFound
+              : f.code === 'mismatch'
+                ? m.fieldMismatch
+                : f.message;
       fieldErrors[f.path || 'form'] ??= message;
     }
     return { status: 'invalid', values, fieldErrors };
