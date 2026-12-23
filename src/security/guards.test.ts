@@ -240,3 +240,14 @@ describe('server-only modules', () => {
     expect(bad.map(rel)).toEqual([]);
   });
 });
+
+describe('.env.example', () => {
+  it('holds no account, password, secret or key values (they go in .env.local only)', () => {
+    const filled = read(join(ROOT, '.env.example'))
+      .split('\n')
+      .filter((line) =>
+        /^[A-Z_]*(EMAIL|PASSWORD|SECRET|KEY|TOKEN|FIXED_CODE)[A-Z_]*=\S/.test(line),
+      );
+    expect(filled).toEqual([]);
+  });
+});
