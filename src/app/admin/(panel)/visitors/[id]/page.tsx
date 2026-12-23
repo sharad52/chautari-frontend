@@ -11,17 +11,21 @@ import { Icon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import { countryName } from '@/lib/countries';
 import { formatTimestamp } from '@/lib/dates';
+import { uuidSchema } from '@/lib/schemas';
 import { loadVisitorDetail, type VisitorDetail } from '@/server/admin/sales';
 import { requireSuperadmin } from '@/server/session/admin';
 
 const l = getDictionary('en').admin.visitors;
 const dl = l.detail;
 
-async function load(id: string): Promise<{ ok: true; v: VisitorDetail } | { ok: false }> {
-  const { accessToken } = await requireSuperadmin(`/admin/visitors/${encodeURIComponent(id)}`);
+async function load(rawId: string): Promise<{ ok: true; v: VisitorDetail } | { ok: false }> {
+  const { accessToken } = await requireSuperadmin(`/admin/visitors/${encodeURIComponent(rawId)}`);
+  // Route params are input too: only an id goes to the backend.
+  const id = uuidSchema.safeParse(rawId);
+  if (!id.success) notFound();
   let v: VisitorDetail | null;
   try {
-    v = await loadVisitorDetail(accessToken, id);
+    v = await loadVisitorDetail(accessToken, id.data);
   } catch {
     return { ok: false };
   }

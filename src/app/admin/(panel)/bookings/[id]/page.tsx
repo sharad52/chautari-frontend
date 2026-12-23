@@ -12,6 +12,7 @@ import { getDictionary } from '@/i18n';
 import { countryName } from '@/lib/countries';
 import { formatDate, formatTime, formatTimestamp } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { uuidSchema } from '@/lib/schemas';
 import { loadBookingDetail, type BookingDetail } from '@/server/admin/bookings';
 import { requireSuperadmin } from '@/server/session/admin';
 
@@ -19,11 +20,14 @@ const t = getDictionary('en');
 const l = t.admin.bookings;
 const dl = l.detail;
 
-async function load(id: string): Promise<{ ok: true; b: BookingDetail } | { ok: false }> {
-  const { accessToken } = await requireSuperadmin(`/admin/bookings/${encodeURIComponent(id)}`);
+async function load(rawId: string): Promise<{ ok: true; b: BookingDetail } | { ok: false }> {
+  const { accessToken } = await requireSuperadmin(`/admin/bookings/${encodeURIComponent(rawId)}`);
+  // Route params are input too: only an id goes to the backend.
+  const id = uuidSchema.safeParse(rawId);
+  if (!id.success) notFound();
   let b: BookingDetail | null;
   try {
-    b = await loadBookingDetail(accessToken, id);
+    b = await loadBookingDetail(accessToken, id.data);
   } catch {
     return { ok: false };
   }

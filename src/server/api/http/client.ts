@@ -13,6 +13,12 @@ export interface HttpClientOptions {
   bffKey: string;
   fetchImpl?: FetchImpl;
   timeoutMs?: number;
+  /**
+   * Who is calling, for calls that do not pass it themselves (content, media,
+   * bookings): the backend's audit log and rate limits need the IP, browser
+   * and request id on every request.
+   */
+  defaultContext?: () => Promise<CallContext | undefined>;
 }
 
 export type Query = Record<string, string | number | boolean | undefined>;
@@ -81,9 +87,10 @@ export function createHttpClient(options: HttpClientOptions) {
   async function send(spec: RequestSpec): Promise<Response> {
     const headers = new Headers({ accept: 'application/json', 'x-bff-key': options.bffKey });
     if (spec.token) headers.set('authorization', `Bearer ${spec.token}`);
-    if (spec.ctx?.clientIp) headers.set('x-client-ip', spec.ctx.clientIp);
-    if (spec.ctx?.userAgent) headers.set('x-client-user-agent', spec.ctx.userAgent);
-    if (spec.ctx?.requestId) headers.set('x-request-id', spec.ctx.requestId);
+    const ctx = spec.ctx ?? (await options.defaultContext?.().catch(() => undefined));
+    if (ctx?.clientIp) headers.set('x-client-ip', ctx.clientIp);
+    if (ctx?.userAgent) headers.set('x-client-user-agent', ctx.userAgent);
+    if (ctx?.requestId) headers.set('x-request-id', ctx.requestId);
     if (spec.idempotencyKey) headers.set('idempotency-key', spec.idempotencyKey);
     const init: RequestInit = {
       method: spec.method,

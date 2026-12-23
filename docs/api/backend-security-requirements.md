@@ -316,6 +316,46 @@ version_conflict`), and require a fresh re-auth to cancel a confirmed
   never stack traces or internal messages; add `Retry-After` on 429.
 - **Must** send `Cache-Control: no-store` on every authenticated response.
 
+## 13. My security and the audit log (phase h)
+
+The frontend screens are `/admin/security` and `/admin/audit`; the review is
+`docs/security/review-2026-12-23.md`. Every rule below is the backend's to
+enforce: the screens only show its answers.
+
+- **Must** treat `X-Client-User-Agent` like `X-Client-IP`: trusted only with a
+  valid `X-BFF-Key`, stored cut to 200 characters, used for the audit log and
+  the sessions list, never for decisions. The BFF now sends it, the IP and
+  `X-Request-Id` on every call, content and media included.
+- **Change password** (`POST /admin/auth/password`): **Must** check the
+  current password (it is the re-auth), rate limit wrong ones per account
+  (`429` with `retryAfter`), apply §3 to the new one, refuse the current
+  password as the new one (`422 fields.newPassword = reused`), revoke every
+  other session of that admin while keeping this one, write an audit entry
+  and email the owner.
+- **New recovery codes** (`POST /admin/auth/mfa/recovery-codes`): **Must**
+  need a fresh re-auth, void every old code at once, return the 10 new codes
+  only in this answer, and report `recoveryCodesLeft` in `GET /admin/auth/me`.
+- **Move to a new authenticator** (`POST /admin/auth/mfa/rotate`, then
+  `/rotate/confirm`): **Must** need a fresh re-auth **made with a TOTP code
+  or recovery code, not the password** (`403 reauth_required` otherwise), so
+  a stolen session plus the password cannot replace the second factor. The
+  old secret stays valid until a code from the new one is confirmed; an
+  unconfirmed move lapses after 10 minutes (`409`). Show the new secret only
+  in the start answer. A lost phone goes through a recovery code and the CLI
+  `admin:reset-mfa`, never through an endpoint.
+- **Sessions** (`GET /admin/auth/sessions`, `DELETE /admin/auth/sessions/{id}`,
+  `POST /admin/auth/sessions/revoke-others`): **Must** list only the caller's
+  own live sessions with the device string, the IP **prefix** (IPv4 /24,
+  IPv6 /48), started and last active; answer `404` for another admin's
+  session id and `409` for the caller's current one (that is logout).
+- **Audit log** (`GET /admin/audit-logs`, `/{id}`): in addition to §9,
+  **Must** give every entry `actor.label` (the admin's display name,
+  "Visitor" or "System"; never an email), mark hidden values with
+  `changes[].redacted = true` instead of sending them (passwords, codes,
+  tokens, secrets, emails, phones, passports, notes, addresses), support the
+  `outcome`, `actorType`, `entityType`, `action` prefix, `from`/`to` and `q`
+  filters, and offer no update, delete or export endpoint.
+
 ## What the frontend does today (for contrast)
 
 | Control                                                  | Frontend                                             | Backend                        |

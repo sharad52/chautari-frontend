@@ -1,5 +1,6 @@
 import 'server-only';
 import { serverEnv } from '@/server/env';
+import { callContext } from '@/server/session/context';
 import { createHttpApi } from './http';
 import { createMockApi } from './mock';
 import type { BackendApi } from './types';
@@ -21,7 +22,12 @@ export function getApi(): BackendApi {
   if (env.apiMode === 'http') {
     if (!env.backendUrl || !env.bffApiKey)
       throw new Error('API_MODE=http needs BACKEND_URL and BFF_API_KEY');
-    api = createHttpApi({ baseUrl: env.backendUrl, bffKey: env.bffApiKey });
+    api = createHttpApi({
+      baseUrl: env.backendUrl,
+      bffKey: env.bffApiKey,
+      // Outside a request (build, static pages) there are no headers: send none.
+      defaultContext: () => callContext().catch(() => undefined),
+    });
   } else {
     api = createMockApi({ env: env.mock });
   }

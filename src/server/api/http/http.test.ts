@@ -343,3 +343,34 @@ describe('http admin security and audit calls', () => {
     expect(page.items[0]?.actor.label).toBe('Site owner');
   });
 });
+
+describe('http default request context', () => {
+  it('sends the caller context on calls that do not pass one, and survives a failing lookup', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => new Response(null, { status: 204 }));
+    const withContext = createHttpApi({
+      baseUrl,
+      bffKey,
+      fetchImpl,
+      defaultContext: async () => ({
+        clientIp: '203.0.113.9',
+        userAgent: 'Firefox',
+        requestId: 'r-9',
+      }),
+    });
+    await withContext.admin.destinations.remove('t', id);
+    expect(header(calls[0], 'x-client-ip')).toBe('203.0.113.9');
+    expect(header(calls[0], 'x-client-user-agent')).toBe('Firefox');
+    expect(header(calls[0], 'x-request-id')).toBe('r-9');
+
+    const failing = createHttpApi({
+      baseUrl,
+      bffKey,
+      fetchImpl,
+      defaultContext: async () => {
+        throw new Error('no request scope');
+      },
+    });
+    await failing.admin.destinations.remove('t', id);
+    expect(header(calls[1], 'x-client-ip')).toBeNull();
+  });
+});
