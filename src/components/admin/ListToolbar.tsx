@@ -5,14 +5,17 @@ import { controlStyles, labelStyles } from '@/components/ui/formStyles';
 import { getDictionary } from '@/i18n';
 import type { ListParams } from '@/lib/list-params';
 
-/** One extra filter: a select named like its URL parameter. */
-export type ListFilter = {
-  name: string;
-  label: string;
-  /** The first option, meaning "no filter". */
-  allLabel: string;
-  options: { value: string; label: string }[];
-};
+/** One extra filter, named like its URL parameter: a select, or a date field. */
+export type ListFilter =
+  | {
+      type?: 'select';
+      name: string;
+      label: string;
+      /** The first option, meaning "no filter". */
+      allLabel: string;
+      options: { value: string; label: string }[];
+    }
+  | { type: 'date'; name: string; label: string };
 
 export type ListToolbarProps = {
   basePath: string;
@@ -74,26 +77,42 @@ export function ListToolbar({
           </select>
         </div>
       ) : null}
-      {filters.map((f) => (
-        <div key={f.name} className="flex basis-44 flex-col gap-1.5 max-sm:flex-1">
-          <label htmlFor={`list-${f.name}`} className={labelStyles}>
-            {f.label}
-          </label>
-          <select
-            id={`list-${f.name}`}
-            name={f.name}
-            defaultValue={params.filters[f.name] ?? ''}
-            className={controlStyles}
-          >
-            <option value="">{f.allLabel}</option>
-            {f.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      ))}
+      {filters.map((f) =>
+        f.type === 'date' ? (
+          <div key={f.name} className="flex basis-40 flex-col gap-1.5 max-sm:flex-1">
+            <label htmlFor={`list-${f.name}`} className={labelStyles}>
+              {f.label}
+            </label>
+            {/* Dates wait for the submit button: a half-typed date must not reload. */}
+            <input
+              id={`list-${f.name}`}
+              name={f.name}
+              type="date"
+              defaultValue={params.filters[f.name] ?? ''}
+              className={controlStyles}
+            />
+          </div>
+        ) : (
+          <div key={f.name} className="flex basis-44 flex-col gap-1.5 max-sm:flex-1">
+            <label htmlFor={`list-${f.name}`} className={labelStyles}>
+              {f.label}
+            </label>
+            <select
+              id={`list-${f.name}`}
+              name={f.name}
+              defaultValue={params.filters[f.name] ?? ''}
+              className={controlStyles}
+            >
+              <option value="">{f.allLabel}</option>
+              {f.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ),
+      )}
       {params.sort !== defaultSort ? <input type="hidden" name="sort" value={params.sort} /> : null}
       {params.pageSize !== 20 ? (
         <input type="hidden" name="pageSize" value={params.pageSize} />

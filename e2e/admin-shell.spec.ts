@@ -61,7 +61,7 @@ test('the dashboard: one main area, one skip link, quick-add, honest booking pan
   await expect(
     page
       .getByText('No drafts. Everything you have written is published.')
-      .or(page.getByRole('link', { name: /Test Ridge/ }).first()),
+      .or(page.getByRole('table', { name: 'Drafts not yet published' })),
   ).toBeVisible();
   await expectNoSidewaysScroll(page);
 

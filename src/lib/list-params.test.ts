@@ -95,3 +95,14 @@ describe('list filters', () => {
     ).toBe('/admin/destinations?region=r1&difficulty=easy');
   });
 });
+
+describe('date filters', () => {
+  const spec = { sorts: ['at'], defaultSort: '-at', filters: { from: 'date' } } as const;
+
+  it('keeps a real calendar date and drops anything else', () => {
+    expect(parseListParams({ from: '2026-12-01' }, spec).filters).toEqual({ from: '2026-12-01' });
+    for (const bad of ['2026-02-30', '2026-12-1', 'yesterday', '2026-12-01T00:00']) {
+      expect(parseListParams({ from: bad }, spec).filters).toEqual({});
+    }
+  });
+});

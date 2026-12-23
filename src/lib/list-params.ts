@@ -5,8 +5,11 @@ export type ListSpec = {
   sorts: readonly string[];
   defaultSort: string;
   statuses?: readonly string[];
-  /** Extra filters by URL name, each with the values it accepts (region ids, difficulties…). */
-  filters?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Extra filters by URL name, each with the values it accepts (region ids,
+   * difficulties…), or 'date' for a calendar date (YYYY-MM-DD).
+   */
+  filters?: Readonly<Record<string, readonly string[] | 'date'>>;
 };
 
 export type ListParams = {
@@ -27,6 +30,9 @@ type RawParams = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 const pageSchema = z.coerce.number().int().min(1).max(10_000);
+/** A real calendar date: 2026-02-30 is refused. */
+const isDate = (v: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
 const pageSizeSchema = z.coerce
   .number()
   .int()
@@ -46,7 +52,8 @@ export function parseListParams(raw: RawParams, spec: ListSpec): ListParams {
   const filters: Record<string, string> = {};
   for (const [name, allowed] of Object.entries(spec.filters ?? {})) {
     const value = first(raw[name]);
-    if (value && allowed.includes(value)) filters[name] = value;
+    if (!value) continue;
+    if (allowed === 'date' ? isDate(value) : allowed.includes(value)) filters[name] = value;
   }
   return {
     q,
