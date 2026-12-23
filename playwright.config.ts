@@ -37,6 +37,12 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: baseURL,
       MOCK_VISITOR_EMAIL: 'visitor@e2e.test',
       MOCK_VISITOR_PASSWORD: 'e2e visitor password',
+      // One visitor per booking test and project, so their bookings never mix.
+      MOCK_VISITOR_EXTRA_EMAILS: Array.from({ length: 20 }, (_, i) =>
+        ['desktop', 'mobile'].map((p) => `visitor-${i}-${p}@e2e.test`),
+      )
+        .flat()
+        .join(','),
       MOCK_ADMIN_EMAIL: 'owner@e2e.test',
       MOCK_ADMIN_PASSWORD: 'e2e owner password',
       MOCK_ADMIN_TOTP_SECRET: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',

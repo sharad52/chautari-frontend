@@ -309,10 +309,7 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
     },
 
     async me(accessToken) {
-      const session = sessionFor(accessToken, 'visitor');
-      const visitor = store.visitors.get(session.userId);
-      if (!visitor || visitor.status !== 'active') throw unauthorized();
-      return publicVisitor(visitor);
+      return publicVisitor(requireVisitor(accessToken));
     },
 
     async forgotPassword(input) {
@@ -331,9 +328,7 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
       const data = parseOr422(resetPasswordRequestSchema, input);
       const visitor = consumeEmailToken(data.token, 'reset');
       visitor.passwordHash = hashPassword(data.password);
-      for (const s of store.sessions.values()) {
-        if (s.kind === 'visitor' && s.userId === visitor.id) revoke(s);
-      }
+      revokeSessionsOf('visitor', visitor.id);
     },
   };
 
@@ -496,5 +491,20 @@ export function createAuth({ store, now, random, fixedCode }: AuthDeps) {
     return { session, admin };
   }
 
-  return { visitorAuth, adminAuth, requireAdmin };
+  /** For every visitor call: a live session of an active visitor, else 401. */
+  function requireVisitor(accessToken: string): VisitorRecord {
+    const session = sessionFor(accessToken, 'visitor');
+    const visitor = store.visitors.get(session.userId);
+    if (!visitor || visitor.status !== 'active') throw unauthorized();
+    return visitor;
+  }
+
+  /** Ends every session of one user (a disabled visitor is signed out everywhere). */
+  function revokeSessionsOf(kind: SessionKind, userId: string): void {
+    for (const s of store.sessions.values()) {
+      if (s.kind === kind && s.userId === userId) revoke(s);
+    }
+  }
+
+  return { visitorAuth, adminAuth, requireAdmin, requireVisitor, revokeSessionsOf };
 }

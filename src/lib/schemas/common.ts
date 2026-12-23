@@ -185,6 +185,7 @@ export const problemCodeSchema = z.enum([
   'quote_expired',
   'departure_cancelled',
   'invalid_state',
+  'idempotency_mismatch',
   'rate_limited',
   'payload_too_large',
   'server',

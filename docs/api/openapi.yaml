@@ -2249,7 +2249,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Conflict:
-      description: version_conflict, in_use, slug_taken, sold_out, not_enough_seats, quote_expired, departure_cancelled or invalid_state.
+      description: version_conflict, in_use, slug_taken, sold_out, not_enough_seats, quote_expired, departure_cancelled, invalid_state or idempotency_mismatch (an Idempotency-Key reused with a different body).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -2380,6 +2380,7 @@ components:
             - quote_expired
             - departure_cancelled
             - invalid_state
+            - idempotency_mismatch
             - rate_limited
             - payload_too_large
             - server

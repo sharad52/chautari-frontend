@@ -43,8 +43,45 @@ describe('parseServerEnv', () => {
       ...http,
       BACKEND_URL: 'https://api.internal/',
       BFF_API_KEY: 'k'.repeat(32),
+      PAYMENT_CHECKOUT_HOSTS: 'pay.example.com',
     });
     expect(env.backendUrl).toBe('https://api.internal');
+  });
+
+  it('needs the payment checkout hosts in http mode, as plain host names', () => {
+    const http = {
+      ...base,
+      NODE_ENV: 'production',
+      API_MODE: 'http',
+      CSRF_SECRET: secret,
+      BACKEND_URL: 'https://api.internal',
+      BFF_API_KEY: 'k'.repeat(32),
+    };
+    expect(() => parseServerEnv(http)).toThrow(/PAYMENT_CHECKOUT_HOSTS/);
+    for (const bad of [
+      'https://pay.example.com',
+      'pay.example.com/path',
+      'localhost',
+      '*.example.com',
+    ]) {
+      expect(() => parseServerEnv({ ...http, PAYMENT_CHECKOUT_HOSTS: bad })).toThrow();
+    }
+    const env = parseServerEnv({
+      ...http,
+      PAYMENT_CHECKOUT_HOSTS: ' Pay.Example.com , checkout.example.org ',
+    });
+    expect(env.paymentCheckoutHosts).toEqual(['pay.example.com', 'checkout.example.org']);
+    expect(parseServerEnv({ ...base, NODE_ENV: 'development' }).paymentCheckoutHosts).toEqual([]);
+  });
+
+  it('reads extra mock visitors as a comma list', () => {
+    const env = parseServerEnv({
+      ...base,
+      MOCK_VISITOR_EMAIL: 'v@e2e.test',
+      MOCK_VISITOR_PASSWORD: 'pw',
+      MOCK_VISITOR_EXTRA_EMAILS: 'A@e2e.test, b@e2e.test',
+    });
+    expect(env.mock.visitor?.extraEmails).toEqual(['a@e2e.test', 'b@e2e.test']);
   });
 
   it('needs CSRF_SECRET of 32+ characters in production', () => {
@@ -79,6 +116,7 @@ describe('parseServerEnv', () => {
     expect(env.mock.visitor).toEqual({
       email: 'visitor@example.test',
       password: 'correct horse battery',
+      extraEmails: [],
     });
     expect(env.mock.admin?.totpSecret).toBe('JBSWY3DPEHPK3PXP');
     expect(env.mock.admin?.mfaEnrolled).toBe(true);

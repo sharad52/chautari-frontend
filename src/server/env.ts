@@ -20,6 +20,13 @@ const emailList = z.preprocess(
   z.array(z.email()),
 );
 
+/** A comma-separated list of host names, e.g. "pay.example.com,checkout.example.org". */
+const hostList = z.preprocess(
+  (v) =>
+    typeof v === 'string' && v.trim() !== '' ? v.split(',').map((h) => h.trim().toLowerCase()) : [],
+  z.array(z.string().regex(/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/)),
+);
+
 const schema = z.object({
   NODE_ENV: z.preprocess(emptyToUndefined, z.string().default('development')),
   NEXT_PUBLIC_SITE_URL: z.preprocess(emptyToUndefined, z.url().default('http://localhost:3000')),
@@ -31,6 +38,9 @@ const schema = z.object({
   SHOW_ADMIN_LOGIN_LINK: flag,
   MOCK_VISITOR_EMAIL: optional(z.email()),
   MOCK_VISITOR_PASSWORD: optional(z.string().min(1)),
+  MOCK_VISITOR_EXTRA_EMAILS: emailList,
+  // The only hosts the browser may be sent to for a hosted checkout (https only).
+  PAYMENT_CHECKOUT_HOSTS: hostList,
   MOCK_ADMIN_EMAIL: optional(z.email()),
   MOCK_ADMIN_PASSWORD: optional(z.string().min(1)),
   MOCK_ADMIN_TOTP_SECRET: optional(z.string().regex(base32, 'must be base32 (A-Z, 2-7)')),
@@ -46,7 +56,12 @@ const schema = z.object({
 });
 
 export interface MockCredentials {
-  visitor?: { email: string; password: string };
+  visitor?: {
+    email: string;
+    password: string;
+    /** More visitors with the same password (separate e2e tests). */
+    extraEmails?: string[];
+  };
   admin?: {
     email: string;
     password: string;
@@ -72,6 +87,11 @@ export interface ServerEnv {
   csrfSecret: string;
   siteUrl: string;
   showAdminLoginLink: boolean;
+  /**
+   * Hosts a payment redirect may go to. In mock mode the test checkout is on
+   * this site, so its own host is allowed too.
+   */
+  paymentCheckoutHosts: string[];
   mock: MockCredentials;
 }
 
@@ -96,6 +116,9 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
   if (apiMode === 'http') {
     if (!e.BACKEND_URL) problems.push('BACKEND_URL is required when API_MODE=http');
     if (!e.BFF_API_KEY) problems.push('BFF_API_KEY is required when API_MODE=http');
+    if (e.PAYMENT_CHECKOUT_HOSTS.length === 0) {
+      problems.push('PAYMENT_CHECKOUT_HOSTS is required when API_MODE=http');
+    }
   }
   if (isProduction && !e.CSRF_SECRET) problems.push('CSRF_SECRET is required in production');
   if (e.MOCK_ADMIN_FIXED_CODE && (isProduction || apiMode !== 'mock')) {
@@ -109,7 +132,11 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
 
   const visitor =
     e.MOCK_VISITOR_EMAIL && e.MOCK_VISITOR_PASSWORD
-      ? { email: e.MOCK_VISITOR_EMAIL.toLowerCase(), password: e.MOCK_VISITOR_PASSWORD }
+      ? {
+          email: e.MOCK_VISITOR_EMAIL.toLowerCase(),
+          password: e.MOCK_VISITOR_PASSWORD,
+          extraEmails: e.MOCK_VISITOR_EXTRA_EMAILS,
+        }
       : undefined;
   const admin =
     e.MOCK_ADMIN_EMAIL && e.MOCK_ADMIN_PASSWORD && e.MOCK_ADMIN_TOTP_SECRET
@@ -134,6 +161,7 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
     csrfSecret: e.CSRF_SECRET ?? randomBytes(32).toString('base64url'),
     siteUrl: e.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, ''),
     showAdminLoginLink: e.SHOW_ADMIN_LOGIN_LINK === 'true',
+    paymentCheckoutHosts: e.PAYMENT_CHECKOUT_HOSTS,
     mock: { visitor, admin, faults: e.MOCK_FAULTS },
   };
 }

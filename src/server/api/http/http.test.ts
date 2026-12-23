@@ -231,3 +231,71 @@ describe('http BackendApi', () => {
     ]);
   });
 });
+
+describe('http bookings and payments', () => {
+  const booking = {
+    id,
+    bookingNumber: 'HST-7K3M9Q',
+    packageId: id,
+    departureId: id,
+    snapshot: {
+      packageSlug: 'langtang-valley-trek',
+      packageTitle: 'Langtang Valley',
+      departureDate: '2027-01-11',
+      pricePerPerson: { amount: 6200000, currency: 'NPR' },
+    },
+    people: 1,
+    leadTraveller: {
+      fullName: 'Asha Gurung',
+      email: 'asha@example.test',
+      phone: '+9779812345678',
+      country: 'NP',
+    },
+    total: { amount: 6200000, currency: 'NPR' },
+    amountPaid: { amount: 0, currency: 'NPR' },
+    status: 'pending_payment',
+    holdExpiresAt: '2026-12-22T10:30:00Z',
+    cancellationRequest: null,
+    payments: [],
+    createdAt: '2026-12-22T10:00:00Z',
+    updatedAt: '2026-12-22T10:00:00Z',
+    version: 1,
+  };
+
+  it('sends the Idempotency-Key header and only the quote id and traveller', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => json(201, booking));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    const key = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    await api.bookings.create(
+      'visitor-token',
+      { quoteId: id, leadTraveller: booking.leadTraveller },
+      key,
+    );
+    const call = calls[0];
+    expect(call?.url).toBe(`${baseUrl}/bookings`);
+    expect(header(call, 'idempotency-key')).toBe(key);
+    expect(header(call, 'authorization')).toBe('Bearer visitor-token');
+    expect(JSON.parse(String(call?.init.body))).toEqual({
+      quoteId: id,
+      leadTraveller: booking.leadTraveller,
+    });
+  });
+
+  it('encodes the booking number in the path and checks the answer', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => json(200, { ...booking, total: 'free' }));
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    const e = await api.bookings.getMine('t', 'HST-7K3M9Q/../x').catch((err: unknown) => err);
+    expect(calls[0]?.url).toBe(`${baseUrl}/bookings/HST-7K3M9Q%2F..%2Fx`);
+    expect(isBackendError(e) && e.status).toBe(502);
+  });
+
+  it('sends the payment return with no token: the backend only records it', async () => {
+    const { calls, fetchImpl } = fakeFetch(() =>
+      json(200, { id, status: 'initiated', amount: { amount: 1, currency: 'NPR' } }),
+    );
+    const api = createHttpApi({ baseUrl, bffKey, fetchImpl });
+    await api.payments.recordReturn(id, { status: 'paid' });
+    expect(calls[0]?.url).toBe(`${baseUrl}/payments/${id}/return`);
+    expect(header(calls[0], 'authorization')).toBeNull();
+  });
+});

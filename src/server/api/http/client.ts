@@ -26,6 +26,8 @@ export interface RequestSpec {
   form?: FormData;
   query?: Query;
   ctx?: CallContext;
+  /** Bookings and payments: the same key and body give the same result. */
+  idempotencyKey?: string;
 }
 
 const segment = (value: string) => encodeURIComponent(value);
@@ -81,6 +83,7 @@ export function createHttpClient(options: HttpClientOptions) {
     if (spec.token) headers.set('authorization', `Bearer ${spec.token}`);
     if (spec.ctx?.clientIp) headers.set('x-client-ip', spec.ctx.clientIp);
     if (spec.ctx?.requestId) headers.set('x-request-id', spec.ctx.requestId);
+    if (spec.idempotencyKey) headers.set('idempotency-key', spec.idempotencyKey);
     const init: RequestInit = {
       method: spec.method,
       headers,

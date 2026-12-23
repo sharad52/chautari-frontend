@@ -138,3 +138,6 @@ export type BookingStatusChange = z.infer<typeof bookingStatusChangeSchema>;
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 export type PaymentStart = z.infer<typeof paymentStartSchema>;
 export type Payment = z.infer<typeof paymentSchema>;
+export type PaymentStatusValue = z.infer<typeof paymentStatusValueSchema>;
+export type CreatePaymentRequest = z.infer<typeof createPaymentRequestSchema>;
+export type CancellationRequestInput = z.infer<typeof cancellationRequestInputSchema>;

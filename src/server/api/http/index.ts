@@ -1,6 +1,18 @@
 import 'server-only';
 import { z } from 'zod';
 import {
+  adminBookingPageSchema,
+  adminBookingSchema,
+  adminVisitorDetailSchema,
+  adminVisitorPageSchema,
+  adminVisitorSummarySchema,
+  bookingPageSchema,
+  bookingSchema,
+  paymentPageSchema,
+  paymentSchema,
+  paymentStartSchema,
+  paymentStatusSchema,
+  quoteSchema,
   adminDestinationPageSchema,
   mediaPageSchema,
   mediaSchema,
@@ -328,5 +340,120 @@ export function createHttpApi(options: HttpClientOptions): BackendApi {
       sitemap: () => http.call(sitemapSchema, { method: 'GET', path: '/public/sitemap' }),
     },
     admin,
+    bookings: {
+      quote: (token, input, ctx) =>
+        http.call(quoteSchema, {
+          method: 'POST',
+          path: '/bookings/quote',
+          token,
+          body: input,
+          ctx,
+        }),
+      create: (token, input, idempotencyKey, ctx) =>
+        http.call(bookingSchema, {
+          method: 'POST',
+          path: '/bookings',
+          token,
+          body: input,
+          idempotencyKey,
+          ctx,
+        }),
+      listMine: (token, query) =>
+        http.call(bookingPageSchema, {
+          method: 'GET',
+          path: '/bookings',
+          token,
+          query: { ...query },
+        }),
+      getMine: (token, bookingNumber) =>
+        http.call(bookingSchema, { method: 'GET', path: path`/bookings/${bookingNumber}`, token }),
+      cancel: (token, bookingNumber) =>
+        http.call(bookingSchema, {
+          method: 'POST',
+          path: path`/bookings/${bookingNumber}/cancel`,
+          token,
+        }),
+      requestCancellation: (token, bookingNumber, input) =>
+        http.call(bookingSchema, {
+          method: 'POST',
+          path: path`/bookings/${bookingNumber}/cancellation-request`,
+          token,
+          body: input,
+        }),
+    },
+    payments: {
+      start: (token, input, idempotencyKey, ctx) =>
+        http.call(paymentStartSchema, {
+          method: 'POST',
+          path: '/payments',
+          token,
+          body: input,
+          idempotencyKey,
+          ctx,
+        }),
+      recordReturn: (paymentId, params, ctx) =>
+        http.call(paymentStatusSchema, {
+          method: 'POST',
+          path: path`/payments/${paymentId}/return`,
+          body: params,
+          ctx,
+        }),
+    },
+    sales: {
+      bookings: {
+        list: (token, query) =>
+          http.call(adminBookingPageSchema, {
+            method: 'GET',
+            path: '/admin/bookings',
+            token,
+            query: { ...query },
+          }),
+        get: (token, id) =>
+          http.call(adminBookingSchema, {
+            method: 'GET',
+            path: path`/admin/bookings/${id}`,
+            token,
+          }),
+        changeStatus: (token, id, input) =>
+          http.call(adminBookingSchema, {
+            method: 'POST',
+            path: path`/admin/bookings/${id}/status`,
+            token,
+            body: input,
+          }),
+      },
+      payments: {
+        list: (token, query) =>
+          http.call(paymentPageSchema, {
+            method: 'GET',
+            path: '/admin/payments',
+            token,
+            query: { ...query },
+          }),
+        get: (token, id) =>
+          http.call(paymentSchema, { method: 'GET', path: path`/admin/payments/${id}`, token }),
+      },
+      visitors: {
+        list: (token, query) =>
+          http.call(adminVisitorPageSchema, {
+            method: 'GET',
+            path: '/admin/visitors',
+            token,
+            query: { ...query },
+          }),
+        get: (token, id) =>
+          http.call(adminVisitorDetailSchema, {
+            method: 'GET',
+            path: path`/admin/visitors/${id}`,
+            token,
+          }),
+        setStatus: (token, id, action) =>
+          http.call(adminVisitorSummarySchema, {
+            method: 'POST',
+            path: path`/admin/visitors/${id}/${action}`,
+            token,
+          }),
+      },
+    },
   };
 }

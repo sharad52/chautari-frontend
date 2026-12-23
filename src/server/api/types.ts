@@ -1,5 +1,20 @@
 import 'server-only';
 import type {
+  AdminBooking,
+  AdminVisitorDetail,
+  AdminVisitorSummary,
+  Booking,
+  BookingStatus,
+  BookingStatusChange,
+  CreateBookingRequest,
+  CreatePaymentRequest,
+  Money,
+  Payment,
+  PaymentStart,
+  PaymentStatus,
+  PaymentStatusValue,
+  Quote,
+  QuoteRequest,
   FaqOrder,
   MediaUpdate,
   AdminDeparture,
@@ -72,8 +87,8 @@ import type {
  * Pages and actions get one from `getApi()` and never know which.
  *
  * Methods that need a signed-in user take the access token first. Every
- * method may throw `BackendError`. Bookings, payments, admin sales and the
- * audit log join this interface in their own steps.
+ * method may throw `BackendError`. The audit log joins this interface in its
+ * own step.
  */
 
 /** Who is calling, for rate limits and logs. Never holds personal data. */
@@ -241,11 +256,138 @@ export interface AdminContentApi {
   };
 }
 
+// ---------------------------------------------------------------- bookings and payments
+
+export interface MyBookingsQuery extends PageQuery {
+  sort?: '-createdAt' | 'departureDate';
+}
+
+/**
+ * The signed-in visitor's bookings. Requests never carry a price: the backend
+ * prices the quote and charges the stored total. Another visitor's booking
+ * number answers 404, exactly like an unknown one.
+ */
+export interface BookingsApi {
+  /** 201 with a quote valid for 15 minutes. 409 sold_out, not_enough_seats or departure_cancelled. */
+  quote(token: string, input: QuoteRequest, ctx?: CallContext): Promise<Quote>;
+  /**
+   * Books from a quote and holds the seats. The same key and body give the same
+   * booking; the same key with another body gives 409 idempotency_mismatch.
+   * 409 quote_expired, sold_out, not_enough_seats or departure_cancelled.
+   */
+  create(
+    token: string,
+    input: CreateBookingRequest,
+    idempotencyKey: string,
+    ctx?: CallContext,
+  ): Promise<Booking>;
+  listMine(token: string, query: MyBookingsQuery): Promise<Page<Booking>>;
+  getMine(token: string, bookingNumber: string): Promise<Booking>;
+  /** Only while unpaid (pending_payment); the seats go back. Else 409 invalid_state. */
+  cancel(token: string, bookingNumber: string): Promise<Booking>;
+  /** Only while confirmed; the owner decides. Else 409 invalid_state. */
+  requestCancellation(
+    token: string,
+    bookingNumber: string,
+    input: { reason: string },
+  ): Promise<Booking>;
+}
+
+export interface PaymentsApi {
+  /**
+   * Starts a hosted checkout for the booking's stored total (the body has no
+   * amount). The same key gives the same checkout. 409 invalid_state when the
+   * booking is not waiting for payment.
+   */
+  start(
+    token: string,
+    input: CreatePaymentRequest,
+    idempotencyKey: string,
+    ctx?: CallContext,
+  ): Promise<PaymentStart>;
+  /**
+   * Records the provider's return redirect. Never proof of payment: the status
+   * changes only after a verified webhook or a server-to-server lookup.
+   */
+  recordReturn(
+    paymentId: string,
+    params: Record<string, string>,
+    ctx?: CallContext,
+  ): Promise<PaymentStatus>;
+}
+
+export interface AdminBookingsQuery extends SearchQuery {
+  status?: BookingStatus;
+  packageId?: string;
+  departureFrom?: string;
+  departureTo?: string;
+}
+export interface AdminPaymentsQuery extends SearchQuery {
+  status?: PaymentStatusValue;
+}
+export interface AdminVisitorsQuery extends SearchQuery {
+  status?: 'active' | 'disabled';
+}
+
+/** Bookings, payments (read only) and visitors (minimal personal data). */
+export interface AdminSalesApi {
+  bookings: {
+    list(token: string, query: AdminBookingsQuery): Promise<Page<AdminBooking>>;
+    get(token: string, id: string): Promise<AdminBooking>;
+    /**
+     * Only a move in `allowedTransitions`, else 409 invalid_state; a stale
+     * version gives 409 version_conflict. Cancelling a confirmed booking needs
+     * a fresh re-auth (403 reauth_required).
+     */
+    changeStatus(token: string, id: string, input: BookingStatusChange): Promise<AdminBooking>;
+  };
+  payments: {
+    list(token: string, query: AdminPaymentsQuery): Promise<Page<Payment>>;
+    get(token: string, id: string): Promise<Payment>;
+  };
+  visitors: {
+    list(token: string, query: AdminVisitorsQuery): Promise<Page<AdminVisitorSummary>>;
+    get(token: string, id: string): Promise<AdminVisitorDetail>;
+    /** Disabling needs a fresh re-auth and signs the visitor out everywhere. */
+    setStatus(
+      token: string,
+      id: string,
+      action: 'disable' | 'enable',
+    ): Promise<AdminVisitorSummary>;
+  };
+}
+
+/** What the mock's test checkout page shows. Nothing personal. */
+export interface MockCheckoutView {
+  paymentId: string;
+  bookingNumber: string;
+  packageTitle: string;
+  amount: Money;
+  status: PaymentStatusValue;
+  expiresAt: string;
+}
+export type MockCheckoutOutcome = 'paid' | 'failed' | 'cancelled' | 'pending';
+
+/**
+ * Mock mode only: plays the payment provider. `complete` acts like the
+ * provider's signed webhook (the only thing that marks a payment paid) and
+ * returns the address the provider would send the browser back to.
+ */
+export interface MockCheckout {
+  get(paymentId: string): Promise<MockCheckoutView | null>;
+  complete(paymentId: string, outcome: MockCheckoutOutcome): Promise<{ returnUrl: string }>;
+}
+
 export interface BackendApi {
   auth: VisitorAuthApi;
   adminAuth: AdminAuthApi;
   public: PublicApi;
   admin: AdminContentApi;
+  bookings: BookingsApi;
+  payments: PaymentsApi;
+  sales: AdminSalesApi;
   /** Only the mock has this; the real backend serves images from MEDIA_HOST. */
   mockFiles?: MockFiles;
+  /** Only the mock has this; the real checkout is the provider's own page. */
+  mockCheckout?: MockCheckout;
 }
