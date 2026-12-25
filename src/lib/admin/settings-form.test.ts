@@ -101,52 +101,18 @@ describe('parseSettingsForm', () => {
       emergencyNumbers: [],
       regions: [],
       notice: null,
-      pageVideos: { guides: { youtubeId: 'gFVL2DdbJgs', title: 'On the trail' } },
+      pageVideos: {},
     });
-    expect(values.pageVideos.guides).toEqual({
-      url: 'https://www.youtube.com/watch?v=gFVL2DdbJgs',
-      title: 'On the trail',
-    });
-    expect(values.pageVideos.contact).toEqual({ url: '', title: '' });
     expect(values.contact.phone).toBe('+9771555');
     expect(values.social.x).toBe('https://example.com/x');
     expect(values.social.facebook).toBe('');
     expect(values.notice).toBe('');
   });
 
-  it('stores the id of a pasted YouTube link and leaves empty pages without a video', () => {
-    const { result } = parseSettingsForm(
-      form({
-        'pageVideos.packages.url': 'https://youtu.be/gFVL2DdbJgs?si=x',
-        'pageVideos.packages.title': '  The trek in four minutes ',
-        'pageVideos.guides.url': '',
-        'pageVideos.guides.title': '',
-      }),
-      carry,
-    );
+  it('sends back the stored page videos, which this form does not edit', () => {
+    const pageVideos = { guides: { youtubeId: 'gFVL2DdbJgs', title: 'On the trail' } };
+    const { result } = parseSettingsForm(form(), { ...carry, pageVideos });
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.input.pageVideos).toEqual({
-      packages: { youtubeId: 'gFVL2DdbJgs', title: 'The trek in four minutes' },
-    });
-  });
-
-  it('puts a link that is not a YouTube video, or a missing title, on the right field', () => {
-    const { result } = parseSettingsForm(
-      form({
-        'pageVideos.destinations.url': 'https://vimeo.com/123456789',
-        'pageVideos.destinations.title': 'A video',
-        'pageVideos.contact.url': 'https://youtu.be/gFVL2DdbJgs',
-        'pageVideos.contact.title': '',
-      }),
-      carry,
-    );
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.fieldErrors['pageVideos.destinations.url']).toBe(
-      'Paste a link to a YouTube video.',
-    );
-    expect(result.fieldErrors['pageVideos.contact.title']).toBeTruthy();
-    expect(Object.keys(result.fieldErrors).some((k) => k.endsWith('youtubeId'))).toBe(false);
+    if (result.ok) expect(result.input.pageVideos).toEqual(pageVideos);
   });
 });

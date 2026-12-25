@@ -49,6 +49,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: t.groups.website,
     items: [
       item('homepage', 'home'),
+      item('videos', 'play'),
       item('pages', 'file'),
       item('faqs', 'help'),
       item('testimonials', 'quote'),

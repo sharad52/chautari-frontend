@@ -59,8 +59,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.74, 86.713]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.74,
+            86.713
+          ]
         },
         {
           "day": 2,
@@ -72,8 +79,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8057, 86.7143]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8057,
+            86.7143
+          ]
         },
         {
           "day": 3,
@@ -85,8 +99,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8057, 86.7143]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8057,
+            86.7143
+          ]
         },
         {
           "day": 4,
@@ -98,8 +119,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8362, 86.7644]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8362,
+            86.7644
+          ]
         },
         {
           "day": 5,
@@ -111,8 +139,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.892, 86.831]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.892,
+            86.831
+          ]
         },
         {
           "day": 6,
@@ -124,8 +159,15 @@
           "walkingHours": 4,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.892, 86.831]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.892,
+            86.831
+          ]
         },
         {
           "day": 7,
@@ -137,8 +179,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.9483, 86.8106]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.9483,
+            86.8106
+          ]
         },
         {
           "day": 8,
@@ -150,8 +199,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.9806, 86.8292]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.9806,
+            86.8292
+          ]
         },
         {
           "day": 9,
@@ -163,8 +219,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.895, 86.819]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.895,
+            86.819
+          ]
         },
         {
           "day": 10,
@@ -176,8 +239,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8057, 86.7143]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8057,
+            86.7143
+          ]
         },
         {
           "day": 11,
@@ -189,8 +259,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.687, 86.7314]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.687,
+            86.7314
+          ]
         }
       ]
     },
@@ -219,8 +296,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.377, 83.807]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.377,
+            83.807
+          ]
         },
         {
           "day": 2,
@@ -232,8 +316,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.4166, 83.817]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.4166,
+            83.817
+          ]
         },
         {
           "day": 3,
@@ -245,8 +336,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.448, 83.836]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.448,
+            83.836
+          ]
         },
         {
           "day": 4,
@@ -258,8 +356,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.492, 83.858]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.492,
+            83.858
+          ]
         },
         {
           "day": 5,
@@ -271,8 +376,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.5306, 83.8784]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.5306,
+            83.8784
+          ]
         },
         {
           "day": 6,
@@ -284,8 +396,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.448, 83.836]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.448,
+            83.836
+          ]
         },
         {
           "day": 7,
@@ -297,8 +416,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.402, 83.823]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.402,
+            83.823
+          ]
         },
         {
           "day": 8,
@@ -310,8 +436,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.3036, 83.8222]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.3036,
+            83.8222
+          ]
         }
       ]
     },
@@ -340,8 +473,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.166, 85.425]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.166,
+            85.425
+          ]
         },
         {
           "day": 2,
@@ -353,8 +493,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.215, 85.516]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.215,
+            85.516
+          ]
         },
         {
           "day": 3,
@@ -366,8 +513,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.211, 85.563]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.211,
+            85.563
+          ]
         },
         {
           "day": 4,
@@ -379,8 +533,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.223, 85.564]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.223,
+            85.564
+          ]
         },
         {
           "day": 5,
@@ -392,8 +553,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.166, 85.425]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.166,
+            85.425
+          ]
         },
         {
           "day": 6,
@@ -405,8 +573,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.1606, 85.344]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.1606,
+            85.344
+          ]
         }
       ]
     },
@@ -435,8 +610,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.74, 86.713]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.74,
+            86.713
+          ]
         },
         {
           "day": 2,
@@ -448,8 +630,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8057, 86.7143]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8057,
+            86.7143
+          ]
         },
         {
           "day": 3,
@@ -461,8 +650,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8057, 86.7143]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8057,
+            86.7143
+          ]
         },
         {
           "day": 4,
@@ -474,8 +670,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.87, 86.729]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.87,
+            86.729
+          ]
         },
         {
           "day": 5,
@@ -487,8 +690,15 @@
           "walkingHours": 4,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.9, 86.711]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.9,
+            86.711
+          ]
         },
         {
           "day": 6,
@@ -500,8 +710,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.953, 86.694]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.953,
+            86.694
+          ]
         },
         {
           "day": 7,
@@ -513,8 +730,15 @@
           "walkingHours": 4,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.962, 86.683]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.962,
+            86.683
+          ]
         },
         {
           "day": 8,
@@ -526,8 +750,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.87, 86.729]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.87,
+            86.729
+          ]
         },
         {
           "day": 9,
@@ -539,8 +770,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.8057, 86.7143]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.8057,
+            86.7143
+          ]
         },
         {
           "day": 10,
@@ -552,8 +790,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [27.687, 86.7314]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            27.687,
+            86.7314
+          ]
         }
       ]
     },
@@ -582,8 +827,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.243, 84.89]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.243,
+            84.89
+          ]
         },
         {
           "day": 2,
@@ -595,8 +847,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.326, 84.897]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.326,
+            84.897
+          ]
         },
         {
           "day": 3,
@@ -608,8 +867,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.412, 84.867]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.412,
+            84.867
+          ]
         },
         {
           "day": 4,
@@ -621,8 +887,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.524, 84.786]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.524,
+            84.786
+          ]
         },
         {
           "day": 5,
@@ -634,8 +907,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.588, 84.637]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.588,
+            84.637
+          ]
         },
         {
           "day": 6,
@@ -647,8 +927,15 @@
           "walkingHours": 4,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.588, 84.637]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.588,
+            84.637
+          ]
         },
         {
           "day": 7,
@@ -660,8 +947,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.665, 84.629]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.665,
+            84.629
+          ]
         },
         {
           "day": 8,
@@ -673,8 +967,15 @@
           "walkingHours": 4,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.681, 84.56]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.681,
+            84.56
+          ]
         },
         {
           "day": 9,
@@ -686,8 +987,15 @@
           "walkingHours": 9,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.651, 84.46]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.651,
+            84.46
+          ]
         },
         {
           "day": 10,
@@ -699,8 +1007,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.556, 84.394]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.556,
+            84.394
+          ]
         },
         {
           "day": 11,
@@ -712,8 +1027,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.538, 84.358]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.538,
+            84.358
+          ]
         }
       ]
     },
@@ -742,8 +1064,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.838, 83.783]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.838,
+            83.783
+          ]
         },
         {
           "day": 2,
@@ -755,8 +1084,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.91, 83.816]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.91,
+            83.816
+          ]
         },
         {
           "day": 3,
@@ -768,8 +1104,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.99, 83.843]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.99,
+            83.843
+          ]
         },
         {
           "day": 4,
@@ -781,8 +1124,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [29.04, 83.857]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            29.04,
+            83.857
+          ]
         },
         {
           "day": 5,
@@ -794,8 +1144,15 @@
           "walkingHours": 5,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [29.102, 83.869]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            29.102,
+            83.869
+          ]
         },
         {
           "day": 6,
@@ -807,8 +1164,15 @@
           "walkingHours": 4,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [29.183, 83.959]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            29.183,
+            83.959
+          ]
         },
         {
           "day": 7,
@@ -820,8 +1184,15 @@
           "walkingHours": 3,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [29.183, 83.959]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            29.183,
+            83.959
+          ]
         },
         {
           "day": 8,
@@ -833,8 +1204,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [29.066, 83.889]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            29.066,
+            83.889
+          ]
         },
         {
           "day": 9,
@@ -846,8 +1224,15 @@
           "walkingHours": 7,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.965, 83.803]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.965,
+            83.803
+          ]
         },
         {
           "day": 10,
@@ -859,8 +1244,15 @@
           "walkingHours": 6,
           "distanceKm": null,
           "stay": "teahouse",
-          "meals": ["breakfast", "lunch", "dinner"],
-          "coords": [28.7804, 83.7233]
+          "meals": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "coords": [
+            28.7804,
+            83.7233
+          ]
         }
       ]
     }
@@ -886,7 +1278,10 @@
         "max": 14
       },
       "maxAltitudeM": 5644,
-      "bestSeasons": ["spring", "autumn"],
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
       "permits": [],
       "startPoint": "Lukla",
       "endPoint": "Lukla",
@@ -916,7 +1311,10 @@
         "max": 11
       },
       "maxAltitudeM": 4130,
-      "bestSeasons": ["spring", "autumn"],
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
       "permits": [],
       "startPoint": "Nayapul",
       "endPoint": "Nayapul",
@@ -949,7 +1347,10 @@
         "max": 10
       },
       "maxAltitudeM": 4773,
-      "bestSeasons": ["spring", "autumn"],
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
       "permits": [],
       "startPoint": "Syabrubesi",
       "endPoint": "Syabrubesi",
@@ -982,7 +1383,10 @@
         "max": 13
       },
       "maxAltitudeM": 5357,
-      "bestSeasons": ["spring", "autumn"],
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
       "permits": [],
       "startPoint": "Lukla",
       "endPoint": "Lukla",
@@ -1012,7 +1416,10 @@
         "max": 18
       },
       "maxAltitudeM": 5106,
-      "bestSeasons": ["spring", "autumn"],
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
       "permits": [],
       "startPoint": "Soti Khola",
       "endPoint": "Dharapani",
@@ -1042,7 +1449,11 @@
         "max": 14
       },
       "maxAltitudeM": 4010,
-      "bestSeasons": ["spring", "summer", "autumn"],
+      "bestSeasons": [
+        "spring",
+        "summer",
+        "autumn"
+      ],
       "permits": [],
       "startPoint": "Jomsom",
       "endPoint": "Jomsom",
@@ -1067,7 +1478,11 @@
       "name": "Pasang L.",
       "photo": null,
       "bio": "Grew up in Khumjung and has walked the Khumbu trails for most of his life.",
-      "languages": ["ne", "en", "de"],
+      "languages": [
+        "ne",
+        "en",
+        "de"
+      ],
       "yearsExperience": 14,
       "destinationIds": [
         "593e3922-d3aa-4273-b00c-c0a2922320e9",
@@ -1091,9 +1506,14 @@
       "name": "Sita G.",
       "photo": null,
       "bio": "From a Gurung village near Ghandruk; leads small groups into the Sanctuary.",
-      "languages": ["ne", "en"],
+      "languages": [
+        "ne",
+        "en"
+      ],
       "yearsExperience": 8,
-      "destinationIds": ["939dd816-fdb7-4684-b5bd-fff613f76f64"],
+      "destinationIds": [
+        "939dd816-fdb7-4684-b5bd-fff613f76f64"
+      ],
       "availability": "available",
       "availabilityNote": "",
       "licenceNumber": null,
@@ -1112,9 +1532,15 @@
       "name": "Dawa T.",
       "photo": null,
       "bio": "Tamang guide from the Langtang valley, at home on its glaciers and cheese farms.",
-      "languages": ["ne", "en", "zh"],
+      "languages": [
+        "ne",
+        "en",
+        "zh"
+      ],
       "yearsExperience": 10,
-      "destinationIds": ["773c9155-ed54-44af-b93f-32a6621ee537"],
+      "destinationIds": [
+        "773c9155-ed54-44af-b93f-32a6621ee537"
+      ],
       "availability": "available",
       "availabilityNote": "",
       "licenceNumber": null,
@@ -1133,7 +1559,11 @@
       "name": "Bikash R.",
       "photo": null,
       "bio": "Licensed for restricted areas; has crossed the Larkya La more than forty times.",
-      "languages": ["ne", "en", "fr"],
+      "languages": [
+        "ne",
+        "en",
+        "fr"
+      ],
       "yearsExperience": 16,
       "destinationIds": [
         "82186e17-61c2-4759-8b03-65899dbfaaa5",
@@ -1157,7 +1587,11 @@
       "name": "Maya T.",
       "photo": null,
       "bio": "Thakali guide from Marpha who knows every monastery between Kagbeni and Lo.",
-      "languages": ["ne", "en", "es"],
+      "languages": [
+        "ne",
+        "en",
+        "es"
+      ],
       "yearsExperience": 7,
       "destinationIds": [
         "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
@@ -1181,7 +1615,11 @@
       "name": "Karma D.",
       "photo": null,
       "bio": "Independent guide for the Everest region, working with several agencies.",
-      "languages": ["ne", "en", "ja"],
+      "languages": [
+        "ne",
+        "en",
+        "ja"
+      ],
       "yearsExperience": 11,
       "destinationIds": [
         "593e3922-d3aa-4273-b00c-c0a2922320e9",
@@ -1208,7 +1646,9 @@
       "title": "Everest Base Camp classic teahouse trek",
       "destinationId": "593e3922-d3aa-4273-b00c-c0a2922320e9",
       "routeId": "f81eeede-3929-44b8-9163-f1b61d39d2b9",
-      "guideIds": ["401c5b07-e62d-4662-b675-e354e49a2c51"],
+      "guideIds": [
+        "401c5b07-e62d-4662-b675-e354e49a2c51"
+      ],
       "durationDays": 12,
       "pricePerPerson": {
         "amount": 145000,
@@ -1248,7 +1688,9 @@
       "title": "Everest Base Camp with porter and extra rest day",
       "destinationId": "593e3922-d3aa-4273-b00c-c0a2922320e9",
       "routeId": "f81eeede-3929-44b8-9163-f1b61d39d2b9",
-      "guideIds": ["d3260e03-cac4-444f-92fa-0be1dfef2223"],
+      "guideIds": [
+        "d3260e03-cac4-444f-92fa-0be1dfef2223"
+      ],
       "durationDays": 14,
       "pricePerPerson": {
         "amount": 179000,
@@ -1289,7 +1731,9 @@
       "title": "Annapurna Sanctuary teahouse trek",
       "destinationId": "939dd816-fdb7-4684-b5bd-fff613f76f64",
       "routeId": "9862fbf7-f2fc-43ee-bcd0-f7f93cfd7a9b",
-      "guideIds": ["929c7833-06a7-430c-8d1f-f2e9d3b9a3de"],
+      "guideIds": [
+        "929c7833-06a7-430c-8d1f-f2e9d3b9a3de"
+      ],
       "durationDays": 8,
       "pricePerPerson": {
         "amount": 8500000,
@@ -1329,7 +1773,9 @@
       "title": "Annapurna Base Camp at a relaxed pace",
       "destinationId": "939dd816-fdb7-4684-b5bd-fff613f76f64",
       "routeId": "9862fbf7-f2fc-43ee-bcd0-f7f93cfd7a9b",
-      "guideIds": ["4eb02172-fc6c-47ba-a22a-4b264c9c78ba"],
+      "guideIds": [
+        "4eb02172-fc6c-47ba-a22a-4b264c9c78ba"
+      ],
       "durationDays": 10,
       "pricePerPerson": {
         "amount": 82000,
@@ -1370,7 +1816,9 @@
       "title": "Langtang Valley and Kyanjin Ri",
       "destinationId": "773c9155-ed54-44af-b93f-32a6621ee537",
       "routeId": "467192a0-c889-4a0d-8226-dc6f9931d859",
-      "guideIds": ["66d5886d-3d50-4e2e-be8e-5796831d321b"],
+      "guideIds": [
+        "66d5886d-3d50-4e2e-be8e-5796831d321b"
+      ],
       "durationDays": 7,
       "pricePerPerson": {
         "amount": 6200000,
@@ -1420,7 +1868,12 @@
         "min": 3,
         "max": 12
       },
-      "included": ["Group guide", "Teahouse rooms", "Permits", "Public bus tickets"],
+      "included": [
+        "Group guide",
+        "Teahouse rooms",
+        "Permits",
+        "Public bus tickets"
+      ],
       "notIncluded": [
         "International flights and Nepal visa",
         "Travel insurance with helicopter rescue",
@@ -1445,7 +1898,9 @@
       "title": "Gokyo Lakes and Gokyo Ri",
       "destinationId": "5753230e-c538-4545-b240-4999d9727826",
       "routeId": "866b8005-efa1-419d-b08b-9a5889cd7926",
-      "guideIds": ["401c5b07-e62d-4662-b675-e354e49a2c51"],
+      "guideIds": [
+        "401c5b07-e62d-4662-b675-e354e49a2c51"
+      ],
       "durationDays": 11,
       "pricePerPerson": {
         "amount": 135000,
@@ -1485,7 +1940,9 @@
       "title": "Gokyo with an independent guide",
       "destinationId": "5753230e-c538-4545-b240-4999d9727826",
       "routeId": "866b8005-efa1-419d-b08b-9a5889cd7926",
-      "guideIds": ["d3260e03-cac4-444f-92fa-0be1dfef2223"],
+      "guideIds": [
+        "d3260e03-cac4-444f-92fa-0be1dfef2223"
+      ],
       "durationDays": 12,
       "pricePerPerson": {
         "amount": 124000,
@@ -1525,7 +1982,9 @@
       "title": "Manaslu Circuit over the Larkya La",
       "destinationId": "82186e17-61c2-4759-8b03-65899dbfaaa5",
       "routeId": "cb6407e3-fcf0-4193-95e0-5b631e8a8a80",
-      "guideIds": ["902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"],
+      "guideIds": [
+        "902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"
+      ],
       "durationDays": 14,
       "pricePerPerson": {
         "amount": 169000,
@@ -1566,7 +2025,9 @@
       "title": "Manaslu Circuit, Nepali resident rate",
       "destinationId": "82186e17-61c2-4759-8b03-65899dbfaaa5",
       "routeId": "cb6407e3-fcf0-4193-95e0-5b631e8a8a80",
-      "guideIds": ["902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"],
+      "guideIds": [
+        "902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"
+      ],
       "durationDays": 13,
       "pricePerPerson": {
         "amount": 13500000,
@@ -1607,7 +2068,9 @@
       "title": "Upper Mustang to Lo Manthang",
       "destinationId": "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
       "routeId": "0e792f68-4081-4299-b1a0-12d01f6abdf6",
-      "guideIds": ["4eb02172-fc6c-47ba-a22a-4b264c9c78ba"],
+      "guideIds": [
+        "4eb02172-fc6c-47ba-a22a-4b264c9c78ba"
+      ],
       "durationDays": 10,
       "pricePerPerson": {
         "amount": 210000,
@@ -1648,7 +2111,9 @@
       "title": "Upper Mustang with a camping night",
       "destinationId": "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
       "routeId": "0e792f68-4081-4299-b1a0-12d01f6abdf6",
-      "guideIds": ["902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"],
+      "guideIds": [
+        "902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"
+      ],
       "durationDays": 12,
       "pricePerPerson": {
         "amount": 235000,
@@ -2684,7 +3149,11 @@
       "data": {
         "title": "Walk with someone who knows the trail",
         "body": "A good guide knows where the tea is hot, when to rest and how to read the weather. Meet the guides behind each package.",
-        "points": ["Speak your language", "Years on these trails", "Work with agencies in Nepal"],
+        "points": [
+          "Speak your language",
+          "Years on these trails",
+          "Work with agencies in Nepal"
+        ],
         "ctaLabel": "Meet local guides"
       },
       "position": 2,

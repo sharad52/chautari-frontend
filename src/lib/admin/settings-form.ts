@@ -4,13 +4,7 @@ import {
   type ImageRef,
   type SiteSettingsUpdate,
 } from '@/lib/schemas';
-import {
-  PAGE_VIDEO_KEYS,
-  SOCIAL_NAMES,
-  type PageVideoKey,
-  type SocialName,
-} from '@/lib/site-settings';
-import { youtubeIdFrom, youtubeWatchUrl } from '@/lib/youtube';
+import { SOCIAL_NAMES, type SocialName } from '@/lib/site-settings';
 import { fieldErrorsOf } from './field-messages';
 import { formReader } from './form-read';
 
@@ -29,7 +23,6 @@ export type SettingsFormValues = {
   emergencyNumbers: Array<Row<'label' | 'number'>>;
   regions: Array<Row<'id' | 'slug' | 'name' | 'summary'>>;
   notice: string;
-  pageVideos: Record<PageVideoKey, Row<'url' | 'title'>>;
 };
 
 export type SettingsFormState =
@@ -47,6 +40,8 @@ export type SettingsFormState =
 export type SettingsCarry = {
   version: number;
   navLinks: SiteSettingsUpdate['navLinks'];
+  /** Edited at /admin/videos, so sent back as stored. */
+  pageVideos?: SiteSettingsUpdate['pageVideos'];
   ogImageId?: string | null;
 };
 
@@ -81,15 +76,6 @@ export function toSettingsFormValues(
       .sort((a, b) => a.position - b.position)
       .map((r) => ({ id: r.id, slug: r.slug, name: r.name, summary: r.summary })),
     notice: s.notice ?? '',
-    pageVideos: Object.fromEntries(
-      PAGE_VIDEO_KEYS.map((k) => {
-        const v = s.pageVideos[k];
-        return [
-          k,
-          v ? { url: youtubeWatchUrl(v.youtubeId), title: v.title } : { url: '', title: '' },
-        ];
-      }),
-    ) as SettingsFormValues['pageVideos'],
   };
 }
 
@@ -134,12 +120,6 @@ export function parseSettingsForm(
     ),
     regions: rows('regions', ['slug', 'name', 'summary', 'id'], SETTINGS_LIMITS.regions + 1),
     notice: str('notice'),
-    pageVideos: Object.fromEntries(
-      PAGE_VIDEO_KEYS.map((k) => [
-        k,
-        { url: str(`pageVideos.${k}.url`).trim(), title: str(`pageVideos.${k}.title`) },
-      ]),
-    ) as SettingsFormValues['pageVideos'],
   };
 
   const c = values.contact;
@@ -181,23 +161,8 @@ export function parseSettingsForm(
       position,
     })),
     notice: values.notice.trim() === '' ? null : values.notice,
-    // A page with neither field filled has no video. A link that is not a
-    // YouTube video goes on as it is, so the schema refuses it.
-    pageVideos: Object.fromEntries(
-      PAGE_VIDEO_KEYS.flatMap((k) => {
-        const v = values.pageVideos[k];
-        if (v.url === '' && v.title.trim() === '') return [];
-        return [[k, { youtubeId: youtubeIdFrom(v.url) ?? v.url, title: v.title }]];
-      }),
-    ),
+    pageVideos: carry.pageVideos,
   });
   if (parsed.success) return { values, result: { ok: true, input: parsed.data } };
-  // The form asks for a link, so an error on the stored id belongs to that field.
-  const fieldErrors = Object.fromEntries(
-    Object.entries(fieldErrorsOf(parsed.error.issues)).map(([k, v]) => [
-      k.replace(/^(pageVideos\.\w+)\.youtubeId$/, '$1.url'),
-      v,
-    ]),
-  );
-  return { values, result: { ok: false, fieldErrors } };
+  return { values, result: { ok: false, fieldErrors: fieldErrorsOf(parsed.error.issues) } };
 }

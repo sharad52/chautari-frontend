@@ -334,11 +334,16 @@ After each phase: `npm run lint`, `npm run typecheck`, `npm test`,
   and show a Watch button beside the title. It plays a YouTube video in a
   pop-up (`VideoButton`, Astryx Dialog) without leaving the page; with
   JavaScript off it opens YouTube. Site settings hold `pageVideos` (one
-  optional `{ youtubeId, title }` per menu page), edited in /admin/settings
-  under Page videos, where the owner pastes a link. Only the id is stored;
-  the player comes from youtube-nocookie.com, the one host `frame-src`
-  allows, and loads only when the button is pressed. The seed's videos are
-  stand-ins by other trekkers, for the owner to replace.
+  optional `{ youtubeId, title }` per menu page). The owner edits them at
+  /admin/videos ("Page videos" in the admin menu under Website), pasting a
+  link; only the id is stored, and Site settings send the stored videos back
+  untouched. The player comes from youtube-nocookie.com, the one host
+  `frame-src` allows, and loads only when the button is pressed. The seed's
+  videos are stand-ins by other trekkers, for the owner to replace.
+- **2026-12-25, admin list filters on phones.** Each filter in the shared
+  list toolbar (packages, destinations, bookings, …) takes a full row on
+  phones; before, the Status select shrank until its choice could not be
+  read.
 
 ## 6a. Project skills (`.claude/skills/`)
 

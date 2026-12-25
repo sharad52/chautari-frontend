@@ -96,3 +96,19 @@ test('a package: typed price, two dates, one closed, published with the server p
   await page.goto('/packages');
   await expect(page.getByRole('link', { name: title })).toBeVisible();
 });
+
+test('on a phone each list filter takes a full row, so its choice can be read', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'the phone layout');
+  await signInAsAdmin(page, ownerFor(39, info));
+  await page.goto('/admin/packages');
+  const main = page.getByRole('main');
+  const search = await main.getByLabel('Search').boundingBox();
+  for (const label of ['Status', 'Destination']) {
+    const box = await main.getByLabel(label).boundingBox();
+    expect(box?.width, `${label} width`).toBeGreaterThan((search?.width ?? 0) - 1);
+  }
+  await expect(main.getByLabel('Status')).toHaveValue('');
+  await expect(main.getByLabel('Status').locator('option:checked')).toHaveText('All statuses');
+});

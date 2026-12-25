@@ -40,11 +40,12 @@ export async function runSaveSettings(form: FormData): Promise<SettingsFormState
 
   let values: SettingsFormValues | undefined;
   try {
-    // The header nav and share image are not edited here: send back what is stored.
+    // The header nav, share image and page videos are not edited here: send back what is stored.
     const current = await api.get(accessToken);
     const parsed = parseSettingsForm(form, {
       version: version.data,
       navLinks: current.navLinks,
+      pageVideos: current.pageVideos,
       ogImageId: current.defaultSeo.ogImageId ?? null,
     });
     values = parsed.values;

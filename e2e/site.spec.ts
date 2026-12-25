@@ -122,17 +122,14 @@ test.describe('search metadata', () => {
 });
 
 test.describe('menu page videos', () => {
-  for (const [path, title] of [
-    ['/destinations', 'The Everest Base Camp trek, start to finish'],
-    ['/packages', 'The Annapurna Base Camp trek in 4K'],
-    ['/when-to-go', 'Trekking to Annapurna Base Camp'],
-    ['/guides', 'Five days on the Langtang trek'],
-    ['/contact', 'The Langtang valley trek'],
-  ] as const) {
+  for (const path of ['/destinations', '/packages', '/when-to-go', '/guides', '/contact']) {
     test(`${path}: the Watch button plays the video in a pop-up`, async ({ page }) => {
       await page.goto(path);
-      const watch = page.getByRole('link', { name: `Watch the video ${title}` });
+      const watch = page.getByRole('link', { name: /^Watch the video/ });
       await expect(watch).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/);
+      // The button shows the video's title under its words; the pop-up is named by it.
+      const title = ((await watch.textContent()) ?? '').replace(/^Watch the video/, '').trim();
+      expect(title.length).toBeGreaterThan(1);
       // Nothing comes from YouTube until the visitor asks for it.
       await expect(page.locator('iframe')).toHaveCount(0);
 

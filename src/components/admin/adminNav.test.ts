@@ -8,7 +8,7 @@ describe('admin nav', () => {
       ['dashboard'],
       ['destinations', 'routes', 'guides', 'packages'],
       ['bookings', 'payments', 'visitors'],
-      ['homepage', 'pages', 'faqs', 'testimonials', 'media'],
+      ['homepage', 'videos', 'pages', 'faqs', 'testimonials', 'media'],
       ['settings', 'audit', 'security'],
     ]);
   });

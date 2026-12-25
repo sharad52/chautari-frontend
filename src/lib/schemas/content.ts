@@ -58,7 +58,7 @@ export const pageVideoSchema = z.object({
   youtubeId: z.string().regex(YOUTUBE_ID, 'Paste a link to a YouTube video.'),
   title: z.string().trim().min(2).max(80),
 });
-const pageVideosSchema = z
+export const pageVideosSchema = z
   .object({
     destinations: pageVideoSchema.optional(),
     packages: pageVideoSchema.optional(),

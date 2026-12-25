@@ -58,7 +58,7 @@ export function ListToolbar({
         />
       </div>
       {statuses ? (
-        <div className="flex basis-48 flex-col gap-1.5 max-sm:flex-1">
+        <div className="flex basis-48 flex-col gap-1.5 max-sm:basis-full">
           <label htmlFor="list-status" className={labelStyles}>
             {t.status}
           </label>
@@ -79,7 +79,7 @@ export function ListToolbar({
       ) : null}
       {filters.map((f) =>
         f.type === 'date' ? (
-          <div key={f.name} className="flex basis-40 flex-col gap-1.5 max-sm:flex-1">
+          <div key={f.name} className="flex basis-40 flex-col gap-1.5 max-sm:basis-full">
             <label htmlFor={`list-${f.name}`} className={labelStyles}>
               {f.label}
             </label>
@@ -93,7 +93,7 @@ export function ListToolbar({
             />
           </div>
         ) : (
-          <div key={f.name} className="flex basis-44 flex-col gap-1.5 max-sm:flex-1">
+          <div key={f.name} className="flex basis-44 flex-col gap-1.5 max-sm:basis-full">
             <label htmlFor={`list-${f.name}`} className={labelStyles}>
               {f.label}
             </label>

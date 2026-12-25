@@ -1168,6 +1168,7 @@ export const en = {
         payments: 'Payments',
         visitors: 'Visitors',
         homepage: 'Homepage',
+        videos: 'Page videos',
         pages: 'Pages',
         faqs: 'FAQs',
         testimonials: 'Testimonials',
@@ -2451,10 +2452,35 @@ export const en = {
           'Someone changed this section meanwhile. Your changes were not saved. Reload to see theirs, then make yours again.',
       },
     },
+    videos: {
+      title: 'Page videos',
+      description:
+        'A Watch button in the header of each menu page plays its video in a pop-up, without leaving the page. Paste a YouTube link and a short title; leave both empty to hide the button.',
+      save: 'Save videos',
+      saved: 'Videos saved. The pages show them now.',
+      loadError: 'The videos could not be loaded. Reload the page to try again.',
+      lastSaved: (when: string) => `Last saved ${when}.`,
+      pages: {
+        destinations: 'Destinations',
+        packages: 'Packages',
+        whenToGo: 'When to go',
+        guides: 'Guides',
+        contact: 'Contact',
+      },
+      pageHint: (path: string) => `Shown at the top of ${path}.`,
+      url: 'YouTube link',
+      urlHint: 'The address of the video, such as https://youtu.be/…',
+      videoTitle: 'Title on the button',
+      errors: {
+        general: 'The videos could not be saved. Reload the page and try again.',
+        conflict:
+          'Someone changed the site settings meanwhile. Your videos were not saved. Reload, then make your changes again.',
+      },
+    },
     settings: {
       title: 'Site settings',
       description:
-        'Contact details, social links, the footer, emergency numbers, regions, page videos and the site notice. They show on every page.',
+        'Contact details, social links, the footer, emergency numbers, regions and the site notice. They show on every page.',
       save: 'Save settings',
       saved: 'Settings saved. Every page shows them now.',
       loadError: 'The settings could not be loaded. Reload the page to try again.',
@@ -2485,11 +2511,6 @@ export const en = {
           title: 'Regions',
           description:
             'The areas destinations belong to. A region a destination uses cannot be removed.',
-        },
-        videos: {
-          title: 'Page videos',
-          description:
-            'A Watch button in the header of each menu page plays the video in a pop-up, without leaving the page. Paste a YouTube link and a short title; leave both empty to hide the button.',
         },
         notice: {
           title: 'Site notice',
@@ -2538,16 +2559,6 @@ export const en = {
         region: (n: number) => `Region ${n}`,
         removeRegion: (n: number) => `Remove region ${n}`,
         notice: 'Notice',
-        videoPages: {
-          destinations: 'Destinations',
-          packages: 'Packages',
-          whenToGo: 'When to go',
-          guides: 'Guides',
-          contact: 'Contact',
-        },
-        videoUrl: (page: string) => `${page}: YouTube link`,
-        videoUrlHint: 'The address of the video, such as https://youtu.be/…',
-        videoTitle: (page: string) => `${page}: video title`,
       },
       errors: {
         general: 'The settings could not be saved. Reload the page and try again.',
