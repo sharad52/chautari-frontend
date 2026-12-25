@@ -903,16 +903,10 @@ export const en = {
   auth: {
     menu: {
       login: 'Log in',
-      loginHint: 'See your bookings and details',
-      signup: 'Create an account',
-      signupHint: 'Book faster next time',
-      staff: 'Staff login',
-      staffHint: 'For the site owner',
       account: 'My account',
       bookings: 'My bookings',
       logout: 'Log out',
       accountMenu: (name: string) => `Account menu for ${name}`,
-      loginMenu: 'Log in or create an account',
     },
     fields: {
       email: 'Email',
@@ -962,6 +956,8 @@ export const en = {
       forgot: 'Forgot your password?',
       noAccount: 'New here?',
       createAccount: 'Create an account',
+      staffPrompt: 'Site owner?',
+      staffLink: 'Superadmin login',
       expired: 'Your session has ended. Please log in again.',
       passwordReset: 'Your password has been changed. Log in with the new one.',
       emailVerified: 'Your email is confirmed. You can log in now.',

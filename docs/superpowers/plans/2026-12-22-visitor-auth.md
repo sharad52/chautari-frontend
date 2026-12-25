@@ -19,9 +19,9 @@
 
 1. **Copy and form helpers**: `auth` and `account` in `en.ts`; `src/lib/countries.ts` (ISO codes, names from `Intl.DisplayNames`); `FormState` types in `src/lib/auth-forms.ts`.
 2. **Form logic (test first)**: `visitor-forms.ts` with `login`, `signup`, `resendVerification`, `forgotPassword`, `resetPassword`, `verifyEmail`, `logout`. Tests: success sets both cookies and redirects to a safe `returnTo`; wrong password and unknown email give the same `invalid_credentials`; 429 gives `retryAfter`; invalid fields give field codes; `//evil.example` goes to `/account`; no Origin gives `forbidden`; signup with a known email answers like a new one; forgot-password the same for unknown emails; reset with mismatched passwords; logout clears cookies even if the backend fails.
-3. **Session island**: `GET /api/session` (DTO `{ signedIn, displayName?, initials?, showAdminLink }`, `no-store`), `refreshInPlace(kind)`; refresh failure redirects add `reason=expired`. Tests for both.
+3. **Session island**: `GET /api/session` (DTO `{ signedIn, displayName?, initials? }`, `no-store`; `showAdminLink` removed 2026-12-25, see the header line), `refreshInPlace(kind)`; refresh failure redirects add `reason=expired`. Tests for both.
 4. **Pages and forms**: `/login`, `/signup`, `/signup/check-email`, `/verify-email`, `/forgot-password`, `/reset-password`, `/account`; client forms with a countdown for 429 (component test with fake timers).
-5. **Header**: `AccountMenu` (no JS: a Log in link; signed out: Log in, Create account, Staff login if `SHOW_ADMIN_LOGIN_LINK`; signed in: initials, My account, Log out).
+5. **Header**: `AccountMenu` (signed out and no JS: a Log in link straight to `/login`; signed in: initials, My account, My bookings, Log out). _Changed 2026-12-25:_ the signed-out menu with Log in and Create account was removed as redundant (the login page links to signup); the Staff login link moved to the login page, shown only with `SHOW_ADMIN_LOGIN_LINK`.
 6. **E2E** at 375px and 1280px: log in and out, wrong password keeps the email, rate limit shows the wait, expired session goes to login with a notice, malicious `returnTo` stays on the site, signup and forgot-password answers. Then the full phase check.
 
 ## Found while building (and fixed, with tests)

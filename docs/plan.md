@@ -310,6 +310,14 @@ interface ChautariApi {
 After each phase: `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build` (and `npm run e2e` from phase 4), then a commit and a stop.
 
+### Changes after the phases
+
+- **2026-12-25, header Log in.** The signed-out Log in button goes straight
+  to `/login` instead of opening a menu with Log in and Create an account
+  (the login page already links to signup). The optional staff link
+  (`SHOW_ADMIN_LOGIN_LINK`) moved to the login page. Details:
+  `docs/architecture/auth-and-admin.md` §3, "Public".
+
 ## 6a. Project skills (`.claude/skills/`)
 
 Each phase follows these skills, so the rules above are applied the same way

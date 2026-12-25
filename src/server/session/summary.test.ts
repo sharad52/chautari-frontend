@@ -33,10 +33,10 @@ beforeEach(() => {
 });
 
 describe('sessionSummary', () => {
-  it('says signed out, and whether to show the staff link', async () => {
-    expect(await sessionSummary()).toEqual({ signedIn: false, showAdminLink: false });
+  it('says signed out, and never carries the staff-link flag', async () => {
+    expect(await sessionSummary()).toEqual({ signedIn: false });
     showAdminLoginLink = true;
-    expect(await sessionSummary()).toEqual({ signedIn: false, showAdminLink: true });
+    expect(await sessionSummary()).toEqual({ signedIn: false });
   });
 
   it('gives only a display name and initials, never the email or tokens', async () => {
@@ -46,7 +46,6 @@ describe('sessionSummary', () => {
       signedIn: true,
       displayName: 'Mock',
       initials: 'MV',
-      showAdminLink: false,
     });
     expect(JSON.stringify(summary)).not.toContain(creds.email);
     expect(JSON.stringify(summary)).not.toContain(s.accessToken);

@@ -9,8 +9,7 @@ import { isAuthRejection } from './visitor';
 
 /** What the header island may know about the visitor. No email, no id, no tokens. */
 export type SessionSummary =
-  | { signedIn: false; showAdminLink: boolean }
-  | { signedIn: true; displayName: string; initials: string; showAdminLink: boolean };
+  { signedIn: false } | { signedIn: true; displayName: string; initials: string };
 
 function describe(visitor: Visitor) {
   const words = visitor.fullName.trim().split(/\s+/).filter(Boolean);
@@ -28,8 +27,7 @@ function describe(visitor: Visitor) {
  */
 export async function sessionSummary(): Promise<SessionSummary> {
   const env = serverEnv();
-  const showAdminLink = env.showAdminLoginLink;
-  const signedOut: SessionSummary = { signedIn: false, showAdminLink };
+  const signedOut: SessionSummary = { signedIn: false };
   const jar = await cookies();
   const { access, refresh } = readSession(jar, 'visitor', env);
   if (!access && !refresh) return signedOut;
@@ -37,9 +35,7 @@ export async function sessionSummary(): Promise<SessionSummary> {
   const api = getApi();
   const ctx = await callContext();
   const signedIn = (visitor: Visitor): SessionSummary =>
-    visitor.status === 'active'
-      ? { signedIn: true, showAdminLink, ...describe(visitor) }
-      : signedOut;
+    visitor.status === 'active' ? { signedIn: true, ...describe(visitor) } : signedOut;
 
   try {
     if (access) {

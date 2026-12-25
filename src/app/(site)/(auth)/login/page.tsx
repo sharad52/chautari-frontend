@@ -4,6 +4,7 @@ import { AuthShell } from '@/components/auth/AuthShell';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { getDictionary } from '@/i18n';
 import { safeReturnTo } from '@/lib/return-to';
+import { serverEnv } from '@/server/env';
 import { getVisitorSession } from '@/server/session/visitor';
 
 const t = getDictionary('en').auth;
@@ -32,7 +33,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
 
   return (
     <AuthShell eyebrow={t.login.eyebrow} title={t.login.title} lead={t.login.lead} notice={message}>
-      <LoginForm returnTo={returnTo} />
+      <LoginForm returnTo={returnTo} showStaffLink={serverEnv().showAdminLoginLink} />
     </AuthShell>
   );
 }

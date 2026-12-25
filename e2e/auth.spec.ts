@@ -51,7 +51,7 @@ test('logs in, returns to the page asked for, and logs out with a POST', async (
   ]);
   expect(logout.method()).toBe('POST');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('button', { name: 'Log in or create an account' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible();
 
   await page.goto('/account');
   await expect(page).toHaveURL(/\/login\?returnTo=%2Faccount/);
@@ -184,17 +184,19 @@ test('emailed-link pages need the token in the fragment and send no Referer', as
   );
 });
 
-test('the Login menu offers login and signup, and no staff link unless switched on', async ({
+test('Log in goes straight to the login page, which links to signup and has no staff link unless switched on', async ({
   page,
 }) => {
   await page.goto('/packages');
-  await page.getByRole('button', { name: 'Log in or create an account' }).click();
-  await expect(page.getByRole('menuitem', { name: /Log in/ })).toHaveAttribute(
-    'href',
-    '/login?returnTo=%2Fpackages',
-  );
-  await expect(page.getByRole('menuitem', { name: /Create an account/ })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: /Staff login/ })).toHaveCount(0);
+  const login = page.getByRole('banner').getByRole('link', { name: 'Log in' });
+  await expect(login).toHaveAttribute('href', '/login?returnTo=%2Fpackages');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await login.click();
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fpackages$/);
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Create an account' }),
+  ).toHaveAttribute('href', '/signup');
+  await expect(page.getByRole('link', { name: 'Superadmin login' })).toHaveCount(0);
 });
 
 test.describe('auth pages', () => {

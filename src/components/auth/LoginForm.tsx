@@ -14,8 +14,18 @@ import { useCountdown } from './useCountdown';
 const linkClass =
   'font-semibold text-pipal-700 underline underline-offset-4 hover:text-pipal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold-600';
 
-/** Email and password. After an error the email stays and the password is cleared. */
-export function LoginForm({ returnTo }: { returnTo: string }) {
+/**
+ * Email and password. After an error the email stays and the password is
+ * cleared. `showStaffLink` (server flag SHOW_ADMIN_LOGIN_LINK) adds the
+ * superadmin login link under the signup link.
+ */
+export function LoginForm({
+  returnTo,
+  showStaffLink = false,
+}: {
+  returnTo: string;
+  showStaffLink?: boolean;
+}) {
   const t = getDictionary('en').auth;
   const [state, action, pending] = useActionState(loginAction, idleState);
   const [email, setEmail] = useState('');
@@ -77,6 +87,14 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           {t.login.createAccount}
         </Link>
       </p>
+      {showStaffLink && (
+        <p className="text-stone-700">
+          {t.login.staffPrompt}{' '}
+          <Link href="/admin/login" className={linkClass}>
+            {t.login.staffLink}
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

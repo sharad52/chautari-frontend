@@ -22,9 +22,10 @@ function loginHref(pathname: string) {
 }
 
 /**
- * The header's Login menu, or the visitor's avatar menu. It asks our own
+ * The header's Log in link, or the visitor's avatar menu. It asks our own
  * server (GET /api/session) who is signed in, so the header stays static and
- * no token ever reaches the browser. Without JavaScript it is a Log in link.
+ * no token ever reaches the browser. Signed out (and without JavaScript) it
+ * goes straight to /login, which links to signup.
  */
 export function AccountMenu() {
   const t = getDictionary('en').auth.menu;
@@ -42,16 +43,16 @@ export function AccountMenu() {
     const controller = new AbortController();
     fetch('/api/session', { cache: 'no-store', signal: controller.signal })
       .then((r) => (r.ok ? (r.json() as Promise<SessionSummary>) : null))
-      .then((s) => setSession(s ?? { signedIn: false, showAdminLink: false }))
+      .then((s) => setSession(s ?? { signedIn: false }))
       .catch((e: unknown) => {
         if (!(e instanceof DOMException && e.name === 'AbortError')) {
-          setSession({ signedIn: false, showAdminLink: false });
+          setSession({ signedIn: false });
         }
       });
     return () => controller.abort();
   }, [pathname]);
 
-  if (!hydrated || !session) {
+  if (!hydrated || !session || !session.signedIn) {
     return (
       <Link href={loginHref(pathname)} className={pillClass} aria-label={t.login}>
         <Icon name="user" className="size-5" />
@@ -59,33 +60,6 @@ export function AccountMenu() {
           {t.login}
         </span>
       </Link>
-    );
-  }
-
-  if (!session.signedIn) {
-    return (
-      <DropdownMenu
-        renderTrigger={(props) => (
-          <button {...props} type="button" aria-label={t.loginMenu} className={pillClass}>
-            <Icon name="user" className="size-5" />
-            <span aria-hidden="true" className="max-sm:hidden">
-              {t.login}
-            </span>
-          </button>
-        )}
-        alignment="end"
-        menuWidth="16rem"
-        items={[
-          { label: t.login, description: t.loginHint, href: loginHref(pathname) },
-          { label: t.signup, description: t.signupHint, href: '/signup' },
-          ...(session.showAdminLink
-            ? [
-                { type: 'divider' as const },
-                { label: t.staff, description: t.staffHint, href: '/admin/login' },
-              ]
-            : []),
-        ]}
-      />
     );
   }
 

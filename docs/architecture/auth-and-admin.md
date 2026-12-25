@@ -110,15 +110,18 @@ src/app/
 
 Public pages never read cookies, so they stay static. The header's login
 area is a small client island that calls `GET /api/session` (our Route
-Handler, `no-store`). It shows the **Login** menu when signed out and the
-**avatar menu** when a visitor is signed in. Without JavaScript the Login
-button is a plain link to `/login`.
+Handler, `no-store`). It shows the **Log in** button when signed out and the
+**avatar menu** when a visitor is signed in.
 
-- **Login menu** (signed out): "Visitor login: book treks and manage trips"
-  and, only when the server flag `SHOW_ADMIN_LOGIN_LINK=true`, "Superadmin
-  login: manage the site". Same options in the mobile menu. The flag is read
-  on the server and sent in the `/api/session` response, so it never needs a
-  `NEXT_PUBLIC_` variable.
+- **Log in** (signed out, and without JavaScript): a plain link straight to
+  `/login` (with `returnTo` for the current page). There is no menu: the
+  login page already offers "New here? Create an account". Changed
+  2026-12-25; it used to open a menu with Log in and Create an account,
+  which repeated the login page and cost a click.
+- **Staff link**: only when the server flag `SHOW_ADMIN_LOGIN_LINK=true`, the
+  login page shows "Site owner? Superadmin login" under the signup link. The
+  login page reads the flag on the server, so it never needs a `NEXT_PUBLIC_`
+  variable and `/api/session` no longer carries it.
 - **Avatar menu** (visitor): My bookings, Profile, Log out (a POST form).
 
 ### Visitor
