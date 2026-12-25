@@ -16,7 +16,7 @@ import {
   type SettingsFormState,
   type SettingsFormValues,
 } from '@/lib/admin/settings-form';
-import { SOCIAL_NAMES } from '@/lib/site-settings';
+import { PAGE_VIDEO_KEYS, SOCIAL_NAMES } from '@/lib/site-settings';
 
 export type SettingsFormProps = {
   version: number;
@@ -53,6 +53,12 @@ export function SettingsForm({ version, initial, media }: SettingsFormProps) {
     regions: l.sections.regions.title,
     notice: f.notice,
     ...Object.fromEntries(SOCIAL_NAMES.map((n) => [`social.${n}`, f.social[n]])),
+    ...Object.fromEntries(
+      PAGE_VIDEO_KEYS.flatMap((k) => [
+        [`pageVideos.${k}.url`, f.videoUrl(f.videoPages[k])],
+        [`pageVideos.${k}.title`, f.videoTitle(f.videoPages[k])],
+      ]),
+    ),
   };
   const labelFor = (path: string) => {
     if (labels[path]) return labels[path];
@@ -266,6 +272,32 @@ export function SettingsForm({ version, initial, media }: SettingsFormProps) {
           removeLabel={f.removeRegion}
           errorFor={err}
         />
+      </FormSection>
+
+      <FormSection title={l.sections.videos.title} description={l.sections.videos.description}>
+        {PAGE_VIDEO_KEYS.map((k) => (
+          <div key={k} className="grid gap-5 sm:grid-cols-2">
+            <TextField
+              path={`pageVideos.${k}.url`}
+              label={f.videoUrl(f.videoPages[k])}
+              type="url"
+              inputMode="url"
+              hint={f.videoUrlHint}
+              defaultValue={values.pageVideos[k].url}
+              maxLength={500}
+              isOptional
+              error={err(`pageVideos.${k}.url`)}
+            />
+            <TextField
+              path={`pageVideos.${k}.title`}
+              label={f.videoTitle(f.videoPages[k])}
+              defaultValue={values.pageVideos[k].title}
+              maxLength={80}
+              isOptional
+              error={err(`pageVideos.${k}.title`)}
+            />
+          </div>
+        ))}
       </FormSection>
 
       <FormSection title={l.sections.notice.title} description={l.sections.notice.description}>

@@ -7,7 +7,6 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PackageCard } from '@/components/packages/PackageCard';
 import { HimalayaMotif } from '@/components/ui/HimalayaMotif';
 import { Icon } from '@/components/ui/Icon';
-import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getDictionary } from '@/i18n';
 import { languageName } from '@/lib/format';
@@ -71,7 +70,6 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
               <h1 className="mt-2 font-display text-5xl font-semibold text-stone-50 sm:text-6xl">
                 {g.name}
               </h1>
-              {g.isSample ? <SampleDataBadge label={t.badges.sampleData} className="mt-3" /> : null}
             </div>
           </div>
         </div>
@@ -106,7 +104,6 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
             </div>
           ))}
         </dl>
-        {g.isSample ? <p className="mt-3 text-sm text-stone-700">{l.sampleNote}</p> : null}
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">

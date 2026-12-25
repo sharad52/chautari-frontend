@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { getDictionary } from '@/i18n';
 import { listPublicPackages } from '@/server/public/packages';
+import { getSiteSettings } from '@/server/public/settings';
 
 const t = getDictionary('en');
 
@@ -17,11 +18,16 @@ export const metadata: Metadata = {
 };
 
 export default async function PackagesPage({ searchParams }: PageProps<'/packages'>) {
-  const { items, destinations, filters, active } = await listPublicPackages(await searchParams);
+  const params = await searchParams;
+  const [{ items, destinations, filters, active }, settings] = await Promise.all([
+    listPublicPackages(params),
+    getSiteSettings(),
+  ]);
 
   return (
     <>
       <PageHeader
+        video={settings.pageVideos.packages}
         title={t.packages.title}
         lead={t.packages.lead}
         breadcrumbs={{

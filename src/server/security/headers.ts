@@ -45,6 +45,8 @@ export function buildCsp({
     "style-src 'self' 'unsafe-inline'",
     `img-src ${["'self'", 'data:', 'blob:', ...imgSources].join(' ')}`,
     "font-src 'self'",
+    // Only the no-cookie YouTube player may be framed (header videos).
+    'frame-src https://www.youtube-nocookie.com',
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

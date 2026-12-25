@@ -11,6 +11,7 @@ import { getDictionary } from '@/i18n';
 import { todayInNepal } from '@/lib/dates';
 import { seasonOrder } from '@/lib/seasons';
 import { getWhenToGo } from '@/server/public/overview';
+import { getSiteSettings } from '@/server/public/settings';
 
 const t = getDictionary('en');
 const l = t.whenToGo;
@@ -24,11 +25,12 @@ export const metadata: Metadata = {
 export default async function WhenToGoPage() {
   // The next trips depend on today's date in Nepal and come from the server API per request.
   await connection();
-  const treks = await getWhenToGo(todayInNepal());
+  const [treks, settings] = await Promise.all([getWhenToGo(todayInNepal()), getSiteSettings()]);
 
   return (
     <>
       <PageHeader
+        video={settings.pageVideos.whenToGo}
         title={l.title}
         lead={l.lead}
         breadcrumbs={{

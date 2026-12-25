@@ -60,7 +60,7 @@ chautari-frontend/
 │  ├─ components/
 │  │  ├─ layout/               Header, Footer, SkipLink, Breadcrumbs
 │  │  ├─ ui/                   Button, Badge, Card, Field, Select, EmptyState,
-│  │  │                        ErrorState, PhotoPlaceholder, SampleDataBadge
+│  │  │                        ErrorState, PhotoPlaceholder
 │  │  ├─ destinations/         DestinationCard, DestinationFilters, RegionList
 │  │  ├─ packages/             PackageCard, PriceTag, DayPlan, DepartureList
 │  │  ├─ booking/              BookingFlow (client), steps, BookingConfirmation
@@ -317,6 +317,28 @@ After each phase: `npm run lint`, `npm run typecheck`, `npm test`,
   (the login page already links to signup). The optional staff link
   (`SHOW_ADMIN_LOGIN_LINK`) moved to the login page. Details:
   `docs/architecture/auth-and-admin.md` §3, "Public".
+- **2026-12-25, starting content instead of sample data.** Every "Sample
+  data" badge, the guide and contact sample notes, "(sample)" in agency notes
+  and the footer's early-version notice are gone; the content stays and is the
+  owner's to edit once the backend holds it.
+- **2026-12-25, the owner's photos.** The Wikimedia Commons photos and their
+  credits are gone; every photo is now the owner's own (all rights the
+  owner's), so none carries a credit. The home hero, Annapurna Base Camp and
+  Langtang use them; destinations without one show PhotoPlaceholder.
+  `npm run seed:export` writes the mock's content to
+  `docs/handoff/seed/content.json` for the backend's `chautari seed`; a test
+  fails if the file and the mock drift apart (`docs/handoff/seed/README.md`).
+- **2026-12-25, page videos instead of header photos.** Photos in the menu
+  page headers did not work (portrait phone photos cropped to a band, then
+  a photo panel beside the text), so the headers stay stone, are shorter,
+  and show a Watch button beside the title. It plays a YouTube video in a
+  pop-up (`VideoButton`, Astryx Dialog) without leaving the page; with
+  JavaScript off it opens YouTube. Site settings hold `pageVideos` (one
+  optional `{ youtubeId, title }` per menu page), edited in /admin/settings
+  under Page videos, where the owner pastes a link. Only the id is stored;
+  the player comes from youtube-nocookie.com, the one host `frame-src`
+  allows, and loads only when the button is pressed. The seed's videos are
+  stand-ins by other trekkers, for the owner to replace.
 
 ## 6a. Project skills (`.claude/skills/`)
 

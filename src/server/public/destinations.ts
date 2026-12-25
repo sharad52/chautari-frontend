@@ -15,15 +15,11 @@ import type { DestinationFilters } from '@/lib/validation/destination-filters';
 import { toDestinationQuery } from '@/lib/validation/destination-filters';
 import { richTextToPlain } from '@/lib/rich-text';
 import { getApi } from '@/server/api';
-import { serverEnv } from '@/server/env';
 import type { Money, RouteDay } from '@/types/domain';
 import type { PhotoAsset } from '@/types/media';
 
 /** Lists read in one call. More than this many published items would need paging here. */
 const ALL = 100;
-
-/** Mock content is sample data and says so; a real backend's content is not. */
-export const isSampleContent = () => serverEnv().apiMode === 'mock';
 
 export function toPhoto(img: PublicImage | null | undefined): PhotoAsset | null {
   if (!img) return null;
@@ -55,14 +51,13 @@ export const toRouteDays = (days: ApiRouteDay[]): RouteDay[] =>
     ...(d.walkingHours === null ? {} : { walkingHours: d.walkingHours }),
   }));
 
-export const toGuideCard = (g: PublicGuide, isSample: boolean): GuideCardData => ({
+export const toGuideCard = (g: PublicGuide): GuideCardData => ({
   slug: g.slug,
   name: g.name,
   bio: richTextToPlain(g.bio),
   photoUrl: g.photo?.url ?? null,
   yearsExperience: g.yearsExperience,
   languages: g.languages,
-  isSample,
 });
 
 export function toPackageCard(p: PublicPackageSummary): PackageCardData {
@@ -102,10 +97,7 @@ export type DestinationPageDto = {
   seo: { title?: string | undefined; description?: string | undefined };
 };
 
-export function toDestinationPage(
-  d: PublicDestinationDetail,
-  isSample: boolean,
-): DestinationPageDto {
+export function toDestinationPage(d: PublicDestinationDetail): DestinationPageDto {
   return {
     slug: d.slug,
     name: d.name,
@@ -123,7 +115,7 @@ export function toDestinationPage(
     photo: toPhoto(d.coverImage),
     fromPrice: d.fromPrice,
     packages: d.packages.map(toPackageCard),
-    guides: d.guides.map((g) => toGuideCard(g, isSample)),
+    guides: d.guides.map((g) => toGuideCard(g)),
     seo: { title: d.seo?.title, description: d.seo?.description },
   };
 }
@@ -131,7 +123,7 @@ export function toDestinationPage(
 /** A published destination by its address, or null (a draft or archived one is null too). */
 export async function getPublicDestination(slug: string): Promise<DestinationPageDto | null> {
   const d = await getApi().public.getDestination(slug);
-  return d ? toDestinationPage(d, isSampleContent()) : null;
+  return d ? toDestinationPage(d) : null;
 }
 
 /** For generateStaticParams: an outage at build time means pages render on demand instead. */
@@ -153,7 +145,6 @@ export type DestinationListItem = {
 export async function listPublicDestinations(filters: DestinationFilters): Promise<{
   items: DestinationListItem[];
   regions: Region[];
-  isSample: boolean;
 }> {
   const api = getApi().public;
   const q = toDestinationQuery(filters);
@@ -189,6 +180,5 @@ export async function listPublicDestinations(filters: DestinationFilters): Promi
       trip: tripFor(d.id),
     })),
     regions,
-    isSample: isSampleContent(),
   };
 }

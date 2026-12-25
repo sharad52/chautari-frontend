@@ -11,6 +11,17 @@ export const SOCIAL_NAMES = [
 export type SocialName = (typeof SOCIAL_NAMES)[number];
 export type SocialLink = { name: SocialName; url: string };
 
+/** The menu pages that can show a video in their header, in menu order. */
+export const PAGE_VIDEO_KEYS = [
+  'destinations',
+  'packages',
+  'whenToGo',
+  'guides',
+  'contact',
+] as const;
+export type PageVideoKey = (typeof PAGE_VIDEO_KEYS)[number];
+export type PageVideo = { id: string; title: string };
+
 /** What public pages get from the settings: only these fields, already checked. */
 export type PublicSettingsDto = {
   siteName: string;
@@ -22,6 +33,6 @@ export type PublicSettingsDto = {
   footerAbout: string;
   emergencyNumbers: Array<{ label: string; number: string }>;
   notice: string | null;
-  /** True while the settings are the mock's sample values, so pages can say so. */
-  isSample: boolean;
+  /** Menu pages with a video: the YouTube id and the title on the Watch button. */
+  pageVideos: Partial<Record<PageVideoKey, PageVideo>>;
 };

@@ -1,0 +1,2721 @@
+{
+  "format": 1,
+  "source": "chautari-frontend src/server/api/mock/seed.ts",
+  "media": [
+    {
+      "id": "f8c7eedc-5486-466a-829b-9be92cc59547",
+      "filename": "hero.jpg",
+      "mimeType": "image/jpeg",
+      "defaultAlt": "Machhapuchhre (Fishtail) glowing gold at sunrise above dark ridges",
+      "credit": null,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "version": 1,
+      "file": "src/assets/photos/hero-machhapuchhre-sunrise.jpg"
+    },
+    {
+      "id": "eaa41ad6-6be8-4f96-bcc4-2e5216c1a72b",
+      "filename": "annapurna-base-camp.jpg",
+      "mimeType": "image/jpeg",
+      "defaultAlt": "The Annapurna Base Camp sign and prayer flags in front of the lodges, below a great snow face",
+      "credit": null,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "version": 1,
+      "file": "src/assets/photos/annapurna-base-camp.jpg"
+    },
+    {
+      "id": "fd3c4f54-bb89-4e49-802f-6258c3f779f4",
+      "filename": "langtang-valley.jpg",
+      "mimeType": "image/jpeg",
+      "defaultAlt": "Two trekkers walk up the rocky Langtang valley towards snow peaks",
+      "credit": null,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "version": 1,
+      "file": "src/assets/photos/langtang-valley.jpg"
+    }
+  ],
+  "routes": [
+    {
+      "id": "f81eeede-3929-44b8-9163-f1b61d39d2b9",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "everest-base-camp-route",
+      "name": "Everest Base Camp route",
+      "destinationId": "593e3922-d3aa-4273-b00c-c0a2922320e9",
+      "summary": "",
+      "distanceKm": null,
+      "days": [
+        {
+          "day": 1,
+          "title": "Lukla to Phakding",
+          "description": "Fly into Lukla and walk down to the Dudh Koshi.",
+          "from": "Lukla",
+          "to": "Phakding",
+          "altitudeM": 2610,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.74, 86.713]
+        },
+        {
+          "day": 2,
+          "title": "Phakding to Namche Bazaar",
+          "description": "Suspension bridges, then the long climb to Namche.",
+          "from": "Phakding",
+          "to": "Namche Bazaar",
+          "altitudeM": 3440,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8057, 86.7143]
+        },
+        {
+          "day": 3,
+          "title": "Rest and acclimatise in Namche Bazaar",
+          "description": "Short hike above town for a first view of Everest.",
+          "from": "Namche Bazaar",
+          "to": "Namche Bazaar",
+          "altitudeM": 3440,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8057, 86.7143]
+        },
+        {
+          "day": 4,
+          "title": "Namche Bazaar to Tengboche",
+          "description": "Balcony trail, then up to the monastery.",
+          "from": "Namche Bazaar",
+          "to": "Tengboche",
+          "altitudeM": 3860,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8362, 86.7644]
+        },
+        {
+          "day": 5,
+          "title": "Tengboche to Dingboche",
+          "description": "Through Pangboche into the Imja valley.",
+          "from": "Tengboche",
+          "to": "Dingboche",
+          "altitudeM": 4410,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.892, 86.831]
+        },
+        {
+          "day": 6,
+          "title": "Rest and acclimatise in Dingboche",
+          "description": "Climb Nangkartshang for acclimatisation.",
+          "from": "Dingboche",
+          "to": "Dingboche",
+          "altitudeM": 4410,
+          "walkingHours": 4,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.892, 86.831]
+        },
+        {
+          "day": 7,
+          "title": "Dingboche to Lobuche",
+          "description": "Past the climbers’ memorials at Thukla.",
+          "from": "Dingboche",
+          "to": "Lobuche",
+          "altitudeM": 4940,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.9483, 86.8106]
+        },
+        {
+          "day": 8,
+          "title": "Lobuche to Gorak Shep",
+          "description": "On to Gorak Shep, then out to Everest Base Camp (5,364 m) and back.",
+          "from": "Lobuche",
+          "to": "Gorak Shep",
+          "altitudeM": 5164,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.9806, 86.8292]
+        },
+        {
+          "day": 9,
+          "title": "Gorak Shep to Pheriche",
+          "description": "Dawn climb of Kala Patthar (5,644 m), then descend.",
+          "from": "Gorak Shep",
+          "to": "Pheriche",
+          "altitudeM": 4240,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.895, 86.819]
+        },
+        {
+          "day": 10,
+          "title": "Pheriche to Namche Bazaar",
+          "description": "Long descent back to Namche.",
+          "from": "Pheriche",
+          "to": "Namche Bazaar",
+          "altitudeM": 3440,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8057, 86.7143]
+        },
+        {
+          "day": 11,
+          "title": "Namche Bazaar to Lukla",
+          "description": "Last day on the trail.",
+          "from": "Namche Bazaar",
+          "to": "Lukla",
+          "altitudeM": 2860,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.687, 86.7314]
+        }
+      ]
+    },
+    {
+      "id": "9862fbf7-f2fc-43ee-bcd0-f7f93cfd7a9b",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "annapurna-base-camp-route",
+      "name": "Annapurna Base Camp route",
+      "destinationId": "939dd816-fdb7-4684-b5bd-fff613f76f64",
+      "summary": "",
+      "distanceKm": null,
+      "days": [
+        {
+          "day": 1,
+          "title": "Nayapul to Ghandruk",
+          "description": "Drive from Pokhara, then climb to the Gurung village of Ghandruk.",
+          "from": "Nayapul",
+          "to": "Ghandruk",
+          "altitudeM": 1940,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.377, 83.807]
+        },
+        {
+          "day": 2,
+          "title": "Ghandruk to Chhomrong",
+          "description": "Over Komrong Danda to Chhomrong.",
+          "from": "Ghandruk",
+          "to": "Chhomrong",
+          "altitudeM": 2170,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.4166, 83.817]
+        },
+        {
+          "day": 3,
+          "title": "Chhomrong to Bamboo",
+          "description": "Stone stairs into the Modi Khola gorge.",
+          "from": "Chhomrong",
+          "to": "Bamboo",
+          "altitudeM": 2310,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.448, 83.836]
+        },
+        {
+          "day": 4,
+          "title": "Bamboo to Deurali",
+          "description": "Bamboo and rhododendron forest.",
+          "from": "Bamboo",
+          "to": "Deurali",
+          "altitudeM": 3230,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.492, 83.858]
+        },
+        {
+          "day": 5,
+          "title": "Deurali to Annapurna Base Camp",
+          "description": "Through Machhapuchhre Base Camp into the Sanctuary.",
+          "from": "Deurali",
+          "to": "Annapurna Base Camp",
+          "altitudeM": 4130,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.5306, 83.8784]
+        },
+        {
+          "day": 6,
+          "title": "Annapurna Base Camp to Bamboo",
+          "description": "Sunrise in the Sanctuary, then a long descent.",
+          "from": "Annapurna Base Camp",
+          "to": "Bamboo",
+          "altitudeM": 2310,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.448, 83.836]
+        },
+        {
+          "day": 7,
+          "title": "Bamboo to Jhinu Danda",
+          "description": "Back through Chhomrong to the hot springs.",
+          "from": "Bamboo",
+          "to": "Jhinu Danda",
+          "altitudeM": 1780,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.402, 83.823]
+        },
+        {
+          "day": 8,
+          "title": "Jhinu Danda to Nayapul",
+          "description": "Walk out and drive to Pokhara.",
+          "from": "Jhinu Danda",
+          "to": "Nayapul",
+          "altitudeM": 1070,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.3036, 83.8222]
+        }
+      ]
+    },
+    {
+      "id": "467192a0-c889-4a0d-8226-dc6f9931d859",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "langtang-valley-route",
+      "name": "Langtang Valley route",
+      "destinationId": "773c9155-ed54-44af-b93f-32a6621ee537",
+      "summary": "",
+      "distanceKm": null,
+      "days": [
+        {
+          "day": 1,
+          "title": "Syabrubesi to Lama Hotel",
+          "description": "Up the Langtang Khola through forest.",
+          "from": "Syabrubesi",
+          "to": "Lama Hotel",
+          "altitudeM": 2470,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.166, 85.425]
+        },
+        {
+          "day": 2,
+          "title": "Lama Hotel to Langtang village",
+          "description": "The valley opens into yak pastures.",
+          "from": "Lama Hotel",
+          "to": "Langtang village",
+          "altitudeM": 3430,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.215, 85.516]
+        },
+        {
+          "day": 3,
+          "title": "Langtang village to Kyanjin Gompa",
+          "description": "Short walk to the monastery and cheese factory.",
+          "from": "Langtang village",
+          "to": "Kyanjin Gompa",
+          "altitudeM": 3870,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.211, 85.563]
+        },
+        {
+          "day": 4,
+          "title": "Rest and acclimatise in Kyanjin Gompa",
+          "description": "Day hike up Kyanjin Ri for the glacier view.",
+          "from": "Kyanjin Gompa",
+          "to": "Kyanjin Gompa",
+          "altitudeM": 4773,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.223, 85.564]
+        },
+        {
+          "day": 5,
+          "title": "Kyanjin Gompa to Lama Hotel",
+          "description": "Long descent down the valley.",
+          "from": "Kyanjin Gompa",
+          "to": "Lama Hotel",
+          "altitudeM": 2470,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.166, 85.425]
+        },
+        {
+          "day": 6,
+          "title": "Lama Hotel to Syabrubesi",
+          "description": "Back to the road.",
+          "from": "Lama Hotel",
+          "to": "Syabrubesi",
+          "altitudeM": 1460,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.1606, 85.344]
+        }
+      ]
+    },
+    {
+      "id": "866b8005-efa1-419d-b08b-9a5889cd7926",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "gokyo-lakes-route",
+      "name": "Gokyo Lakes route",
+      "destinationId": "5753230e-c538-4545-b240-4999d9727826",
+      "summary": "",
+      "distanceKm": null,
+      "days": [
+        {
+          "day": 1,
+          "title": "Lukla to Phakding",
+          "description": "Fly into Lukla and walk down to the Dudh Koshi.",
+          "from": "Lukla",
+          "to": "Phakding",
+          "altitudeM": 2610,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.74, 86.713]
+        },
+        {
+          "day": 2,
+          "title": "Phakding to Namche Bazaar",
+          "description": "The long climb to Namche.",
+          "from": "Phakding",
+          "to": "Namche Bazaar",
+          "altitudeM": 3440,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8057, 86.7143]
+        },
+        {
+          "day": 3,
+          "title": "Rest and acclimatise in Namche Bazaar",
+          "description": "Acclimatisation hike to Khumjung.",
+          "from": "Namche Bazaar",
+          "to": "Namche Bazaar",
+          "altitudeM": 3440,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8057, 86.7143]
+        },
+        {
+          "day": 4,
+          "title": "Namche Bazaar to Dole",
+          "description": "Leave the main Everest trail at Mong La.",
+          "from": "Namche Bazaar",
+          "to": "Dole",
+          "altitudeM": 4040,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.87, 86.729]
+        },
+        {
+          "day": 5,
+          "title": "Dole to Machhermo",
+          "description": "A short day for the altitude.",
+          "from": "Dole",
+          "to": "Machhermo",
+          "altitudeM": 4470,
+          "walkingHours": 4,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.9, 86.711]
+        },
+        {
+          "day": 6,
+          "title": "Machhermo to Gokyo",
+          "description": "Past the first lakes to Gokyo.",
+          "from": "Machhermo",
+          "to": "Gokyo",
+          "altitudeM": 4790,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.953, 86.694]
+        },
+        {
+          "day": 7,
+          "title": "Rest and acclimatise in Gokyo",
+          "description": "Dawn climb of Gokyo Ri over four 8,000 m peaks.",
+          "from": "Gokyo",
+          "to": "Gokyo",
+          "altitudeM": 5357,
+          "walkingHours": 4,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.962, 86.683]
+        },
+        {
+          "day": 8,
+          "title": "Gokyo to Dole",
+          "description": "Descend the Dudh Koshi valley.",
+          "from": "Gokyo",
+          "to": "Dole",
+          "altitudeM": 4040,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.87, 86.729]
+        },
+        {
+          "day": 9,
+          "title": "Dole to Namche Bazaar",
+          "description": "Back to Namche.",
+          "from": "Dole",
+          "to": "Namche Bazaar",
+          "altitudeM": 3440,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.8057, 86.7143]
+        },
+        {
+          "day": 10,
+          "title": "Namche Bazaar to Lukla",
+          "description": "Last day on the trail.",
+          "from": "Namche Bazaar",
+          "to": "Lukla",
+          "altitudeM": 2860,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [27.687, 86.7314]
+        }
+      ]
+    },
+    {
+      "id": "cb6407e3-fcf0-4193-95e0-5b631e8a8a80",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "manaslu-circuit-route",
+      "name": "Manaslu Circuit route",
+      "destinationId": "82186e17-61c2-4759-8b03-65899dbfaaa5",
+      "summary": "",
+      "distanceKm": null,
+      "days": [
+        {
+          "day": 1,
+          "title": "Soti Khola to Machha Khola",
+          "description": "Along the Budhi Gandaki.",
+          "from": "Soti Khola",
+          "to": "Machha Khola",
+          "altitudeM": 930,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.243, 84.89]
+        },
+        {
+          "day": 2,
+          "title": "Machha Khola to Jagat",
+          "description": "Hot springs at Tatopani, then the permit check at Jagat.",
+          "from": "Machha Khola",
+          "to": "Jagat",
+          "altitudeM": 1340,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.326, 84.897]
+        },
+        {
+          "day": 3,
+          "title": "Jagat to Deng",
+          "description": "Into the restricted area.",
+          "from": "Jagat",
+          "to": "Deng",
+          "altitudeM": 1860,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.412, 84.867]
+        },
+        {
+          "day": 4,
+          "title": "Deng to Namrung",
+          "description": "Gurung villages and mani walls.",
+          "from": "Deng",
+          "to": "Namrung",
+          "altitudeM": 2630,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.524, 84.786]
+        },
+        {
+          "day": 5,
+          "title": "Namrung to Samagaon",
+          "description": "Through Lho with Manaslu ahead.",
+          "from": "Namrung",
+          "to": "Samagaon",
+          "altitudeM": 3530,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.588, 84.637]
+        },
+        {
+          "day": 6,
+          "title": "Rest and acclimatise in Samagaon",
+          "description": "Hike to Birendra Lake or Pungyen Gompa.",
+          "from": "Samagaon",
+          "to": "Samagaon",
+          "altitudeM": 3530,
+          "walkingHours": 4,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.588, 84.637]
+        },
+        {
+          "day": 7,
+          "title": "Samagaon to Samdo",
+          "description": "Short day near the Tibetan border.",
+          "from": "Samagaon",
+          "to": "Samdo",
+          "altitudeM": 3860,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.665, 84.629]
+        },
+        {
+          "day": 8,
+          "title": "Samdo to Dharamsala",
+          "description": "To the last shelter below the pass.",
+          "from": "Samdo",
+          "to": "Dharamsala",
+          "altitudeM": 4460,
+          "walkingHours": 4,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.681, 84.56]
+        },
+        {
+          "day": 9,
+          "title": "Dharamsala to Bimthang",
+          "description": "Over the Larkya La (5,106 m) and down to Bimthang.",
+          "from": "Dharamsala",
+          "to": "Bimthang",
+          "altitudeM": 3720,
+          "walkingHours": 9,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.651, 84.46]
+        },
+        {
+          "day": 10,
+          "title": "Bimthang to Tilije",
+          "description": "Down through forest to the Marsyangdi side.",
+          "from": "Bimthang",
+          "to": "Tilije",
+          "altitudeM": 2300,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.556, 84.394]
+        },
+        {
+          "day": 11,
+          "title": "Tilije to Dharapani",
+          "description": "Join the Annapurna Circuit and drive out.",
+          "from": "Tilije",
+          "to": "Dharapani",
+          "altitudeM": 1860,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.538, 84.358]
+        }
+      ]
+    },
+    {
+      "id": "0e792f68-4081-4299-b1a0-12d01f6abdf6",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "upper-mustang-route",
+      "name": "Upper Mustang route",
+      "destinationId": "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
+      "summary": "",
+      "distanceKm": null,
+      "days": [
+        {
+          "day": 1,
+          "title": "Jomsom to Kagbeni",
+          "description": "Fly to Jomsom and walk up the Kali Gandaki.",
+          "from": "Jomsom",
+          "to": "Kagbeni",
+          "altitudeM": 2810,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.838, 83.783]
+        },
+        {
+          "day": 2,
+          "title": "Kagbeni to Chele",
+          "description": "Into Upper Mustang past cave dwellings.",
+          "from": "Kagbeni",
+          "to": "Chele",
+          "altitudeM": 3050,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.91, 83.816]
+        },
+        {
+          "day": 3,
+          "title": "Chele to Syangboche",
+          "description": "Over a series of windy passes.",
+          "from": "Chele",
+          "to": "Syangboche",
+          "altitudeM": 3800,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.99, 83.843]
+        },
+        {
+          "day": 4,
+          "title": "Syangboche to Ghami",
+          "description": "Over the Nyi La (4,010 m) to Ghami.",
+          "from": "Syangboche",
+          "to": "Ghami",
+          "altitudeM": 3520,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [29.04, 83.857]
+        },
+        {
+          "day": 5,
+          "title": "Ghami to Tsarang",
+          "description": "Past the longest mani wall in Mustang.",
+          "from": "Ghami",
+          "to": "Tsarang",
+          "altitudeM": 3560,
+          "walkingHours": 5,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [29.102, 83.869]
+        },
+        {
+          "day": 6,
+          "title": "Tsarang to Lo Manthang",
+          "description": "Into the walled capital of Lo.",
+          "from": "Tsarang",
+          "to": "Lo Manthang",
+          "altitudeM": 3840,
+          "walkingHours": 4,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [29.183, 83.959]
+        },
+        {
+          "day": 7,
+          "title": "Rest and acclimatise in Lo Manthang",
+          "description": "Monasteries and the royal palace.",
+          "from": "Lo Manthang",
+          "to": "Lo Manthang",
+          "altitudeM": 3840,
+          "walkingHours": 3,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [29.183, 83.959]
+        },
+        {
+          "day": 8,
+          "title": "Lo Manthang to Dhakmar",
+          "description": "Return by Ghar Gompa and the red cliffs.",
+          "from": "Lo Manthang",
+          "to": "Dhakmar",
+          "altitudeM": 3820,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [29.066, 83.889]
+        },
+        {
+          "day": 9,
+          "title": "Dhakmar to Chhusang",
+          "description": "Long descent through Ghiling.",
+          "from": "Dhakmar",
+          "to": "Chhusang",
+          "altitudeM": 2980,
+          "walkingHours": 7,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.965, 83.803]
+        },
+        {
+          "day": 10,
+          "title": "Chhusang to Jomsom",
+          "description": "Back down the Kali Gandaki.",
+          "from": "Chhusang",
+          "to": "Jomsom",
+          "altitudeM": 2720,
+          "walkingHours": 6,
+          "distanceKm": null,
+          "stay": "teahouse",
+          "meals": ["breakfast", "lunch", "dinner"],
+          "coords": [28.7804, 83.7233]
+        }
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "id": "593e3922-d3aa-4273-b00c-c0a2922320e9",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "everest-base-camp",
+      "name": "Everest Base Camp",
+      "regionId": "3e4ab964-e3a5-4d7f-aee4-ba16140dbda7",
+      "summary": "Sherpa villages, monasteries and glacier moraine to the foot of the highest mountain on Earth.",
+      "description": "The classic trek of the Khumbu. From the airstrip at Lukla the trail follows the Dudh Koshi to Namche Bazaar, the Sherpa trading town, then climbs past Tengboche monastery into the high valleys below Everest, Lhotse and Ama Dablam. Rest days are built in so your body can adjust to the altitude. The high point is a dawn climb of Kala Patthar, the best view of Everest itself.",
+      "difficulty": "challenging",
+      "typicalDays": {
+        "min": 12,
+        "max": 14
+      },
+      "maxAltitudeM": 5644,
+      "bestSeasons": ["spring", "autumn"],
+      "permits": [],
+      "startPoint": "Lukla",
+      "endPoint": "Lukla",
+      "referenceRouteId": "f81eeede-3929-44b8-9163-f1b61d39d2b9",
+      "coverImage": null,
+      "gallery": [],
+      "popularity": 100,
+      "seo": {}
+    },
+    {
+      "id": "939dd816-fdb7-4684-b5bd-fff613f76f64",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "annapurna-base-camp",
+      "name": "Annapurna Base Camp",
+      "regionId": "74ee2414-bfd1-4a6e-8d57-a8bb7c5b9cd2",
+      "summary": "Gurung villages and rhododendron forest into a ring of peaks inside the Annapurna Sanctuary.",
+      "description": "A trek from Pokhara into the Annapurna Sanctuary, a glacier basin surrounded by Annapurna I, Hiunchuli and the fishtail summit of Machhapuchhre. The route passes through Gurung villages and terraced hills, then follows the Modi Khola gorge through bamboo and rhododendron forest. Lodges are good all the way, and the altitude stays moderate.",
+      "difficulty": "moderate",
+      "typicalDays": {
+        "min": 7,
+        "max": 11
+      },
+      "maxAltitudeM": 4130,
+      "bestSeasons": ["spring", "autumn"],
+      "permits": [],
+      "startPoint": "Nayapul",
+      "endPoint": "Nayapul",
+      "referenceRouteId": "9862fbf7-f2fc-43ee-bcd0-f7f93cfd7a9b",
+      "coverImage": {
+        "mediaId": "eaa41ad6-6be8-4f96-bcc4-2e5216c1a72b",
+        "alt": "The Annapurna Base Camp sign and prayer flags in front of the lodges, below a great snow face"
+      },
+      "gallery": [],
+      "popularity": 90,
+      "seo": {}
+    },
+    {
+      "id": "773c9155-ed54-44af-b93f-32a6621ee537",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "langtang-valley",
+      "name": "Langtang Valley",
+      "regionId": "4160e173-93db-4b18-b950-ac640baa1c2f",
+      "summary": "A short drive from Kathmandu to a glacier valley of yak pastures, Tamang culture and Kyanjin Gompa.",
+      "description": "The closest big valley to Kathmandu. A day’s drive reaches Syabrubesi, and from there the trail climbs through forest where red pandas live into the wide upper valley. Langtang village was rebuilt after the 2015 earthquake. At Kyanjin Gompa you can taste local yak cheese and climb Kyanjin Ri for a view of the Langtang glaciers.",
+      "difficulty": "moderate",
+      "typicalDays": {
+        "min": 7,
+        "max": 10
+      },
+      "maxAltitudeM": 4773,
+      "bestSeasons": ["spring", "autumn"],
+      "permits": [],
+      "startPoint": "Syabrubesi",
+      "endPoint": "Syabrubesi",
+      "referenceRouteId": "467192a0-c889-4a0d-8226-dc6f9931d859",
+      "coverImage": {
+        "mediaId": "fd3c4f54-bb89-4e49-802f-6258c3f779f4",
+        "alt": "Two trekkers walk up the rocky Langtang valley towards snow peaks"
+      },
+      "gallery": [],
+      "popularity": 70,
+      "seo": {}
+    },
+    {
+      "id": "5753230e-c538-4545-b240-4999d9727826",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "gokyo-lakes",
+      "name": "Gokyo Lakes",
+      "regionId": "3e4ab964-e3a5-4d7f-aee4-ba16140dbda7",
+      "summary": "Turquoise glacial lakes and the view from Gokyo Ri over Everest, Lhotse, Makalu and Cho Oyu.",
+      "description": "A quieter alternative to Everest Base Camp. After Namche the route leaves the main trail and climbs the Dudh Koshi valley beside the Ngozumpa glacier, the longest in Nepal, to a chain of turquoise lakes. From the top of Gokyo Ri you see four of the six highest mountains on Earth.",
+      "difficulty": "challenging",
+      "typicalDays": {
+        "min": 10,
+        "max": 13
+      },
+      "maxAltitudeM": 5357,
+      "bestSeasons": ["spring", "autumn"],
+      "permits": [],
+      "startPoint": "Lukla",
+      "endPoint": "Lukla",
+      "referenceRouteId": "866b8005-efa1-419d-b08b-9a5889cd7926",
+      "coverImage": null,
+      "gallery": [],
+      "popularity": 60,
+      "seo": {}
+    },
+    {
+      "id": "82186e17-61c2-4759-8b03-65899dbfaaa5",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "manaslu-circuit",
+      "name": "Manaslu Circuit",
+      "regionId": "dfddfc77-3c86-4e3f-8bfc-3bf36d3eea52",
+      "summary": "A quieter circuit around the eighth-highest peak, over the Larkya La. Needs a licensed guide.",
+      "description": "A full circuit of Manaslu, the eighth-highest mountain. The trail climbs the deep Budhi Gandaki gorge into Tibetan-influenced villages like Samagaon, then crosses the Larkya La at 5,106 m. It is a restricted area: you need a special permit, a licensed guide and at least two trekkers.",
+      "difficulty": "strenuous",
+      "typicalDays": {
+        "min": 14,
+        "max": 18
+      },
+      "maxAltitudeM": 5106,
+      "bestSeasons": ["spring", "autumn"],
+      "permits": [],
+      "startPoint": "Soti Khola",
+      "endPoint": "Dharapani",
+      "referenceRouteId": "cb6407e3-fcf0-4193-95e0-5b631e8a8a80",
+      "coverImage": null,
+      "gallery": [],
+      "popularity": 50,
+      "seo": {}
+    },
+    {
+      "id": "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "upper-mustang",
+      "name": "Upper Mustang",
+      "regionId": "9f3f7346-dc3d-4a3e-8b40-14a2d60d49a5",
+      "summary": "Dry canyons, cave dwellings and the walled town of Lo Manthang in the old Kingdom of Lo.",
+      "description": "Upper Mustang lies north of the Himalaya, in the rain shadow, so it can be walked even in the monsoon. Wind-carved red and ochre cliffs, cave dwellings and old monasteries lead to Lo Manthang, the walled capital of the former Kingdom of Lo. A restricted-area permit is needed.",
+      "difficulty": "moderate",
+      "typicalDays": {
+        "min": 10,
+        "max": 14
+      },
+      "maxAltitudeM": 4010,
+      "bestSeasons": ["spring", "summer", "autumn"],
+      "permits": [],
+      "startPoint": "Jomsom",
+      "endPoint": "Jomsom",
+      "referenceRouteId": "0e792f68-4081-4299-b1a0-12d01f6abdf6",
+      "coverImage": null,
+      "gallery": [],
+      "popularity": 40,
+      "seo": {}
+    }
+  ],
+  "guides": [
+    {
+      "id": "401c5b07-e62d-4662-b675-e354e49a2c51",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "pasang-l",
+      "name": "Pasang L.",
+      "photo": null,
+      "bio": "Grew up in Khumjung and has walked the Khumbu trails for most of his life.",
+      "languages": ["ne", "en", "de"],
+      "yearsExperience": 14,
+      "destinationIds": [
+        "593e3922-d3aa-4273-b00c-c0a2922320e9",
+        "5753230e-c538-4545-b240-4999d9727826"
+      ],
+      "availability": "available",
+      "availabilityNote": "",
+      "licenceNumber": null,
+      "contact": {}
+    },
+    {
+      "id": "929c7833-06a7-430c-8d1f-f2e9d3b9a3de",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "sita-g",
+      "name": "Sita G.",
+      "photo": null,
+      "bio": "From a Gurung village near Ghandruk; leads small groups into the Sanctuary.",
+      "languages": ["ne", "en"],
+      "yearsExperience": 8,
+      "destinationIds": ["939dd816-fdb7-4684-b5bd-fff613f76f64"],
+      "availability": "available",
+      "availabilityNote": "",
+      "licenceNumber": null,
+      "contact": {}
+    },
+    {
+      "id": "66d5886d-3d50-4e2e-be8e-5796831d321b",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "dawa-t",
+      "name": "Dawa T.",
+      "photo": null,
+      "bio": "Tamang guide from the Langtang valley, at home on its glaciers and cheese farms.",
+      "languages": ["ne", "en", "zh"],
+      "yearsExperience": 10,
+      "destinationIds": ["773c9155-ed54-44af-b93f-32a6621ee537"],
+      "availability": "available",
+      "availabilityNote": "",
+      "licenceNumber": null,
+      "contact": {}
+    },
+    {
+      "id": "902d8f9d-2da7-4680-8e36-3a8d68bbcd8e",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "bikash-r",
+      "name": "Bikash R.",
+      "photo": null,
+      "bio": "Licensed for restricted areas; has crossed the Larkya La more than forty times.",
+      "languages": ["ne", "en", "fr"],
+      "yearsExperience": 16,
+      "destinationIds": [
+        "82186e17-61c2-4759-8b03-65899dbfaaa5",
+        "dd2cf996-3f28-44ee-9ed2-ca6922e7311c"
+      ],
+      "availability": "available",
+      "availabilityNote": "",
+      "licenceNumber": null,
+      "contact": {}
+    },
+    {
+      "id": "4eb02172-fc6c-47ba-a22a-4b264c9c78ba",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "maya-t",
+      "name": "Maya T.",
+      "photo": null,
+      "bio": "Thakali guide from Marpha who knows every monastery between Kagbeni and Lo.",
+      "languages": ["ne", "en", "es"],
+      "yearsExperience": 7,
+      "destinationIds": [
+        "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
+        "939dd816-fdb7-4684-b5bd-fff613f76f64"
+      ],
+      "availability": "available",
+      "availabilityNote": "",
+      "licenceNumber": null,
+      "contact": {}
+    },
+    {
+      "id": "d3260e03-cac4-444f-92fa-0be1dfef2223",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "karma-d",
+      "name": "Karma D.",
+      "photo": null,
+      "bio": "Independent guide for the Everest region, working with several agencies.",
+      "languages": ["ne", "en", "ja"],
+      "yearsExperience": 11,
+      "destinationIds": [
+        "593e3922-d3aa-4273-b00c-c0a2922320e9",
+        "5753230e-c538-4545-b240-4999d9727826",
+        "773c9155-ed54-44af-b93f-32a6621ee537"
+      ],
+      "availability": "available",
+      "availabilityNote": "",
+      "licenceNumber": null,
+      "contact": {}
+    }
+  ],
+  "packages": [
+    {
+      "id": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "ebc-classic-teahouse",
+      "title": "Everest Base Camp classic teahouse trek",
+      "destinationId": "593e3922-d3aa-4273-b00c-c0a2922320e9",
+      "routeId": "f81eeede-3929-44b8-9163-f1b61d39d2b9",
+      "guideIds": ["401c5b07-e62d-4662-b675-e354e49a2c51"],
+      "durationDays": 12,
+      "pricePerPerson": {
+        "amount": 145000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 1,
+        "max": 12
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Kathmandu–Lukla return flights"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "ebc-with-porter",
+      "title": "Everest Base Camp with porter and extra rest day",
+      "destinationId": "593e3922-d3aa-4273-b00c-c0a2922320e9",
+      "routeId": "f81eeede-3929-44b8-9163-f1b61d39d2b9",
+      "guideIds": ["d3260e03-cac4-444f-92fa-0be1dfef2223"],
+      "durationDays": 14,
+      "pricePerPerson": {
+        "amount": 179000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 2,
+        "max": 8
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "One porter for two trekkers",
+        "Kathmandu–Lukla return flights"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "abc-sanctuary-trek",
+      "title": "Annapurna Sanctuary teahouse trek",
+      "destinationId": "939dd816-fdb7-4684-b5bd-fff613f76f64",
+      "routeId": "9862fbf7-f2fc-43ee-bcd0-f7f93cfd7a9b",
+      "guideIds": ["929c7833-06a7-430c-8d1f-f2e9d3b9a3de"],
+      "durationDays": 8,
+      "pricePerPerson": {
+        "amount": 8500000,
+        "currency": "NPR"
+      },
+      "groupSize": {
+        "min": 1,
+        "max": 10
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Pokhara–Nayapul transport both ways"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "abc-relaxed-pace",
+      "title": "Annapurna Base Camp at a relaxed pace",
+      "destinationId": "939dd816-fdb7-4684-b5bd-fff613f76f64",
+      "routeId": "9862fbf7-f2fc-43ee-bcd0-f7f93cfd7a9b",
+      "guideIds": ["4eb02172-fc6c-47ba-a22a-4b264c9c78ba"],
+      "durationDays": 10,
+      "pricePerPerson": {
+        "amount": 82000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 2,
+        "max": 8
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Porter",
+        "Pokhara hotel before and after"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "langtang-valley-trek",
+      "title": "Langtang Valley and Kyanjin Ri",
+      "destinationId": "773c9155-ed54-44af-b93f-32a6621ee537",
+      "routeId": "467192a0-c889-4a0d-8226-dc6f9931d859",
+      "guideIds": ["66d5886d-3d50-4e2e-be8e-5796831d321b"],
+      "durationDays": 7,
+      "pricePerPerson": {
+        "amount": 6200000,
+        "currency": "NPR"
+      },
+      "groupSize": {
+        "min": 1,
+        "max": 12
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Kathmandu–Syabrubesi jeep both ways"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "6f1be842-b915-4052-977f-49348282d96f",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "langtang-budget-group",
+      "title": "Langtang in a small group, by public bus",
+      "destinationId": "773c9155-ed54-44af-b93f-32a6621ee537",
+      "routeId": "467192a0-c889-4a0d-8226-dc6f9931d859",
+      "guideIds": [],
+      "durationDays": 8,
+      "pricePerPerson": {
+        "amount": 4800000,
+        "currency": "NPR"
+      },
+      "groupSize": {
+        "min": 3,
+        "max": 12
+      },
+      "included": ["Group guide", "Teahouse rooms", "Permits", "Public bus tickets"],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging",
+        "Meals on the trail"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "gokyo-lakes-trek",
+      "title": "Gokyo Lakes and Gokyo Ri",
+      "destinationId": "5753230e-c538-4545-b240-4999d9727826",
+      "routeId": "866b8005-efa1-419d-b08b-9a5889cd7926",
+      "guideIds": ["401c5b07-e62d-4662-b675-e354e49a2c51"],
+      "durationDays": 11,
+      "pricePerPerson": {
+        "amount": 135000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 1,
+        "max": 10
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Kathmandu–Lukla return flights"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "gokyo-independent-guide",
+      "title": "Gokyo with an independent guide",
+      "destinationId": "5753230e-c538-4545-b240-4999d9727826",
+      "routeId": "866b8005-efa1-419d-b08b-9a5889cd7926",
+      "guideIds": ["d3260e03-cac4-444f-92fa-0be1dfef2223"],
+      "durationDays": 12,
+      "pricePerPerson": {
+        "amount": 124000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 1,
+        "max": 4
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging",
+        "Kathmandu–Lukla flights"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "manaslu-circuit-trek",
+      "title": "Manaslu Circuit over the Larkya La",
+      "destinationId": "82186e17-61c2-4759-8b03-65899dbfaaa5",
+      "routeId": "cb6407e3-fcf0-4193-95e0-5b631e8a8a80",
+      "guideIds": ["902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"],
+      "durationDays": 14,
+      "pricePerPerson": {
+        "amount": 169000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 2,
+        "max": 10
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Manaslu restricted-area permit",
+        "Jeep both ways"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "manaslu-circuit-local-rate",
+      "title": "Manaslu Circuit, Nepali resident rate",
+      "destinationId": "82186e17-61c2-4759-8b03-65899dbfaaa5",
+      "routeId": "cb6407e3-fcf0-4193-95e0-5b631e8a8a80",
+      "guideIds": ["902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"],
+      "durationDays": 13,
+      "pricePerPerson": {
+        "amount": 13500000,
+        "currency": "NPR"
+      },
+      "groupSize": {
+        "min": 2,
+        "max": 8
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Manaslu restricted-area permit"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging",
+        "Transport to Soti Khola"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "upper-mustang-trek",
+      "title": "Upper Mustang to Lo Manthang",
+      "destinationId": "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
+      "routeId": "0e792f68-4081-4299-b1a0-12d01f6abdf6",
+      "guideIds": ["4eb02172-fc6c-47ba-a22a-4b264c9c78ba"],
+      "durationDays": 10,
+      "pricePerPerson": {
+        "amount": 210000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 2,
+        "max": 10
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Upper Mustang restricted-area permit",
+        "Pokhara–Jomsom flights"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    },
+    {
+      "id": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "status": "published",
+      "version": 1,
+      "createdAt": "2026-12-25T00:00:00.000Z",
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "publishedAt": "2026-12-25T00:00:00.000Z",
+      "createdBy": null,
+      "updatedBy": null,
+      "slug": "upper-mustang-with-camping",
+      "title": "Upper Mustang with a camping night",
+      "destinationId": "dd2cf996-3f28-44ee-9ed2-ca6922e7311c",
+      "routeId": "0e792f68-4081-4299-b1a0-12d01f6abdf6",
+      "guideIds": ["902d8f9d-2da7-4680-8e36-3a8d68bbcd8e"],
+      "durationDays": 12,
+      "pricePerPerson": {
+        "amount": 235000,
+        "currency": "USD"
+      },
+      "groupSize": {
+        "min": 2,
+        "max": 8
+      },
+      "included": [
+        "Licensed guide",
+        "Teahouse rooms on a twin-share basis",
+        "Three meals a day on the trail",
+        "National park and TIMS permits",
+        "Upper Mustang permit",
+        "Camping gear and cook"
+      ],
+      "notIncluded": [
+        "International flights and Nepal visa",
+        "Travel insurance with helicopter rescue",
+        "Tips for guide and porters",
+        "Drinks, hot showers and charging"
+      ],
+      "cancellationPolicy": "",
+      "coverImage": null,
+      "seo": {}
+    }
+  ],
+  "departures": [
+    {
+      "id": "a0e87041-f5f6-4175-9a12-bf0f16c81721",
+      "packageId": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "3b17151d-5186-4088-a02f-e240a681e9b0",
+      "packageId": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 7
+    },
+    {
+      "id": "439af11c-5272-4c84-b739-d19448bf7797",
+      "packageId": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 21
+    },
+    {
+      "id": "68ee9971-deed-48dd-8cdd-ca51d06e8695",
+      "packageId": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 35
+    },
+    {
+      "id": "c04c9639-2b79-489c-8d79-e4269bf930cc",
+      "packageId": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 49
+    },
+    {
+      "id": "b676a275-2d41-4094-b374-cfbcc79e83d8",
+      "packageId": "e16334e2-a6c5-476d-8af8-2e64505490c7",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 63
+    },
+    {
+      "id": "7184477d-a7e0-4139-a32c-ef9dec79ce0f",
+      "packageId": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "a5a09665-fa00-4f1b-99ef-d6407f252cd9",
+      "packageId": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 10
+    },
+    {
+      "id": "80d59e46-915a-449d-92e5-a2890747a44a",
+      "packageId": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 24
+    },
+    {
+      "id": "8761bbd3-d8bf-4d3d-a3ed-5c17706f2221",
+      "packageId": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 38
+    },
+    {
+      "id": "97767c2b-3ecb-4a51-ad33-a76bb64d3750",
+      "packageId": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 52
+    },
+    {
+      "id": "9baac697-1361-45b6-b373-08260fa8602c",
+      "packageId": "2c32d967-d877-420c-84bb-4e12e20bc324",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 66
+    },
+    {
+      "id": "cf95f384-fca4-40f1-bc17-33dd550b4ae0",
+      "packageId": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "11387c3c-8e7c-4914-ab3e-a317cf44dd10",
+      "packageId": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 13
+    },
+    {
+      "id": "d31ba34b-68f3-45a7-9ced-f8048a5e2e5d",
+      "packageId": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 27
+    },
+    {
+      "id": "62567c80-bb23-4437-ae45-afcea02b2899",
+      "packageId": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 41
+    },
+    {
+      "id": "018d489c-d6bf-4572-a7e7-09aa6c0afcff",
+      "packageId": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 55
+    },
+    {
+      "id": "93b8ebd1-01dc-41b6-a36e-1c5c3435ea00",
+      "packageId": "a69ad17a-06f2-4a56-985b-abee2ef88b28",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 69
+    },
+    {
+      "id": "5561a44f-ed45-483a-b6df-7852e500bf8a",
+      "packageId": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "8fca3e78-e88f-4f97-81fa-cf1d8d832c2c",
+      "packageId": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 16
+    },
+    {
+      "id": "aed0fa3f-eecb-46a4-a6a7-b1358727f771",
+      "packageId": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 30
+    },
+    {
+      "id": "d7464a56-62cf-4718-aede-a33ac6e60f6e",
+      "packageId": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 44
+    },
+    {
+      "id": "b3df36cd-d286-47d1-93f9-e6577091a595",
+      "packageId": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 58
+    },
+    {
+      "id": "597099fa-ee05-44ef-90e7-67f66a8173b5",
+      "packageId": "b62b102c-5c50-4f4a-952c-086967fad8cf",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 72
+    },
+    {
+      "id": "86fd4c69-f136-46a9-8b97-eb2065c1cb88",
+      "packageId": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "389071c4-cdd2-4d43-82c6-1d9d9d89f63d",
+      "packageId": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 19
+    },
+    {
+      "id": "e9185fc9-7899-4ce2-b9e9-887b421a4125",
+      "packageId": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 33
+    },
+    {
+      "id": "c3094bdd-575b-4126-ad19-33efaa76de5f",
+      "packageId": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 47
+    },
+    {
+      "id": "51f32d5b-3b53-4599-a8a1-83f43a5dbb59",
+      "packageId": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 61
+    },
+    {
+      "id": "e2f1b2e1-b30f-43b1-a2f6-4ece38578b5b",
+      "packageId": "7bd24bfe-7ab8-4920-914b-4459d0424386",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 75
+    },
+    {
+      "id": "3e48b41a-efc9-4a68-bb6d-a8edb9772ce4",
+      "packageId": "6f1be842-b915-4052-977f-49348282d96f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "136ead91-a577-4d60-9d3c-e0e5ef872b5b",
+      "packageId": "6f1be842-b915-4052-977f-49348282d96f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 7
+    },
+    {
+      "id": "89d5c378-e8a1-4e38-ac11-9292a92addbe",
+      "packageId": "6f1be842-b915-4052-977f-49348282d96f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 21
+    },
+    {
+      "id": "e70c5907-16ce-41b1-8486-3f617d19b5af",
+      "packageId": "6f1be842-b915-4052-977f-49348282d96f",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 35
+    },
+    {
+      "id": "a9e069e6-2ccf-4f56-9a83-a9655956148d",
+      "packageId": "6f1be842-b915-4052-977f-49348282d96f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 49
+    },
+    {
+      "id": "a7ad31cc-98df-4d64-8bf2-de181687d42b",
+      "packageId": "6f1be842-b915-4052-977f-49348282d96f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 63
+    },
+    {
+      "id": "f2b59c91-85fc-47e0-8d52-2c3494e02461",
+      "packageId": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "71a9edc2-b5fe-4496-9551-99ea6ac89d82",
+      "packageId": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 10
+    },
+    {
+      "id": "eea711ee-f455-4d0e-a540-4e0a027f0e9f",
+      "packageId": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 24
+    },
+    {
+      "id": "de92da9c-aca7-487e-b785-6ac409dae5f3",
+      "packageId": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 38
+    },
+    {
+      "id": "c5d63ad8-bb55-4386-b399-7b4818171f44",
+      "packageId": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 52
+    },
+    {
+      "id": "fdc0c48d-542e-4134-a0f6-10136fbe29a6",
+      "packageId": "c52cc27b-f44a-454a-b338-346eb9e8d87f",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 66
+    },
+    {
+      "id": "9679638b-4266-4bd8-89fa-909b12e4aef2",
+      "packageId": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "cb2ee649-27bd-49b7-a5ad-0a3040eefbde",
+      "packageId": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 13
+    },
+    {
+      "id": "a74db7cd-a490-45f0-9b14-7bc86e437b9a",
+      "packageId": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 27
+    },
+    {
+      "id": "7f11a3d0-8ffe-4632-a1b0-d47e7e4cb18b",
+      "packageId": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 41
+    },
+    {
+      "id": "7b879687-0211-4957-bfdd-22f8646afc99",
+      "packageId": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 55
+    },
+    {
+      "id": "6f851fb2-cc2c-481b-9356-3c9f2c407214",
+      "packageId": "e1a2126e-3f05-4309-b8c9-a822ae285974",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 69
+    },
+    {
+      "id": "d82db1ef-73a5-4106-9425-ede31d2d0d7f",
+      "packageId": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "f932835b-e49a-4e99-91d3-f288245269c1",
+      "packageId": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 16
+    },
+    {
+      "id": "99bf871b-6341-4736-a424-bb9938d1ee5c",
+      "packageId": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 30
+    },
+    {
+      "id": "192ebdc5-599b-4d42-9ee9-4556e477e66c",
+      "packageId": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 44
+    },
+    {
+      "id": "2eb81885-28c7-4bab-a3d2-1574bfb9031d",
+      "packageId": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 58
+    },
+    {
+      "id": "c27b62b9-fa1b-44cc-895f-ad8f1054f49c",
+      "packageId": "0b59e8be-e286-4c5d-b864-3e3069377514",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 72
+    },
+    {
+      "id": "ac36c14e-ce87-4842-a3a5-88349ab7600f",
+      "packageId": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "60e5f69e-2c75-4583-8b45-50879ccec35b",
+      "packageId": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 19
+    },
+    {
+      "id": "9cca400a-5b87-41b4-a0b0-c9bc3d7900ef",
+      "packageId": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 33
+    },
+    {
+      "id": "4b414d0f-0350-496d-86b9-a7ffc5473f3f",
+      "packageId": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 47
+    },
+    {
+      "id": "4b56cbe1-1abd-455e-921a-9b969c998963",
+      "packageId": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 61
+    },
+    {
+      "id": "20e9fbb0-0f67-4037-af01-5432f0c376a5",
+      "packageId": "57493389-2120-44dc-b69e-6b5fbe5cd406",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 75
+    },
+    {
+      "id": "0650e9f0-e700-4602-bd95-3694af4cc454",
+      "packageId": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "9d84367d-0cda-403d-b572-ba7f766ba47d",
+      "packageId": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 7
+    },
+    {
+      "id": "3c3c1dc5-9028-421a-95be-f4b9a2f4fe3e",
+      "packageId": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 21
+    },
+    {
+      "id": "46e250c0-214e-411f-87a3-f25e8d1f2c56",
+      "packageId": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 35
+    },
+    {
+      "id": "4f8578db-937f-4b78-97b8-7f9ba6f9fe13",
+      "packageId": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 49
+    },
+    {
+      "id": "f8c662a7-a060-49f8-8dca-3199bd57b3a0",
+      "packageId": "b23f0762-7bba-466b-a3a3-e4e7c6e45a07",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 63
+    },
+    {
+      "id": "8f95c700-1e41-4693-b69c-dd70a00f3de5",
+      "packageId": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": -6
+    },
+    {
+      "id": "1cdcc159-c456-4180-96e4-8f1f97866e80",
+      "packageId": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 3,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 10
+    },
+    {
+      "id": "92a1d4da-db63-4df8-a90a-cec8f9f2f31c",
+      "packageId": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 12,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 24
+    },
+    {
+      "id": "9621ea5e-c0be-436d-ad83-36a42dd77fb9",
+      "packageId": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "seatsTotal": 10,
+      "seatsHeld": 0,
+      "seatsBooked": 8,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 38
+    },
+    {
+      "id": "d87d243c-4471-4074-a2e3-b3235aff3f2f",
+      "packageId": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "cancelled",
+      "version": 1,
+      "startOffsetDays": 52
+    },
+    {
+      "id": "929a2c6f-3094-4093-859d-e46714232f4b",
+      "packageId": "ade0f04e-9151-42d2-9c88-410e3cd77cba",
+      "seatsTotal": 12,
+      "seatsHeld": 0,
+      "seatsBooked": 0,
+      "status": "open",
+      "version": 1,
+      "startOffsetDays": 66
+    }
+  ],
+  "siteSettings": {
+    "siteName": "himalayanstoriestrek",
+    "tagline": "Treks in Nepal, with clear prices",
+    "logo": null,
+    "defaultSeo": {
+      "title": "himalayanstoriestrek: Treks in Nepal, with clear prices",
+      "description": "Explore trekking destinations in Nepal: routes day by day, local guides and transparent prices for each destination.",
+      "ogImageId": "f8c7eedc-5486-466a-829b-9be92cc59547"
+    },
+    "contact": {
+      "email": "hello@example.com",
+      "phone": "+9770000000000",
+      "whatsapp": "+9770000000000",
+      "address": "Thamel, Kathmandu, Nepal",
+      "hours": "Sunday to Friday, 9 am to 5 pm, Nepal time"
+    },
+    "social": {
+      "facebook": "https://example.com/facebook",
+      "instagram": "https://example.com/instagram",
+      "youtube": "https://example.com/youtube",
+      "tiktok": "https://example.com/tiktok",
+      "x": "https://example.com/x",
+      "tripadvisor": "https://example.com/tripadvisor"
+    },
+    "navLinks": [
+      {
+        "label": "Destinations",
+        "href": "/destinations"
+      },
+      {
+        "label": "Packages",
+        "href": "/packages"
+      },
+      {
+        "label": "When to go",
+        "href": "/when-to-go"
+      },
+      {
+        "label": "Guides",
+        "href": "/guides"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      }
+    ],
+    "footerLinks": [
+      {
+        "label": "Destinations",
+        "href": "/destinations"
+      },
+      {
+        "label": "Packages",
+        "href": "/packages"
+      },
+      {
+        "label": "When to go",
+        "href": "/when-to-go"
+      },
+      {
+        "label": "Guides",
+        "href": "/guides"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      },
+      {
+        "label": "My bookings",
+        "href": "/account/bookings"
+      }
+    ],
+    "footerAbout": "Every trail in the Himalaya has a story. Find yours: compare routes, meet local guides and see the price before you book.",
+    "emergencyNumbers": [
+      {
+        "label": "Tourist police",
+        "number": "1144"
+      },
+      {
+        "label": "Police",
+        "number": "100"
+      },
+      {
+        "label": "Ambulance",
+        "number": "102"
+      }
+    ],
+    "regions": [
+      {
+        "id": "3e4ab964-e3a5-4d7f-aee4-ba16140dbda7",
+        "slug": "everest",
+        "name": "Everest (Khumbu)",
+        "summary": "High trails, Sherpa culture and the biggest peaks on Earth.",
+        "position": 0
+      },
+      {
+        "id": "74ee2414-bfd1-4a6e-8d57-a8bb7c5b9cd2",
+        "slug": "annapurna",
+        "name": "Annapurna",
+        "summary": "Varied treks, from short ridge walks to the Annapurna Sanctuary.",
+        "position": 1
+      },
+      {
+        "id": "4160e173-93db-4b18-b950-ac640baa1c2f",
+        "slug": "langtang",
+        "name": "Langtang",
+        "summary": "Close to Kathmandu, with quiet glacier valleys and Tamang villages.",
+        "position": 2
+      },
+      {
+        "id": "dfddfc77-3c86-4e3f-8bfc-3bf36d3eea52",
+        "slug": "manaslu",
+        "name": "Manaslu",
+        "summary": "Remote circuits for experienced walkers, with a licensed guide.",
+        "position": 3
+      },
+      {
+        "id": "9f3f7346-dc3d-4a3e-8b40-14a2d60d49a5",
+        "slug": "mustang",
+        "name": "Mustang",
+        "summary": "Rain-shadow desert, cave dwellings and Tibetan heritage.",
+        "position": 4
+      }
+    ],
+    "notice": null,
+    "pageVideos": {
+      "destinations": {
+        "youtubeId": "gFVL2DdbJgs",
+        "title": "The Everest Base Camp trek, start to finish"
+      },
+      "packages": {
+        "youtubeId": "sEIhc_ozhr8",
+        "title": "The Annapurna Base Camp trek in 4K"
+      },
+      "whenToGo": {
+        "youtubeId": "gTL7TTkBsIo",
+        "title": "Trekking to Annapurna Base Camp"
+      },
+      "guides": {
+        "youtubeId": "-gbfB3OKxis",
+        "title": "Five days on the Langtang trek"
+      },
+      "contact": {
+        "youtubeId": "mnFEwBaIZU4",
+        "title": "The Langtang valley trek"
+      }
+    },
+    "version": 1,
+    "updatedAt": "2026-12-25T00:00:00.000Z",
+    "updatedBy": null
+  },
+  "homepage": [
+    {
+      "type": "hero",
+      "data": {
+        "eyebrow": "Trekking in Nepal",
+        "title": "Trek Nepal with the price up front",
+        "lead": "Compare routes, guides and prices, then book with a local agency.",
+        "image": {
+          "mediaId": "f8c7eedc-5486-466a-829b-9be92cc59547",
+          "alt": "Machhapuchhre (Fishtail) glowing gold at sunrise above dark ridges"
+        },
+        "searchPlaceholder": "Try Everest or Langtang",
+        "popularSearches": [
+          {
+            "label": "Everest",
+            "href": "/destinations?region=everest"
+          },
+          {
+            "label": "Annapurna",
+            "href": "/destinations?region=annapurna"
+          },
+          {
+            "label": "Langtang",
+            "href": "/destinations?region=langtang"
+          },
+          {
+            "label": "Under 10 days",
+            "href": "/destinations?maxDays=10"
+          }
+        ]
+      },
+      "position": 0,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "nextDepartures",
+      "data": {
+        "title": "Next departures",
+        "lead": "The soonest trips with open seats. The price is per person, in the agency’s own currency.",
+        "limit": 3
+      },
+      "position": 3,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "valueProps",
+      "data": {
+        "title": "Why plan with us",
+        "items": [
+          {
+            "title": "Clear prices",
+            "body": "Every package shows its price per person in NPR or USD, and what it does and does not include. No hidden extras."
+          },
+          {
+            "title": "Routes day by day",
+            "body": "See each day’s walk, where you sleep and the highest point, so you can judge a trek before you book it."
+          },
+          {
+            "title": "Local guides and agencies",
+            "body": "Book with agencies based in Nepal and read about the guides who walk the trail with you."
+          }
+        ]
+      },
+      "position": 6,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "popularDestinations",
+      "data": {
+        "title": "Popular routes",
+        "lead": "Six classic routes, from a week in Langtang to the high passes of Manaslu.",
+        "destinationIds": []
+      },
+      "position": 1,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "regions",
+      "data": {
+        "title": "Treks by region",
+        "lead": "Each region has its own landscape, culture and best season."
+      },
+      "position": 5,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "howItWorks",
+      "data": {
+        "title": "How booking works",
+        "steps": [
+          {
+            "title": "Choose a destination",
+            "body": "Filter by region, days and difficulty."
+          },
+          {
+            "title": "Compare packages",
+            "body": "Price, inclusions, guide and itinerary side by side."
+          },
+          {
+            "title": "Pick a departure",
+            "body": "Choose an open date and see how many seats are left."
+          },
+          {
+            "title": "Get a booking number",
+            "body": "The agency confirms your place. Look your booking up any time."
+          }
+        ]
+      },
+      "position": 4,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "guidesCta",
+      "data": {
+        "title": "Walk with someone who knows the trail",
+        "body": "A good guide knows where the tea is hot, when to rest and how to read the weather. Meet the guides behind each package.",
+        "points": ["Speak your language", "Years on these trails", "Work with agencies in Nepal"],
+        "ctaLabel": "Meet local guides"
+      },
+      "position": 2,
+      "visible": true,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "testimonials",
+      "data": {
+        "title": "What trekkers say",
+        "testimonialIds": []
+      },
+      "position": 7,
+      "visible": false,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    },
+    {
+      "type": "faq",
+      "data": {
+        "title": "Questions before you book",
+        "faqIds": []
+      },
+      "position": 8,
+      "visible": false,
+      "version": 1,
+      "updatedAt": "2026-12-25T00:00:00.000Z",
+      "updatedBy": null
+    }
+  ]
+}

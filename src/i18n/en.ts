@@ -120,17 +120,12 @@ export const en = {
     explore: 'Explore',
     about:
       'Every trail in the Himalaya has a story. Find yours: compare routes, meet local guides and see the price before you book.',
-    sampleNotice:
-      'This is an early version. Agencies, guides and prices are sample data, and bookings are demos that are not sent to any agency.',
     mapCredit: 'Maps use data from OpenStreetMap contributors.',
     copyright: (year: number) => `© ${year} himalayanstoriestrek`,
   },
   breadcrumbs: {
     label: 'Breadcrumb',
     home: 'Home',
-  },
-  badges: {
-    sampleData: 'Sample data',
   },
   units: {
     days: (min: number, max: number) =>
@@ -315,7 +310,6 @@ export const en = {
       'Ask about a trekking route in Nepal, a guide, a price or your booking: by WhatsApp, phone or email.',
     title: 'Contact us',
     lead: 'Ask about a route, a guide, a price or your booking.',
-    sampleNote: 'These contact details and links are placeholders for now.',
     channels: {
       title: 'Ways to reach us',
       whatsapp: 'WhatsApp',
@@ -475,8 +469,6 @@ export const en = {
     packagesTitle: 'Packages they lead',
     packagesLead: 'Choose a package to see its dates and book.',
     noPackages: 'No packages with this guide yet.',
-    sampleNote:
-      'This guide is invented sample data. A real profile will show the guide’s own words, checked by himalayanstoriestrek.',
   },
   faqs: {
     seeAll: 'All questions',
@@ -819,11 +811,14 @@ export const en = {
       back: 'Back to the booking',
     },
   },
+  video: {
+    watch: 'Watch the video',
+    onYoutube: 'Watch on YouTube',
+  },
   photo: {
     credit: (author: string, license: string) => `Photo: ${author}, ${license}`,
     creditsTitle: 'Photo credits',
-    creditsIntro:
-      'Placeholder photos from Wikimedia Commons, used under their Creative Commons licenses.',
+    creditsIntro: 'Who took the photos on this page.',
     source: 'Source',
   },
   home: {
@@ -2459,7 +2454,7 @@ export const en = {
     settings: {
       title: 'Site settings',
       description:
-        'Contact details, social links, the footer, emergency numbers, regions and the site notice. They show on every page.',
+        'Contact details, social links, the footer, emergency numbers, regions, page videos and the site notice. They show on every page.',
       save: 'Save settings',
       saved: 'Settings saved. Every page shows them now.',
       loadError: 'The settings could not be loaded. Reload the page to try again.',
@@ -2490,6 +2485,11 @@ export const en = {
           title: 'Regions',
           description:
             'The areas destinations belong to. A region a destination uses cannot be removed.',
+        },
+        videos: {
+          title: 'Page videos',
+          description:
+            'A Watch button in the header of each menu page plays the video in a pop-up, without leaving the page. Paste a YouTube link and a short title; leave both empty to hide the button.',
         },
         notice: {
           title: 'Site notice',
@@ -2538,6 +2538,16 @@ export const en = {
         region: (n: number) => `Region ${n}`,
         removeRegion: (n: number) => `Remove region ${n}`,
         notice: 'Notice',
+        videoPages: {
+          destinations: 'Destinations',
+          packages: 'Packages',
+          whenToGo: 'When to go',
+          guides: 'Guides',
+          contact: 'Contact',
+        },
+        videoUrl: (page: string) => `${page}: YouTube link`,
+        videoUrlHint: 'The address of the video, such as https://youtu.be/…',
+        videoTitle: (page: string) => `${page}: video title`,
       },
       errors: {
         general: 'The settings could not be saved. Reload the page and try again.',

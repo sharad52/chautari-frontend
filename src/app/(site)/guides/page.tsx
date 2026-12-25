@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { getDictionary } from '@/i18n';
 import { countGuideFilters, parseGuideFilters } from '@/lib/validation/guide-filters';
 import { listPublicGuides } from '@/server/public/guides';
+import { getSiteSettings } from '@/server/public/settings';
 
 const t = getDictionary('en');
 
@@ -19,12 +20,16 @@ export const metadata: Metadata = {
 
 export default async function GuidesPage({ searchParams }: PageProps<'/guides'>) {
   const filters = parseGuideFilters(await searchParams);
-  const { items, destinations, languages } = await listPublicGuides(filters);
+  const [{ items, destinations, languages }, settings] = await Promise.all([
+    listPublicGuides(filters),
+    getSiteSettings(),
+  ]);
   const active = countGuideFilters(filters);
 
   return (
     <>
       <PageHeader
+        video={settings.pageVideos.guides}
         title={t.guides.title}
         lead={t.guides.lead}
         breadcrumbs={{

@@ -8,8 +8,8 @@ description: "How to build a reusable React 19 component for Chautari in src/com
 ## Where it goes
 
 - `src/components/ui/` holds generic building blocks with no domain knowledge:
-  Button, Badge, Card, Field, Select, EmptyState, ErrorState, PhotoPlaceholder,
-  SampleDataBadge. They never import from `@/lib/api` or `@/types/domain`.
+  Button, Badge, Card, Field, Select, EmptyState, ErrorState, PhotoPlaceholder.
+  They never import from `@/lib/api` or `@/types/domain`.
 - `src/components/<feature>/` holds domain components (DestinationCard,
   PriceTag, DayPlan, BookingFlow…). They take domain types as props.
 - `src/components/layout/` holds Header, Footer, SkipLink, Breadcrumbs.

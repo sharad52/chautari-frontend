@@ -5,7 +5,7 @@ export interface PhotoCredit {
   author: string;
   license: string;
   licenseUrl: string;
-  /** Page where the original lives, e.g. on Wikimedia Commons. */
+  /** Page where the original lives. */
   sourceUrl: string;
 }
 

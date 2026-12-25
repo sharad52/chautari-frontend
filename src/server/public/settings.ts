@@ -2,9 +2,9 @@ import 'server-only';
 import { cache } from 'react';
 import { getDictionary } from '@/i18n';
 import { isHttpsUrl, isInternalPath } from '@/lib/schemas';
-import { SOCIAL_NAMES, type PublicSettingsDto } from '@/lib/site-settings';
+import { PAGE_VIDEO_KEYS, SOCIAL_NAMES, type PublicSettingsDto } from '@/lib/site-settings';
+import { YOUTUBE_ID } from '@/lib/youtube';
 import { getApi } from '@/server/api';
-import { isSampleContent } from './destinations';
 
 const t = getDictionary('en');
 
@@ -20,7 +20,7 @@ function fallback(): PublicSettingsDto {
     footerAbout: t.footer.about,
     emergencyNumbers: t.contact.urgent.numbers.map((n) => ({ ...n })),
     notice: null,
-    isSample: false,
+    pageVideos: {},
   };
 }
 
@@ -44,7 +44,15 @@ export const getSiteSettings = cache(async (): Promise<PublicSettingsDto> => {
       footerAbout: s.footerAbout || t.footer.about,
       emergencyNumbers: s.emergencyNumbers.map((n) => ({ label: n.label, number: n.number })),
       notice: s.notice,
-      isSample: isSampleContent(),
+      // Only a well-formed id reaches a page (defence in depth, like the links).
+      pageVideos: Object.fromEntries(
+        PAGE_VIDEO_KEYS.flatMap((key) => {
+          const v = s.pageVideos[key];
+          return v && YOUTUBE_ID.test(v.youtubeId)
+            ? [[key, { id: v.youtubeId, title: v.title }]]
+            : [];
+        }),
+      ),
     };
   } catch {
     return fallback();

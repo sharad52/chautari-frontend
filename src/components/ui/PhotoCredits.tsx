@@ -37,7 +37,7 @@ export function PhotoCredits({ title, intro, sourceLabel, items, className }: Ph
         {items
           .flatMap(({ label, credit }) => (credit ? [{ label, credit }] : []))
           .map(({ label, credit }) => (
-            <li key={credit.sourceUrl}>
+            <li key={label}>
               <span className="font-semibold text-stone-900">{label}</span>: {credit.author},{' '}
               <a href={credit.licenseUrl} className={linkClass} rel="license noopener">
                 {credit.license}

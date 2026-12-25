@@ -7,7 +7,7 @@ import type { PublicGuide, PublicGuideDetail, PublicPackageSummary } from '@/lib
 import type { GuideFilters } from '@/lib/validation/guide-filters';
 import { getApi } from '@/server/api';
 import type { PhotoAsset } from '@/types/media';
-import { isSampleContent, toGuideCard, toPackageCard, toPhoto } from './destinations';
+import { toGuideCard, toPackageCard, toPhoto } from './destinations';
 
 const ALL = 100;
 
@@ -36,7 +36,6 @@ export async function listPublicGuides(filters: GuideFilters): Promise<{
     api.listDestinations({ pageSize: ALL, sort: 'name' }),
     api.listPackages({ pageSize: ALL }),
   ]);
-  const isSample = isSampleContent();
   const chosen = destinations.items.find((d) => d.slug === filters.destination);
   const soonest = [...packages.items].sort(bySoonest);
   const tripsFor = (g: PublicGuide): GuideTrips => {
@@ -63,7 +62,7 @@ export async function listPublicGuides(filters: GuideFilters): Promise<{
     languageName(a).localeCompare(languageName(b), 'en'),
   );
   return {
-    items: page.items.map((g) => ({ guide: toGuideCard(g, isSample), trips: tripsFor(g) })),
+    items: page.items.map((g) => ({ guide: toGuideCard(g), trips: tripsFor(g) })),
     destinations: destinations.items.map((d) => ({ slug: d.slug, name: d.name })),
     languages,
   };
@@ -86,13 +85,11 @@ export type GuidePageDto = {
     regionName: string;
     photo: PhotoAsset | null;
   }>;
-  isSample: boolean;
 };
 
 export function toGuidePage(
   g: PublicGuideDetail,
   regions: Array<{ id: string; name: string }>,
-  isSample: boolean,
 ): GuidePageDto {
   const regionName = new Map(regions.map((r) => [r.id, r.name]));
   return {
@@ -110,7 +107,6 @@ export function toGuidePage(
       regionName: regionName.get(d.regionId) ?? '',
       photo: toPhoto(d.coverImage),
     })),
-    isSample,
   };
 }
 
@@ -118,7 +114,7 @@ export function toGuidePage(
 export async function getPublicGuide(slug: string): Promise<GuidePageDto | null> {
   const api = getApi().public;
   const [g, regions] = await Promise.all([api.getGuide(slug), api.regions()]);
-  return g ? toGuidePage(g, regions, isSampleContent()) : null;
+  return g ? toGuidePage(g, regions) : null;
 }
 
 /** For generateStaticParams: an outage at build time means pages render on demand instead. */

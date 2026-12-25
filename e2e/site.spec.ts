@@ -120,3 +120,34 @@ test.describe('search metadata', () => {
     await expect(page).toHaveTitle(/Page not found/);
   });
 });
+
+test.describe('menu page videos', () => {
+  for (const [path, title] of [
+    ['/destinations', 'The Everest Base Camp trek, start to finish'],
+    ['/packages', 'The Annapurna Base Camp trek in 4K'],
+    ['/when-to-go', 'Trekking to Annapurna Base Camp'],
+    ['/guides', 'Five days on the Langtang trek'],
+    ['/contact', 'The Langtang valley trek'],
+  ] as const) {
+    test(`${path}: the Watch button plays the video in a pop-up`, async ({ page }) => {
+      await page.goto(path);
+      const watch = page.getByRole('link', { name: `Watch the video ${title}` });
+      await expect(watch).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/);
+      // Nothing comes from YouTube until the visitor asks for it.
+      await expect(page.locator('iframe')).toHaveCount(0);
+
+      await watch.click();
+      const dialog = page.getByRole('dialog', { name: title });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('iframe')).toHaveAttribute(
+        'src',
+        /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1/,
+      );
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(page.locator('iframe')).toHaveCount(0);
+    });
+  }
+});

@@ -18,6 +18,7 @@
     "contrast": "node scripts/check-contrast.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "seed:export": "WRITE_SEED=1 vitest run src/server/api/mock/seed-export.test.ts",
     "e2e": "playwright test",
     "theme": "astryx theme build src/themes/source/chautari.ts --out src/themes/built/chautari.css",
     "astryx": "astryx"

@@ -11,7 +11,6 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getDictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -54,7 +53,7 @@ export default async function ContactPage() {
   // The next trip depends on today's date in Nepal: read from the server API per request.
   await connection();
   const [overview, settings] = await Promise.all([getContactOverview(), getSiteSettings()]);
-  const c = { ...settings.contact, social: settings.social, isSample: settings.isSample };
+  const c = { ...settings.contact, social: settings.social };
   const channels = getChannels(settings.contact);
   // Packages come soonest first.
   const nextTrip = overview.nextTrip?.card;
@@ -72,6 +71,7 @@ export default async function ContactPage() {
       {/* This box ends where the next trip begins, and the booking bar with it. */}
       <div>
         <PageHeader
+          video={settings.pageVideos.contact}
           title={l.title}
           lead={l.lead}
           breadcrumbs={{
@@ -107,13 +107,6 @@ export default async function ContactPage() {
                 </h2>
                 <SocialLinks t={t} links={c.social} className="mt-2" />
               </section>
-            ) : null}
-
-            {c.isSample ? (
-              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-700">
-                <SampleDataBadge label={t.badges.sampleData} />
-                <p>{l.sampleNote}</p>
-              </div>
             ) : null}
           </div>
         </PageHeader>

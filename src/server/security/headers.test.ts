@@ -1,3 +1,4 @@
+import { YOUTUBE_EMBED_ORIGIN, youtubeEmbedUrl } from '@/lib/youtube';
 import { describe, expect, it } from 'vitest';
 import {
   buildCsp,
@@ -185,5 +186,13 @@ describe('payment checkout in the CSP', () => {
   it('renders the return and the test checkout per request', () => {
     expect(isDynamicArea('/payments/return')).toBe(true);
     expect(isDynamicArea('/mock-checkout/abc')).toBe(true);
+  });
+});
+
+describe('frame-src', () => {
+  it('lets in only the no-cookie YouTube player, the host the header videos use', () => {
+    const d = directives(buildCsp({ isDev: false, imgSources: [], upgrade: false }));
+    expect(d['frame-src']).toEqual([YOUTUBE_EMBED_ORIGIN]);
+    expect(youtubeEmbedUrl('gFVL2DdbJgs').startsWith(`${YOUTUBE_EMBED_ORIGIN}/`)).toBe(true);
   });
 });

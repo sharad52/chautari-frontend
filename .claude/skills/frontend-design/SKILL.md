@@ -138,8 +138,9 @@ Chautari.
 
 ## Honesty in the UI
 
-- Sample content always shows `SampleDataBadge`. Demo bookings always show the
-  "Demo booking, not sent to any agency" banner.
+- No "sample data" badges, notes or notices: the content is the owner's
+  starting content, loaded into the backend and edited in the admin panel
+  (owner's decision, 2026-12-25).
 - Prices always show their currency through `formatMoney`. Never convert
   currencies and never show a price without its currency.
 - No fake ratings, reviews, licence numbers or "only 2 left!" pressure. Show

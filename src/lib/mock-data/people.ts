@@ -9,8 +9,7 @@ export const agencies: Agency[] = [
     name: 'Dhunge Dhara Treks',
     about: 'A small team running teahouse treks in the Khumbu and Langtang.',
     basedIn: 'Kathmandu',
-    contactNote: 'Replies within one working day (sample).',
-    isSample: true,
+    contactNote: 'Replies within one working day.',
   },
   {
     id: 'agc-setogurans',
@@ -18,8 +17,7 @@ export const agencies: Agency[] = [
     name: 'Seto Gurans Journeys',
     about: 'Family-run agency for the Annapurna and Mustang regions.',
     basedIn: 'Pokhara',
-    contactNote: 'Replies within one working day (sample).',
-    isSample: true,
+    contactNote: 'Replies within one working day.',
   },
   {
     id: 'agc-thulodhunga',
@@ -27,8 +25,7 @@ export const agencies: Agency[] = [
     name: 'Thulo Dhunga Expeditions',
     about: 'Camping and teahouse treks in remote and restricted areas.',
     basedIn: 'Kathmandu',
-    contactNote: 'Replies within two working days (sample).',
-    isSample: true,
+    contactNote: 'Replies within two working days.',
   },
 ];
 
@@ -42,7 +39,6 @@ export const guides: Guide[] = [
     destinationIds: ['dst-ebc', 'dst-gokyo'],
     yearsExperience: 14,
     agencyId: 'agc-dhungedhara',
-    isSample: true,
   },
   {
     id: 'gd-sita',
@@ -53,7 +49,6 @@ export const guides: Guide[] = [
     destinationIds: ['dst-abc'],
     yearsExperience: 8,
     agencyId: 'agc-setogurans',
-    isSample: true,
   },
   {
     id: 'gd-dawa',
@@ -64,7 +59,6 @@ export const guides: Guide[] = [
     destinationIds: ['dst-langtang'],
     yearsExperience: 10,
     agencyId: 'agc-dhungedhara',
-    isSample: true,
   },
   {
     id: 'gd-bikash',
@@ -75,7 +69,6 @@ export const guides: Guide[] = [
     destinationIds: ['dst-manaslu', 'dst-mustang'],
     yearsExperience: 16,
     agencyId: 'agc-thulodhunga',
-    isSample: true,
   },
   {
     id: 'gd-maya',
@@ -86,7 +79,6 @@ export const guides: Guide[] = [
     destinationIds: ['dst-mustang', 'dst-abc'],
     yearsExperience: 7,
     agencyId: 'agc-setogurans',
-    isSample: true,
   },
   {
     id: 'gd-karma',
@@ -97,6 +89,5 @@ export const guides: Guide[] = [
     destinationIds: ['dst-ebc', 'dst-gokyo', 'dst-langtang'],
     yearsExperience: 11,
     agencyId: null,
-    isSample: true,
   },
 ];

@@ -6,7 +6,7 @@ import type { PackageCardData } from '@/components/packages/PackageCard';
 import { isInternalPath, type PublicDestination, type PublicHomepageSection } from '@/lib/schemas';
 import { getApi } from '@/server/api';
 import type { PhotoAsset } from '@/types/media';
-import { isSampleContent, toGuideCard, toPackageCard, toPhoto } from './destinations';
+import { toGuideCard, toPackageCard, toPhoto } from './destinations';
 import type { FaqDto } from './faqs';
 
 const ALL = 100;
@@ -57,7 +57,6 @@ export type HomeSection =
 export type HomePageDto = {
   sections: HomeSection[];
   counts: { destinations: number; guides: number; packages: number };
-  isSample: boolean;
 };
 
 /** Picked ids in the owner's order, keeping only those still published; none picked: `fallback`. */
@@ -86,7 +85,6 @@ export async function getHomePage(): Promise<HomePageDto> {
     types.has('testimonials') ? api.listTestimonials({ pageSize: ALL }) : null,
     types.has('faq') ? api.listFaqs({ scope: 'general' }) : null,
   ]);
-  const isSample = isSampleContent();
   const regionName = new Map(regions.map((r) => [r.id, r.name]));
   const toHomeDestination = (d: PublicDestination): HomeDestination => ({
     destination: d,
@@ -153,7 +151,7 @@ export async function getHomePage(): Promise<HomePageDto> {
           body: s.data.body,
           points: s.data.points,
           ctaLabel: s.data.ctaLabel,
-          guides: guides.items.slice(0, 3).map((g) => toGuideCard(g, isSample)),
+          guides: guides.items.slice(0, 3).map((g) => toGuideCard(g)),
         };
       case 'testimonials': {
         const all = testimonials?.items ?? [];
@@ -187,6 +185,5 @@ export async function getHomePage(): Promise<HomePageDto> {
       guides: guides.items.length,
       packages: packages.items.length,
     },
-    isSample,
   };
 }

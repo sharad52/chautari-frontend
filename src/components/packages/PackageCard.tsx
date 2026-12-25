@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { cardCueStyles, cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
@@ -17,7 +16,7 @@ export type PackageCardData = Pick<
   /** The next date that can still be booked, or null. */
   nextDeparture: Departure | null;
   /** Null when the site sells its own trips (the public API has no agencies). */
-  agency: { name: string; basedIn: string; isSample: boolean } | null;
+  agency: { name: string; basedIn: string } | null;
   guide: { name: string; yearsExperience: number } | null;
 };
 
@@ -80,7 +79,6 @@ export function PackageCard({ pkg: p, t, hasBooking = false, route, className }:
                 {l.agency}: <span className="font-semibold text-stone-900">{p.agency.name}</span>,{' '}
                 {p.agency.basedIn}
               </span>
-              {p.agency.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
             </p>
           ) : null}
           <h3 id={titleId} className="mt-2 font-display text-2xl leading-tight font-semibold">

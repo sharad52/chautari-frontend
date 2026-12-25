@@ -17,7 +17,7 @@ test.describe('guides', () => {
     await page.getByRole('link', { name: 'Karma D.' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Karma D.' })).toBeVisible();
     await expect(page.getByText('Taking bookings', { exact: true })).toBeVisible();
-    await expect(page.getByText('Sample data').first()).toBeVisible();
+    await expect(page.getByText('Sample data')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Packages they lead' })).toBeVisible();
   });
 

@@ -1,11 +1,6 @@
 import 'server-only';
 import { getApi, isBackendError } from '@/server/api';
-import {
-  isSampleContent,
-  toPhoto,
-  toRouteDays,
-  type DestinationPageDto,
-} from '@/server/public/destinations';
+import { toPhoto, toRouteDays, type DestinationPageDto } from '@/server/public/destinations';
 import type { ContentStatus } from '@/lib/schemas';
 
 /**
@@ -16,7 +11,7 @@ import type { ContentStatus } from '@/lib/schemas';
 export async function loadDestinationPreview(
   token: string,
   id: string,
-): Promise<{ page: DestinationPageDto; status: ContentStatus; isSample: boolean }> {
+): Promise<{ page: DestinationPageDto; status: ContentStatus }> {
   const api = getApi().admin;
   const d = await api.destinations.get(token, id);
   const [settings, route, cover] = await Promise.all([
@@ -27,7 +22,6 @@ export async function loadDestinationPreview(
   const region = settings.regions.find((r) => r.id === d.regionId);
   return {
     status: d.status,
-    isSample: isSampleContent(),
     page: {
       slug: d.slug,
       name: d.name,

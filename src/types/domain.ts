@@ -61,7 +61,6 @@ export interface Agency {
   about: string;
   basedIn: string;
   contactNote: string;
-  isSample: true;
 }
 
 export interface Guide {
@@ -74,7 +73,6 @@ export interface Guide {
   destinationIds: string[];
   yearsExperience: number;
   agencyId: string | null;
-  isSample: true;
 }
 
 export interface Package {

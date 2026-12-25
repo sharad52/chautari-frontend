@@ -3063,6 +3063,27 @@ components:
           maxItems: 20
           items: { $ref: '#/components/schemas/Region' }
         notice: { type: [string, 'null'], maxLength: 200 }
+        pageVideos: { $ref: '#/components/schemas/PageVideos' }
+    PageVideo:
+      type: object
+      description: >-
+        A YouTube video behind the Watch button in a menu page's header. Only
+        the 11-character video id is stored, never a link; the site embeds it
+        from youtube-nocookie.com.
+      required: [youtubeId, title]
+      properties:
+        youtubeId: { type: string, pattern: '^[A-Za-z0-9_-]{11}$' }
+        title: { type: string, minLength: 2, maxLength: 80 }
+    PageVideos:
+      type: object
+      description: One optional video per menu page. A missing key means no Watch button. Defaults to {}.
+      additionalProperties: false
+      properties:
+        destinations: { $ref: '#/components/schemas/PageVideo' }
+        packages: { $ref: '#/components/schemas/PageVideo' }
+        whenToGo: { $ref: '#/components/schemas/PageVideo' }
+        guides: { $ref: '#/components/schemas/PageVideo' }
+        contact: { $ref: '#/components/schemas/PageVideo' }
     AdminSiteSettings:
       allOf:
         - $ref: '#/components/schemas/SiteSettingsUpdate'
@@ -3103,6 +3124,7 @@ components:
         footerAbout: { type: string }
         emergencyNumbers: { type: array, items: { type: object } }
         notice: { type: [string, 'null'] }
+        pageVideos: { $ref: '#/components/schemas/PageVideos' }
 
     HomepageSectionType:
       type: string

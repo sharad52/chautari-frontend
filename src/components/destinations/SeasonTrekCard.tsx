@@ -3,7 +3,6 @@ import { PriceTag } from '@/components/packages/PriceTag';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
-import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
@@ -101,7 +100,6 @@ export function SeasonTrekCard({ destination: d, trip, t, className }: SeasonTre
                     l.noGuide
                   )}
                 </span>
-                {trip.pkg.agency?.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
               </p>
               <PriceTag
                 price={trip.pkg.pricePerPerson}

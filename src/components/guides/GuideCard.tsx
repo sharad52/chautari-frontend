@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { cardLinkStyles, linkCardStyles } from '@/components/ui/cardStyles';
 import { Icon } from '@/components/ui/Icon';
-import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import type { Dictionary } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
@@ -28,7 +27,6 @@ export type GuideCardData = Pick<
   'slug' | 'name' | 'bio' | 'yearsExperience' | 'languages'
 > & {
   photoUrl?: string | null;
-  isSample: boolean;
 };
 
 export type GuideCardProps = {
@@ -56,7 +54,6 @@ export function GuideCard({ guide: g, t, trips, className }: GuideCardProps) {
           </h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-stone-700">
             {l.experience(g.yearsExperience)}
-            {g.isSample ? <SampleDataBadge label={t.badges.sampleData} /> : null}
           </p>
         </div>
       </div>

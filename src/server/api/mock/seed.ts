@@ -231,7 +231,18 @@ function seedSiteSettings(at: string): AdminSiteSettings {
       summary: r.summary,
       position,
     })),
-    notice: en.footer.sampleNotice,
+    notice: null,
+    // Stand-in videos by other trekkers; the owner replaces them in /admin/settings.
+    pageVideos: {
+      destinations: {
+        youtubeId: 'gFVL2DdbJgs',
+        title: 'The Everest Base Camp trek, start to finish',
+      },
+      packages: { youtubeId: 'sEIhc_ozhr8', title: 'The Annapurna Base Camp trek in 4K' },
+      whenToGo: { youtubeId: 'gTL7TTkBsIo', title: 'Trekking to Annapurna Base Camp' },
+      guides: { youtubeId: '-gbfB3OKxis', title: 'Five days on the Langtang trek' },
+      contact: { youtubeId: 'mnFEwBaIZU4', title: 'The Langtang valley trek' },
+    },
     version: 1,
     updatedAt: at,
     updatedBy: null,

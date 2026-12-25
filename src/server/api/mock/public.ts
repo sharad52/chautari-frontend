@@ -246,6 +246,7 @@ export function createPublicApi(
         footerAbout: s.footerAbout,
         emergencyNumbers: s.emergencyNumbers,
         notice: s.notice,
+        pageVideos: s.pageVideos,
       });
     },
 

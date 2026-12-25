@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { YOUTUBE_ID } from '@/lib/youtube';
 import { regionSchema } from './catalog';
 import {
   adminMetaShape,
@@ -52,6 +53,21 @@ export const mediaPageSchema = pageOf(mediaSchema);
 
 // ---------------------------------------------------------------- site settings
 
+/** A YouTube video shown behind a Watch button in a menu page's header. */
+export const pageVideoSchema = z.object({
+  youtubeId: z.string().regex(YOUTUBE_ID, 'Paste a link to a YouTube video.'),
+  title: z.string().trim().min(2).max(80),
+});
+const pageVideosSchema = z
+  .object({
+    destinations: pageVideoSchema.optional(),
+    packages: pageVideoSchema.optional(),
+    whenToGo: pageVideoSchema.optional(),
+    guides: pageVideoSchema.optional(),
+    contact: pageVideoSchema.optional(),
+  })
+  .default({});
+
 const siteSettingsShape = {
   siteName: z.string().trim().min(2).max(60),
   tagline: z.string().max(120).default(''),
@@ -86,6 +102,7 @@ const siteSettingsShape = {
     .max(6),
   regions: z.array(regionSchema).min(1).max(20),
   notice: z.string().max(200).nullable().default(null),
+  pageVideos: pageVideosSchema,
 };
 export const siteSettingsUpdateSchema = z.object({ ...siteSettingsShape, version: versionSchema });
 export const adminSiteSettingsSchema = z.object({
@@ -110,6 +127,7 @@ export const publicSiteSettingsSchema = z.object({
   footerAbout: z.string(),
   emergencyNumbers: siteSettingsShape.emergencyNumbers,
   notice: z.string().nullable(),
+  pageVideos: pageVideosSchema,
 });
 
 // ---------------------------------------------------------------- homepage

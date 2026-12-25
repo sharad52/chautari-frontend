@@ -16,7 +16,6 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { RichText } from '@/components/content/RichText';
-import { SampleDataBadge } from '@/components/ui/SampleDataBadge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getDictionary } from '@/i18n';
 import { departureBlockReason } from '@/lib/booking-rules';
@@ -160,7 +159,6 @@ export default async function PackagePage({ params }: PageProps<'/packages/[slug
             {t.destination.startEnd(trek.startPoint, trek.endPoint)}
           </span>
         </p>
-        {p.isSample ? <SampleDataBadge label={t.badges.sampleData} className="mt-3" /> : null}
       </PhotoHeader>
 
       <FactsPanel label={l.facts.label} facts={facts} className="sm:grid-cols-3" />

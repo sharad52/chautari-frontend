@@ -11,7 +11,7 @@ import type { SearchParamsRecord } from '@/lib/validation/destination-filters';
 import { getApi } from '@/server/api';
 import type { Difficulty, RouteDay } from '@/types/domain';
 import type { PhotoAsset } from '@/types/media';
-import { isSampleContent, toPackageCard, toPhoto, toRouteDays } from './destinations';
+import { toPackageCard, toPhoto, toRouteDays } from './destinations';
 
 const ALL = 100;
 
@@ -81,11 +81,10 @@ export type PackagePageDto = {
     difficulty: Difficulty;
   };
   photo: PhotoAsset | null;
-  isSample: boolean;
   seo: { title?: string | undefined; description?: string | undefined };
 };
 
-export function toPackagePage(p: PublicPackageDetail, isSample: boolean): PackagePageDto {
+export function toPackagePage(p: PublicPackageDetail): PackagePageDto {
   const d = p.destination;
   return {
     slug: p.slug,
@@ -108,7 +107,6 @@ export function toPackagePage(p: PublicPackageDetail, isSample: boolean): Packag
       difficulty: d.difficulty,
     },
     photo: toPhoto(p.coverImage ?? d.coverImage),
-    isSample,
     seo: { title: p.seo?.title, description: p.seo?.description },
   };
 }
@@ -116,7 +114,7 @@ export function toPackagePage(p: PublicPackageDetail, isSample: boolean): Packag
 /** A published package by its address, or null. */
 export async function getPublicPackage(slug: string): Promise<PackagePageDto | null> {
   const p = await getApi().public.getPackage(slug);
-  return p ? toPackagePage(p, isSampleContent()) : null;
+  return p ? toPackagePage(p) : null;
 }
 
 /** For generateStaticParams: an outage at build time means pages render on demand instead. */
