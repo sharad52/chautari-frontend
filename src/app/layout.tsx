@@ -34,7 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
+    // Browser extensions (LocatorJS, password managers, dark-mode tools) add
+    // attributes to <html> before React loads. suppressHydrationWarning ignores
+    // attribute differences on this one element only; everything inside it is
+    // still checked.
+    <html lang="en" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
       <body>
         <Providers>
           {/* Each frame brings its own skip link and main area: SiteFrame, AdminAuthFrame, AdminShell. */}
