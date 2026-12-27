@@ -33,6 +33,8 @@ const schema = z.object({
   API_MODE: optional(z.enum(['mock', 'http'])),
   ALLOW_MOCK_API: flag,
   BACKEND_URL: optional(z.url({ protocol: /^https?$/ })),
+  // The public address of the backend's photo storage. next.config.ts and Proxy read it too.
+  MEDIA_URL: optional(z.url({ protocol: /^https?$/ })),
   BFF_API_KEY: optional(z.string().min(32, 'must be at least 32 characters')),
   CSRF_SECRET: optional(z.string().min(32, 'must be at least 32 characters')),
   SHOW_ADMIN_LOGIN_LINK: flag,
@@ -116,6 +118,7 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
   if (apiMode === 'http') {
     if (!e.BACKEND_URL) problems.push('BACKEND_URL is required when API_MODE=http');
     if (!e.BFF_API_KEY) problems.push('BFF_API_KEY is required when API_MODE=http');
+    if (!e.MEDIA_URL) problems.push('MEDIA_URL is required when API_MODE=http');
     if (e.PAYMENT_CHECKOUT_HOSTS.length === 0) {
       problems.push('PAYMENT_CHECKOUT_HOSTS is required when API_MODE=http');
     }

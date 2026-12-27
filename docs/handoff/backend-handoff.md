@@ -107,6 +107,7 @@ None of this exists with `API_MODE=http`; the backend must not copy it.
 | `API_MODE`                 | `http`                                                                                 |
 | `BACKEND_URL`              | e.g. `https://backend.internal/api/v1`, no trailing slash, reachable only from the BFF |
 | `BFF_API_KEY`              | the shared secret, at least 32 characters, same value as the backend's                 |
+| `MEDIA_URL`                | the public address of the photos, same value as the backend's `S3_PUBLIC_URL`          |
 | `PAYMENT_CHECKOUT_HOSTS`   | the provider's checkout hosts, comma separated                                         |
 | `CSRF_SECRET`              | 32+ random characters                                                                  |
 | `NEXT_PUBLIC_SITE_URL`     | the public https address (used for the Origin check)                                   |

@@ -44,8 +44,27 @@ describe('parseServerEnv', () => {
       BACKEND_URL: 'https://api.internal/',
       BFF_API_KEY: 'k'.repeat(32),
       PAYMENT_CHECKOUT_HOSTS: 'pay.example.com',
+      MEDIA_URL: 'https://photos.example.com/m',
     });
     expect(env.backendUrl).toBe('https://api.internal');
+  });
+
+  it('needs the address of the photos in http mode', () => {
+    const http = {
+      ...base,
+      NODE_ENV: 'production',
+      API_MODE: 'http',
+      CSRF_SECRET: secret,
+      BACKEND_URL: 'https://api.internal',
+      BFF_API_KEY: 'k'.repeat(32),
+      PAYMENT_CHECKOUT_HOSTS: 'pay.example.com',
+    };
+    expect(() => parseServerEnv(http)).toThrow(/MEDIA_URL is required/);
+    expect(() => parseServerEnv({ ...http, MEDIA_URL: 'photos.example.com' })).toThrow(/MEDIA_URL/);
+    expect(() =>
+      parseServerEnv({ ...http, MEDIA_URL: 'https://photos.example.com/m' }),
+    ).not.toThrow();
+    expect(() => parseServerEnv({ ...base, NODE_ENV: 'development' })).not.toThrow();
   });
 
   it('needs the payment checkout hosts in http mode, as plain host names', () => {
@@ -56,6 +75,7 @@ describe('parseServerEnv', () => {
       CSRF_SECRET: secret,
       BACKEND_URL: 'https://api.internal',
       BFF_API_KEY: 'k'.repeat(32),
+      MEDIA_URL: 'https://photos.example.com/m',
     };
     expect(() => parseServerEnv(http)).toThrow(/PAYMENT_CHECKOUT_HOSTS/);
     for (const bad of [

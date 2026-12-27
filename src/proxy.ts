@@ -16,7 +16,11 @@ import { cookieNames } from '@/server/session/names';
 const isProduction = process.env.NODE_ENV === 'production';
 const isDev = process.env.NODE_ENV === 'development';
 const names = cookieNames(isProduction);
-const imgSources = [imageSource(env.mapTileUrl)].filter((s): s is string => s !== null);
+const imgSources = [
+  imageSource(env.mapTileUrl),
+  // Not secret: the public address of the photos (see also next.config.ts).
+  imageSource(process.env.MEDIA_URL ?? ''),
+].filter((s): s is string => s !== null);
 const upgrade = env.siteUrl.startsWith('https:');
 // Not secret: the hosts the Pay form may redirect to (checked again in src/server/booking/payment.ts).
 const checkoutHosts = checkoutSources(process.env.PAYMENT_CHECKOUT_HOSTS);
