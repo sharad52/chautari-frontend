@@ -174,21 +174,30 @@ const sameScope = (a: FaqScope, b: FaqScope) =>
   (a.type !== 'destination' || (b.type === 'destination' && a.destinationId === b.destinationId)) &&
   (a.type !== 'package' || (b.type === 'package' && a.packageId === b.packageId));
 
+/** Every FAQ of one kind of place, top first: the backend gives 100 a page at most. */
+async function allFaqs(token: string, scope: FaqScope['type']): Promise<AdminFaq[]> {
+  const items: AdminFaq[] = [];
+  for (let page = 1, last = 1; page <= last; page += 1) {
+    const result = await getApi().admin.faqs.list(token, {
+      page,
+      pageSize: 100,
+      sort: 'position',
+      filters: { scope },
+    });
+    items.push(...result.items);
+    last = result.totalPages;
+  }
+  return items;
+}
+
 /** The FAQs of one place that visitors can see or soon will (archived ones are left out), top first. */
 export async function loadFaqOrder(
   token: string,
   rawScope: string | undefined,
 ): Promise<{ scope: FaqScope; places: FaqPlaces; items: FaqOrderItem[] }> {
   const scope = parseScopeKey(rawScope);
-  const [result, places] = await Promise.all([
-    getApi().admin.faqs.list(token, {
-      pageSize: 500,
-      sort: 'position',
-      filters: { scope: scope.type },
-    }),
-    loadFaqPlaces(token),
-  ]);
-  const items = result.items
+  const [faqs, places] = await Promise.all([allFaqs(token, scope.type), loadFaqPlaces(token)]);
+  const items = faqs
     .filter((f) => f.status !== 'archived' && sameScope(f.scope, scope))
     .map((f) => ({ id: f.id, version: f.version, question: f.question, status: f.status }));
   return { scope, places, items };
