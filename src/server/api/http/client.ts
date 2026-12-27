@@ -14,9 +14,9 @@ export interface HttpClientOptions {
   fetchImpl?: FetchImpl;
   timeoutMs?: number;
   /**
-   * Who is calling, for calls that do not pass it themselves (content, media,
-   * bookings): the backend's audit log and rate limits need the IP, browser
-   * and request id on every request.
+   * Who is calling, for calls that do not pass it themselves (admin content,
+   * media, bookings): the backend's audit log and rate limits need the IP,
+   * browser and request id. Public reads never carry it.
    */
   defaultContext?: () => Promise<CallContext | undefined>;
 }
@@ -85,9 +85,13 @@ export function createHttpClient(options: HttpClientOptions) {
   const timeoutMs = options.timeoutMs ?? 10_000;
 
   async function send(spec: RequestSpec): Promise<Response> {
+    // Public content is the same for everyone, and its pages are built in advance:
+    // no-store or reading the visitor's request would make `next build` fail.
+    const isPublic = spec.method === 'GET' && spec.path.startsWith('/public/');
     const headers = new Headers({ accept: 'application/json', 'x-bff-key': options.bffKey });
     if (spec.token) headers.set('authorization', `Bearer ${spec.token}`);
-    const ctx = spec.ctx ?? (await options.defaultContext?.().catch(() => undefined));
+    const ctx =
+      spec.ctx ?? (isPublic ? undefined : await options.defaultContext?.().catch(() => undefined));
     if (ctx?.clientIp) headers.set('x-client-ip', ctx.clientIp);
     if (ctx?.userAgent) headers.set('x-client-user-agent', ctx.userAgent);
     if (ctx?.requestId) headers.set('x-request-id', ctx.requestId);
@@ -95,7 +99,7 @@ export function createHttpClient(options: HttpClientOptions) {
     const init: RequestInit = {
       method: spec.method,
       headers,
-      cache: 'no-store',
+      ...(isPublic ? {} : { cache: 'no-store' as const }),
       redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     };

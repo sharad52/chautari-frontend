@@ -373,4 +373,23 @@ describe('http default request context', () => {
     await failing.admin.destinations.remove('t', id);
     expect(header(calls[1], 'x-client-ip')).toBeNull();
   });
+
+  it('reads public content without the visitor or no-store, so pages can be built in advance', async () => {
+    const { calls, fetchImpl } = fakeFetch(() => json(200, guidePage));
+    let lookups = 0;
+    const api = createHttpApi({
+      baseUrl,
+      bffKey,
+      fetchImpl,
+      defaultContext: async () => {
+        lookups += 1;
+        return { clientIp: '203.0.113.9' };
+      },
+    });
+    await api.public.listGuides({});
+    expect(lookups).toBe(0);
+    expect(calls[0]?.init).not.toHaveProperty('cache');
+    expect(header(calls[0], 'x-client-ip')).toBeNull();
+    expect(header(calls[0], 'x-bff-key')).toBe(bffKey);
+  });
 });
